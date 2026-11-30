@@ -129,6 +129,8 @@ export interface Pane {
 	userTitle?: string;
 	isNew?: boolean;
 	status?: PaneStatus;
+	/** Epoch ms of the last status change; used to show time-in-state. */
+	statusChangedAt?: number;
 	initialCwd?: string;
 	url?: string; // For webview panes
 	cwd?: string | null; // Current working directory

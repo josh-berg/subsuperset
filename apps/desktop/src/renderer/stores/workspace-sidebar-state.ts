@@ -9,6 +9,8 @@ export const MAX_WORKSPACE_SIDEBAR_WIDTH = 400;
 // Threshold for snapping to collapsed state
 const COLLAPSE_THRESHOLD = 120;
 
+export type SidebarTab = "projects" | "attention";
+
 interface WorkspaceSidebarState {
 	isOpen: boolean;
 	width: number;
@@ -18,11 +20,13 @@ interface WorkspaceSidebarState {
 	// Category section keys (e.g. "normal", "gitless", "feature") that are collapsed
 	collapsedCategoryKeys: string[];
 	isResizing: boolean;
+	sidebarTab: SidebarTab;
 
 	toggleOpen: () => void;
 	setOpen: (open: boolean) => void;
 	setWidth: (width: number) => void;
 	setIsResizing: (isResizing: boolean) => void;
+	setSidebarTab: (tab: SidebarTab) => void;
 	toggleProjectCollapsed: (projectId: string) => void;
 	isProjectCollapsed: (projectId: string) => boolean;
 	toggleCategoryCollapsed: (categoryKey: string) => void;
@@ -41,6 +45,11 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 				collapsedProjectIds: [],
 				collapsedCategoryKeys: [],
 				isResizing: false,
+				sidebarTab: "projects",
+
+				setSidebarTab: (tab) => {
+					set({ sidebarTab: tab });
+				},
 
 				toggleOpen: () => {
 					const { isOpen, lastExpandedWidth } = get();
@@ -133,7 +142,7 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 			}),
 			{
 				name: "workspace-sidebar-store",
-				version: 2,
+				version: 3,
 				// Exclude ephemeral state from persistence
 				partialize: (state) => ({
 					isOpen: state.isOpen,
@@ -141,6 +150,7 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 					lastExpandedWidth: state.lastExpandedWidth,
 					collapsedProjectIds: state.collapsedProjectIds,
 					collapsedCategoryKeys: state.collapsedCategoryKeys,
+					sidebarTab: state.sidebarTab,
 					// isResizing intentionally excluded - ephemeral UI state
 				}),
 			},
