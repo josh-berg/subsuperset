@@ -264,6 +264,11 @@ export function WorkspaceListItem({
 			: null);
 
 	const hasPrBadgeRow = (!!pr || isBranchWorkspace) && !isGitless;
+	const displayName = isBranchWorkspace
+		? isGitless
+			? name
+			: "local"
+		: (worktreePath.split("/").filter(Boolean).pop() ?? name ?? branch);
 
 	if (isCollapsed) {
 		return (
@@ -310,20 +315,16 @@ export function WorkspaceListItem({
 			onMouseEnter={handleMouseEnter}
 			onDoubleClick={isBranchWorkspace ? undefined : rename.startRename}
 			className={cn(
-				"flex w-full pl-3 pr-2 text-sm",
+				"flex mx-0.5 rounded-lg pl-2 pr-2 text-sm",
 				"hover:bg-muted/50 transition-colors text-left cursor-pointer",
 				"group relative",
 				hasPrBadgeRow ? "py-1.5" : "py-2 items-center",
-				isActive && "bg-muted",
+				isActive && "bg-card shadow-sm ring-1 ring-border",
 				isSelected && "bg-primary/10 ring-1 ring-inset ring-primary/30",
 				(isDragging || isMultiDragging) && "opacity-30",
 			)}
 			style={{ cursor: isDragging ? "grabbing" : "pointer" }}
 		>
-			{isActive && (
-				<div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary rounded-r" />
-			)}
-
 			<div
 				className={cn(
 					"flex flex-col items-center shrink-0 mr-2.5 gap-0.5",
@@ -401,21 +402,25 @@ export function WorkspaceListItem({
 					<div className="flex flex-col gap-0.5">
 						<div className="flex items-center gap-1.5">
 							<span
+								title={displayName}
 								className={cn(
-									"break-words min-w-0 text-[13px] leading-tight transition-colors flex-1",
+									"break-words line-clamp-2 min-w-0 text-[13px] leading-tight transition-colors flex-1",
 									isActive
 										? "text-foreground font-medium"
 										: "text-foreground/80",
 								)}
 							>
-								{isBranchWorkspace
-									? isGitless
-										? name
-										: "local"
-									: (worktreePath.split("/").filter(Boolean).pop() ??
-										name ??
-										branch)}
+								{displayName}
 							</span>
+
+							{pr && (
+								<WorkspaceStatusBadge
+									state={pr.state}
+									prNumber={pr.number}
+									prUrl={pr.url}
+									className="shrink-0"
+								/>
+							)}
 
 							<RunningTabCounts workspaceIds={[id]} />
 
@@ -484,17 +489,6 @@ export function WorkspaceListItem({
 								>
 									{branch}
 								</button>
-							</div>
-						)}
-
-						{pr && (
-							<div className="flex items-center gap-2 text-[11px] w-full">
-								<WorkspaceStatusBadge
-									state={pr.state}
-									prNumber={pr.number}
-									prUrl={pr.url}
-									className="ml-auto"
-								/>
 							</div>
 						)}
 					</div>

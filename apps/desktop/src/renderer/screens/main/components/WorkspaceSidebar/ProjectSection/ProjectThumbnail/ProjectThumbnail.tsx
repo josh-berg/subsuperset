@@ -2,6 +2,7 @@ import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuNetwork } from "react-icons/lu";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
+import { hexToRgba, isCustomColor } from "../utils/projectColor";
 
 interface ProjectThumbnailProps {
 	projectId: string;
@@ -12,23 +13,6 @@ interface ProjectThumbnailProps {
 	iconLetter?: string | null;
 	isFeatureProject?: boolean;
 	className?: string;
-}
-
-/**
- * Converts a hex color to rgba with the specified alpha.
- */
-function hexToRgba(hex: string, alpha: number): string {
-	const r = Number.parseInt(hex.slice(1, 3), 16);
-	const g = Number.parseInt(hex.slice(3, 5), 16);
-	const b = Number.parseInt(hex.slice(5, 7), 16);
-	return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-/**
- * Checks if a color value is a custom hex color (not the "default" value).
- */
-function isCustomColor(color: string): boolean {
-	return color !== PROJECT_COLOR_DEFAULT && color.startsWith("#");
 }
 
 export function ProjectThumbnail({
@@ -46,9 +30,11 @@ export function ProjectThumbnail({
 		? iconLetter.trim().toUpperCase().slice(0, 3)
 		: projectName.charAt(0).toUpperCase();
 	// Shrink the letters as the abbreviation grows so they always fit the box
+	// The box grows horizontally (min-w-6, px-1) so two and three character
+	// abbreviations are legible instead of being squeezed into a square.
 	const letterSizeClass =
 		displayLetter.length >= 3
-			? "text-[9px] tracking-tighter"
+			? "text-[10px] tracking-tight"
 			: displayLetter.length === 2
 				? "text-[11px] tracking-tight"
 				: "text-xs";
@@ -99,8 +85,8 @@ export function ProjectThumbnail({
 	return (
 		<div
 			className={cn(
-				"size-6 rounded flex items-center justify-center flex-shrink-0",
-				"font-medium",
+				"h-6 min-w-6 px-1 rounded flex items-center justify-center flex-shrink-0",
+				"font-semibold tabular-nums",
 				letterSizeClass,
 				hasCustomColor ? undefined : "bg-muted text-muted-foreground",
 				borderClasses,

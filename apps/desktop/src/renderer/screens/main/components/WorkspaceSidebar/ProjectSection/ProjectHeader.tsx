@@ -410,6 +410,11 @@ export function ProjectHeader({
 									isFeatureProject={isFeatureProject}
 								/>
 								<span className="truncate">{projectName}</span>
+								{isFeatureProject && (
+									<span className="shrink-0 rounded border border-border px-1 text-[9px] font-normal uppercase leading-[14px] tracking-wider text-muted-foreground">
+										project
+									</span>
+								)}
 								<span className="text-xs text-muted-foreground tabular-nums font-normal">
 									({workspaceCount})
 								</span>

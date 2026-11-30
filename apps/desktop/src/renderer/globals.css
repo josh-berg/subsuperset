@@ -58,6 +58,11 @@
 	--diff-deleted: oklch(0.65 0.2 25);
 	--diff-renamed: oklch(0.7 0.17 260);
 	--diff-copied: oklch(0.7 0.2 300);
+	/*
+	 * Canvas sits behind the floating sidebar and content cards. Derived from
+	 * --background so it follows whatever theme the theme store applies.
+	 */
+	--canvas: color-mix(in oklab, var(--background) 88%, black);
 }
 
 /* Light theme fallback values - applied before hydration if user has light theme saved */
@@ -122,6 +127,7 @@
 	--color-accent-foreground: var(--accent-foreground);
 	--color-tertiary: var(--tertiary);
 	--color-tertiary-active: var(--tertiary-active);
+	--color-canvas: var(--canvas);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
 	--color-border: var(--border);

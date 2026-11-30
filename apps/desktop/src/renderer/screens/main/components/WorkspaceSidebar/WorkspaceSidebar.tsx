@@ -109,7 +109,7 @@ export function WorkspaceSidebar({
 				},
 				{
 					key: "feature" as const,
-					label: "Feature Projects",
+					label: "Projects",
 					items: groupsByCategory.feature,
 				},
 			].filter((c) => c.items.length > 0),
@@ -147,7 +147,7 @@ export function WorkspaceSidebar({
 	);
 
 	return (
-		<SidebarDropZone className="flex flex-col h-full bg-muted/45 dark:bg-muted/35">
+		<SidebarDropZone className="flex flex-col h-full bg-canvas">
 			{/* biome-ignore lint/a11y/noStaticElementInteractions: mousedown on empty sidebar space clears selection */}
 			<div
 				className="flex-1 overflow-y-auto hide-scrollbar"

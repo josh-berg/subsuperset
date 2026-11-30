@@ -1,3 +1,4 @@
+import { cn } from "@superset/ui/utils";
 import {
 	createFileRoute,
 	Outlet,
@@ -86,7 +87,7 @@ function DashboardLayout() {
 	);
 
 	return (
-		<div className="flex flex-col h-full w-full">
+		<div className="flex flex-col h-full w-full bg-canvas">
 			<TopBar />
 			<div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
 				{isWorkspaceSidebarOpen && (
@@ -106,7 +107,14 @@ function DashboardLayout() {
 						<WorkspaceSidebar isCollapsed={isWorkspaceSidebarCollapsed()} />
 					</ResizablePanel>
 				)}
-				<div className="flex flex-1 min-h-0 min-w-0">
+				{/* Content card: floats on the canvas beside the sidebar */}
+				<div
+					className={cn(
+						"flex flex-1 min-h-0 min-w-0 overflow-hidden mb-2 mr-2",
+						"rounded-2xl border border-border bg-background shadow-sm",
+						!isWorkspaceSidebarOpen && "ml-2",
+					)}
+				>
 					<Outlet />
 				</div>
 				{deleteTarget && (

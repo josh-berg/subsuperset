@@ -16,6 +16,7 @@ import { WorkspaceListItem } from "../WorkspaceListItem";
 import { WorkspaceSection } from "../WorkspaceSection";
 import { AddRepoDialog } from "./AddRepoDialog";
 import { ProjectHeader } from "./ProjectHeader";
+import { getRepoRailColor } from "./utils/projectColor";
 
 const PROJECT_DND_TYPES = {
 	normal: "PROJECT_NORMAL",
@@ -101,6 +102,15 @@ export function ProjectSection({
 		PROJECT_DND_TYPES[
 			isFeatureProject ? "feature" : isGitless ? "gitless" : "normal"
 		];
+
+	// Single-repo projects are visually grouped (divider, colored rail, sticky
+	// header). Feature projects render as a dashed card. Folders stay flat.
+	const isRepoGroup = !isGitless && !isFeatureProject;
+	const groupContainerClass = isFeatureProject
+		? "mx-1.5 my-1.5 rounded-xl border border-dashed border-border"
+		: isRepoGroup
+			? "mt-1.5 pt-1.5 border-t border-border first:mt-0 first:pt-0 first:border-t-0 [button+&]:mt-0 [button+&]:pt-0 [button+&]:border-t-0"
+			: "border-b border-border last:border-b-0";
 
 	const isCollapsed = isProjectCollapsed(projectId) || isDeleting;
 	const totalWorkspaceCount =
@@ -474,12 +484,14 @@ export function ProjectSection({
 			<div
 				ref={projectHeaderRef}
 				className={cn(
-					"border-b border-border last:border-b-0",
+					groupContainerClass,
 					isDragging && "opacity-30",
 					isDragging && "cursor-grabbing",
 				)}
 			>
-				<div className="w-full">
+				<div
+					className={cn("w-full", isRepoGroup && "sticky top-0 z-10 bg-canvas")}
+				>
 					<ProjectHeader
 						projectId={projectId}
 						projectName={projectName}
@@ -510,7 +522,17 @@ export function ProjectSection({
 							transition={{ duration: 0.15, ease: "easeOut" }}
 							className="overflow-hidden"
 						>
-							<div className="pb-1">
+							<div
+								className={cn(
+									"pb-1",
+									isRepoGroup && "ml-[10px] border-l-2 pl-0.5",
+								)}
+								style={
+									isRepoGroup
+										? { borderLeftColor: getRepoRailColor(projectColor) }
+										: undefined
+								}
+							>
 								{showRootDropZones && topLevelChildren.length === 0 && (
 									<div
 										{...topUngroupedDropZone.handlers}
