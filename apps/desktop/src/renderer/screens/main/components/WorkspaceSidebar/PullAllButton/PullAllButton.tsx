@@ -49,7 +49,7 @@ function groupByRepo(workspaces: GitWorkspaceRef[]): RepoGroup[] {
 	return groups;
 }
 
-function summarizePull({
+export function summarizePull({
 	pulled,
 	skipped,
 }: {

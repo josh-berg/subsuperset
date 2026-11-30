@@ -33,6 +33,7 @@ import { useUpdateProject } from "renderer/react-query/projects/useUpdateProject
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useProjectRename } from "renderer/screens/main/hooks/useProjectRename";
 import { STROKE_WIDTH } from "../constants";
+import { summarizePull } from "../PullAllButton";
 import { RenameInput } from "../RenameInput";
 import { RunningTabCounts } from "../RunningTabCounts";
 import { CloseProjectDialog } from "./CloseProjectDialog";
@@ -101,6 +102,23 @@ export function ProjectHeader({
 		? Object.values(aheadBehindBatch).filter((c) => c.behind > 0).length
 		: 0;
 	const showBehindBadge = behindBadgeEnabled && reposBehind > 0;
+	const behindWorkspaceIds = aheadBehindBatch
+		? Object.entries(aheadBehindBatch)
+				.filter(([, counts]) => counts.behind > 0)
+				.map(([workspaceId]) => workspaceId)
+		: [];
+	const pullBehind = electronTrpc.workspaces.pullAllWorkspaces.useMutation({
+		onSuccess: (result) => {
+			utils.workspaces.getAheadBehind.invalidate();
+			utils.workspaces.getAheadBehindBatch.invalidate();
+			utils.workspaces.getSidebarStatusBatch.invalidate();
+			utils.changes.getStatus.invalidate();
+			const { message, hasSkips } = summarizePull(result);
+			if (hasSkips) toast.warning(message);
+			else toast.success(message);
+		},
+		onError: (error) => toast.error(`Pull failed: ${error.message}`),
+	});
 	const navigate = useNavigate();
 	const params = useParams({ strict: false }) as { workspaceId?: string };
 	const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false);
@@ -425,14 +443,26 @@ export function ProjectHeader({
 						{showBehindBadge && (
 							<Tooltip delayDuration={300}>
 								<TooltipTrigger asChild>
-									<span className="ml-1 flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums">
-										<LuArrowDown className="size-3" />
+									<button
+										type="button"
+										disabled={pullBehind.isPending}
+										onClick={() =>
+											pullBehind.mutate({ workspaceIds: behindWorkspaceIds })
+										}
+										aria-label={`Pull ${reposBehind} behind`}
+										className="ml-1 flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums transition-colors hover:bg-accent/50 disabled:opacity-60"
+									>
+										{pullBehind.isPending ? (
+											<LuLoader className="size-3 animate-spin" />
+										) : (
+											<LuArrowDown className="size-3" />
+										)}
 										{reposBehind}
-									</span>
+									</button>
 								</TooltipTrigger>
 								<TooltipContent side="bottom" sideOffset={4}>
 									{reposBehind} {isFeatureProject ? "repo" : "workspace"}
-									{reposBehind === 1 ? "" : "s"} behind remote
+									{reposBehind === 1 ? "" : "s"} behind remote. Click to pull.
 								</TooltipContent>
 							</Tooltip>
 						)}
