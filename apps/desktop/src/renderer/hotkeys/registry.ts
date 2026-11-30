@@ -28,26 +28,6 @@ export const PLATFORM: Platform = detectPlatform();
 
 export const HOTKEYS_REGISTRY = {
 	// Navigation
-	NAVIGATE_BACK: {
-		key: {
-			mac: "meta+bracketleft",
-			windows: "ctrl+shift+bracketleft",
-			linux: "ctrl+shift+bracketleft",
-		},
-		label: "Navigate Back",
-		category: "Navigation",
-		description: "Go back to the previous page in history",
-	},
-	NAVIGATE_FORWARD: {
-		key: {
-			mac: "meta+bracketright",
-			windows: "ctrl+shift+bracketright",
-			linux: "ctrl+shift+bracketright",
-		},
-		label: "Navigate Forward",
-		category: "Navigation",
-		description: "Go forward to the next page in history",
-	},
 	QUICK_OPEN: {
 		key: { mac: "meta+p", windows: "ctrl+shift+p", linux: "ctrl+shift+p" },
 		label: "Quick Open File",

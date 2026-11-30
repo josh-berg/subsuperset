@@ -32,7 +32,7 @@ import type {
 	TerminalProps,
 	TerminalStreamEvent,
 } from "./types";
-import { shellEscapePaths } from "./utils";
+import { arrayBufferToBase64, shellEscapePaths } from "./utils";
 import * as v1TerminalCache from "./v1-terminal-cache";
 
 const stripLeadingEmoji = (text: string) =>
@@ -65,6 +65,7 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 		workspaceRunRestartCommand ?? pane?.workspaceRun?.command;
 
 	const utils = electronTrpc.useUtils();
+	const saveDroppedFile = electronTrpc.terminal.saveDroppedFile.useMutation();
 	const updateWorkspace = electronTrpc.workspaces.update.useMutation({
 		onSuccess: () => {
 			utils.workspaces.getAllGrouped.invalidate();
@@ -425,7 +426,7 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 		event.dataTransfer.dropEffect = "copy";
 	};
 
-	const handleDrop = (event: React.DragEvent) => {
+	const handleDrop = async (event: React.DragEvent) => {
 		event.preventDefault();
 		const files = Array.from(event.dataTransfer.files);
 		// Drags that aren't backed by a real file (e.g. the macOS screenshot
@@ -441,6 +442,21 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 				if (!line.startsWith("file://")) continue;
 				try {
 					filePaths.push(decodeURIComponent(new URL(line).pathname));
+				} catch {}
+			}
+		}
+		// File promises (the macOS screenshot thumbnail) carry the bytes but no
+		// path: persist them to a temp file and use that path.
+		if (filePaths.length === 0) {
+			for (const file of files) {
+				if (!file.type.startsWith("image/")) continue;
+				try {
+					const saved = await saveDroppedFile.mutateAsync({
+						base64: arrayBufferToBase64(await file.arrayBuffer()),
+						extension:
+							file.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "png",
+					});
+					filePaths.push(saved.path);
 				} catch {}
 			}
 		}

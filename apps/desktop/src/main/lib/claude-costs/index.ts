@@ -1,179 +1,212 @@
-import { loadDailyUsageData } from "ccusage/data-loader";
+import { execFile } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { promisify } from "node:util";
+import {
+	SUPERSET_HOME_DIR,
+	SUPERSET_SENSITIVE_FILE_MODE,
+} from "../app-environment";
 
-export interface ModelUsage {
-	model: string;
-	inputTokens: number;
-	cacheCreationTokens: number;
-	cacheReadTokens: number;
-	outputTokens: number;
-	costUSD: number;
-	// True when the model has token usage but no pricing data resolved (cost is $0).
-	missingPricing: boolean;
+const execFileAsync = promisify(execFile);
+
+const USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
+const KEYCHAIN_SERVICE = "Claude Code-credentials";
+const CREDENTIALS_PATH = join(homedir(), ".claude", ".credentials.json");
+const CACHE_PATH = join(SUPERSET_HOME_DIR, "claude-usage-cache.json");
+
+// 3-5 minutes keeps us under the strict per-token rate limit.
+const CACHE_TTL_MS = 240_000;
+const REQUEST_TIMEOUT_MS = 10_000;
+
+export interface ClaudeSpend {
+	enabled: boolean;
+	/** Amount spent, in minor units (e.g. cents when exponent is 2). */
+	usedMinor: number;
+	/** Spend limit in minor units; 0 when no limit is reported. */
+	limitMinor: number;
+	currency: string;
+	exponent: number;
 }
 
-export interface DailyUsage {
-	date: string; // YYYY-MM-DD in local time
-	totalCostUSD: number;
-	totalInputTokens: number;
-	totalOutputTokens: number;
+export type ClaudeUsageError =
+	| "no_credentials"
+	| "unauthorized"
+	| "rate_limited"
+	| "network";
+
+export interface ClaudeUsageSnapshot {
+	spend: ClaudeSpend | null;
+	/** When `spend` was fetched from Anthropic (ms epoch), 0 if never. */
+	fetchedAt: number;
+	/** True when `spend` is cached data served after a failed refresh. */
+	stale: boolean;
+	error: ClaudeUsageError | null;
 }
 
-export interface ClaudeCostSnapshot {
-	todayCostUSD: number;
-	weekCostUSD: number;
-	monthCostUSD: number; // since the 1st of the current month, local time
-	todayInputTokens: number;
-	todayCacheCreationTokens: number;
-	todayCacheReadTokens: number;
-	todayOutputTokens: number;
-	byModel: ModelUsage[];
-	dailyHistory: DailyUsage[]; // last 7 days oldest-first
-	collectedAt: number;
+interface CacheFile {
+	fetchedAt: number;
+	spend: ClaudeSpend;
 }
 
-let cachedSnapshot: ClaudeCostSnapshot | null = null;
-let cacheExpiresAt = 0;
-const CACHE_TTL_MS = 30_000;
+let memoryCache: CacheFile | null = null;
+// Don't hit the API again until this time after a 429.
+let backoffUntil = 0;
 
-function localDateString(ms: number): string {
-	const d = new Date(ms);
-	const y = d.getFullYear();
-	const m = String(d.getMonth() + 1).padStart(2, "0");
-	const day = String(d.getDate()).padStart(2, "0");
-	return `${y}-${m}-${day}`;
-}
-
-function buildEmptySnapshot(now: number): ClaudeCostSnapshot {
-	const dailyHistory: DailyUsage[] = [];
-	for (let i = 6; i >= 0; i--) {
-		const d = new Date(now);
-		d.setDate(d.getDate() - i);
-		dailyHistory.push({
-			date: localDateString(d.getTime()),
-			totalCostUSD: 0,
-			totalInputTokens: 0,
-			totalOutputTokens: 0,
-		});
+function extractAccessToken(raw: string): string | null {
+	try {
+		const parsed = JSON.parse(raw) as {
+			claudeAiOauth?: { accessToken?: unknown };
+		};
+		const token = parsed.claudeAiOauth?.accessToken;
+		return typeof token === "string" && token.length > 0 ? token : null;
+	} catch {
+		return null;
 	}
+}
+
+async function readAccessToken(): Promise<string | null> {
+	if (process.platform === "darwin") {
+		try {
+			const { stdout } = await execFileAsync("security", [
+				"find-generic-password",
+				"-s",
+				KEYCHAIN_SERVICE,
+				"-w",
+			]);
+			const token = extractAccessToken(stdout.trim());
+			if (token) return token;
+		} catch {
+			// Fall through to the credentials file.
+		}
+	}
+	try {
+		return extractAccessToken(await readFile(CREDENTIALS_PATH, "utf8"));
+	} catch {
+		return null;
+	}
+}
+
+function toMinor(value: unknown): number {
+	const v = (value ?? {}) as { amount_minor?: unknown };
+	// Protobuf serialization omits zero values.
+	return typeof v.amount_minor === "number" ? v.amount_minor : 0;
+}
+
+function parseSpend(body: unknown): ClaudeSpend {
+	const spend =
+		((body ?? {}) as { spend?: Record<string, unknown> }).spend ?? {};
+	const used = (spend.used ?? {}) as { currency?: unknown; exponent?: unknown };
+	const limit = (spend.limit ?? {}) as {
+		currency?: unknown;
+		exponent?: unknown;
+	};
+	const currency = used.currency ?? limit.currency;
+	const exponent = used.exponent ?? limit.exponent;
 	return {
-		todayCostUSD: 0,
-		weekCostUSD: 0,
-		monthCostUSD: 0,
-		todayInputTokens: 0,
-		todayCacheCreationTokens: 0,
-		todayCacheReadTokens: 0,
-		todayOutputTokens: 0,
-		byModel: [],
-		dailyHistory,
-		collectedAt: now,
+		enabled: spend.enabled === true,
+		usedMinor: toMinor(spend.used),
+		limitMinor: toMinor(spend.limit),
+		currency: typeof currency === "string" ? currency : "USD",
+		exponent: typeof exponent === "number" ? exponent : 2,
 	};
 }
 
-export async function collectClaudeCosts(
-	force = false,
-): Promise<ClaudeCostSnapshot> {
-	const now = Date.now();
-	if (!force && cachedSnapshot && now < cacheExpiresAt) {
-		return cachedSnapshot;
-	}
-
-	const todayKey = localDateString(now);
-
-	// Build a YYYY-MM-DD string for 7 days ago
-	const sevenDaysAgo = new Date(now);
-	sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-
-	// The month total needs data back to the 1st, which may be earlier or later
-	// than the 7-day window, so fetch from whichever is older.
-	const nowDate = new Date(now);
-	const monthStart = new Date(nowDate.getFullYear(), nowDate.getMonth(), 1);
-	const monthStartKey = localDateString(monthStart.getTime());
-	const sinceKey = localDateString(
-		Math.min(sevenDaysAgo.getTime(), monthStart.getTime()),
-	);
-
-	// Always fetch live pricing from LiteLLM so new models are priced correctly.
-	let dailyData: Awaited<ReturnType<typeof loadDailyUsageData>> = [];
+async function readDiskCache(): Promise<CacheFile | null> {
 	try {
-		dailyData = await loadDailyUsageData({
-			since: sinceKey,
-			order: "asc",
+		const parsed = JSON.parse(await readFile(CACHE_PATH, "utf8")) as CacheFile;
+		if (typeof parsed.fetchedAt === "number" && parsed.spend) return parsed;
+	} catch {
+		// Missing or corrupt cache.
+	}
+	return null;
+}
+
+async function writeDiskCache(cache: CacheFile): Promise<void> {
+	try {
+		await mkdir(dirname(CACHE_PATH), { recursive: true });
+		await writeFile(CACHE_PATH, JSON.stringify(cache), {
+			mode: SUPERSET_SENSITIVE_FILE_MODE,
 		});
 	} catch (err) {
-		console.warn("[claude-costs] ccusage loadDailyUsageData failed:", err);
-		return buildEmptySnapshot(now);
+		console.warn("[claude-usage] failed to write cache:", err);
 	}
+}
 
-	// Build 7-day history (oldest first, always 7 entries)
-	const dailyHistory: DailyUsage[] = [];
-	let weekCostUSD = 0;
-
-	for (let i = 6; i >= 0; i--) {
-		const d = new Date(now);
-		d.setDate(d.getDate() - i);
-		const dateKey = localDateString(d.getTime());
-		// Use find() to avoid branded-string type friction with Map.get()
-		const entry = dailyData.find((e) => e.date === dateKey);
-
-		const dayCost = entry?.totalCost ?? 0;
-		weekCostUSD += dayCost;
-
-		dailyHistory.push({
-			date: dateKey,
-			totalCostUSD: dayCost,
-			totalInputTokens: entry?.inputTokens ?? 0,
-			totalOutputTokens: entry?.outputTokens ?? 0,
-		});
-	}
-
-	// Month-to-date: every day since the 1st (dates are YYYY-MM-DD, so they
-	// compare correctly as strings)
-	const monthCostUSD = dailyData
-		.filter((e) => e.date >= monthStartKey)
-		.reduce((sum, e) => sum + e.totalCost, 0);
-
-	// Today's data
-	const todayEntry = dailyData.find((e) => e.date === todayKey);
-	const todayCostUSD = todayEntry?.totalCost ?? 0;
-	const todayInputTokens = todayEntry?.inputTokens ?? 0;
-	const todayCacheCreationTokens = todayEntry?.cacheCreationTokens ?? 0;
-	const todayCacheReadTokens = todayEntry?.cacheReadTokens ?? 0;
-	const todayOutputTokens = todayEntry?.outputTokens ?? 0;
-
-	const byModel: ModelUsage[] = (todayEntry?.modelBreakdowns ?? []).map(
-		(mb) => {
-			const totalTokens =
-				mb.inputTokens +
-				mb.cacheCreationTokens +
-				mb.cacheReadTokens +
-				mb.outputTokens;
-			return {
-				model: mb.modelName,
-				inputTokens: mb.inputTokens,
-				cacheCreationTokens: mb.cacheCreationTokens,
-				cacheReadTokens: mb.cacheReadTokens,
-				outputTokens: mb.outputTokens,
-				costUSD: mb.cost,
-				missingPricing: mb.cost === 0 && totalTokens > 0,
-			};
-		},
-	);
-
-	const snapshot: ClaudeCostSnapshot = {
-		todayCostUSD,
-		weekCostUSD,
-		monthCostUSD,
-		todayInputTokens,
-		todayCacheCreationTokens,
-		todayCacheReadTokens,
-		todayOutputTokens,
-		byModel,
-		dailyHistory,
-		collectedAt: now,
+function fromCache(
+	cache: CacheFile | null,
+	error: ClaudeUsageError | null,
+): ClaudeUsageSnapshot {
+	return {
+		spend: cache?.spend ?? null,
+		fetchedAt: cache?.fetchedAt ?? 0,
+		stale: error !== null && cache !== null,
+		error,
 	};
+}
 
-	cachedSnapshot = snapshot;
-	cacheExpiresAt = now + CACHE_TTL_MS;
+export async function collectClaudeUsage(
+	force = false,
+): Promise<ClaudeUsageSnapshot> {
+	const now = Date.now();
+	const cache = memoryCache ?? (await readDiskCache());
+	memoryCache = cache;
 
-	return snapshot;
+	if (cache && !force && now - cache.fetchedAt < CACHE_TTL_MS) {
+		return fromCache(cache, null);
+	}
+
+	// Never retry immediately after a 429, even when forced.
+	if (now < backoffUntil) {
+		return fromCache(cache, "rate_limited");
+	}
+
+	const token = await readAccessToken();
+	if (!token) return fromCache(cache, "no_credentials");
+
+	let response: Response;
+	try {
+		response = await fetch(USAGE_URL, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+				"anthropic-beta": "oauth-2025-04-20",
+				"User-Agent": "claude-code/2.1.5",
+			},
+			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+		});
+	} catch (err) {
+		console.warn("[claude-usage] request failed:", err);
+		return fromCache(cache, "network");
+	}
+
+	if (response.status === 429) {
+		// Can also mean the ~60m OAuth token expired; a `claude` session refreshes it.
+		const retryAfterMs = Number(response.headers.get("retry-after")) * 1000;
+		backoffUntil =
+			now +
+			(Number.isFinite(retryAfterMs) && retryAfterMs > 0
+				? retryAfterMs
+				: CACHE_TTL_MS);
+		return fromCache(cache, "rate_limited");
+	}
+	if (response.status === 401 || response.status === 403) {
+		return fromCache(cache, "unauthorized");
+	}
+	if (!response.ok) {
+		console.warn("[claude-usage] unexpected status:", response.status);
+		return fromCache(cache, "network");
+	}
+
+	let spend: ClaudeSpend;
+	try {
+		spend = parseSpend(await response.json());
+	} catch (err) {
+		console.warn("[claude-usage] invalid response body:", err);
+		return fromCache(cache, "network");
+	}
+
+	const fresh: CacheFile = { fetchedAt: now, spend };
+	memoryCache = fresh;
+	await writeDiskCache(fresh);
+	return fromCache(fresh, null);
 }

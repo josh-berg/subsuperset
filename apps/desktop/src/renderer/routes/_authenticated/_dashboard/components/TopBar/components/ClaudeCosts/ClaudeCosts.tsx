@@ -3,182 +3,161 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useState } from "react";
 import {
 	HiOutlineArrowPath,
-	HiOutlineCurrencyDollar,
 	HiOutlineExclamationTriangle,
+	HiOutlineSparkles,
 } from "react-icons/hi2";
-import { LuCalendar, LuCalendarDays, LuSun } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import type { DailyUsage, ModelUsage } from "./types";
 
-function formatCost(usd: number): string {
-	if (usd === 0) return "$0.00";
-	if (usd < 0.001) return "<$0.001";
-	if (usd < 0.01) return `$${usd.toFixed(3)}`;
-	if (usd < 1) return `$${usd.toFixed(3)}`;
-	return `$${usd.toFixed(2)}`;
+const ERROR_MESSAGES = {
+	no_credentials:
+		"No Claude Code credentials found. Run `claude` and sign in to see spend.",
+	unauthorized:
+		"Claude Code token was rejected. Run `claude` to refresh your session.",
+	rate_limited:
+		"Rate limited by Anthropic. Showing last known spend; the token may also have expired, so run `claude` to refresh it.",
+	network: "Couldn't reach Anthropic. Showing last known spend.",
+} as const;
+
+function formatMoney(
+	minor: number,
+	currency: string,
+	exponent: number,
+	compact = false,
+) {
+	const amount = minor / 10 ** exponent;
+	try {
+		return new Intl.NumberFormat(undefined, {
+			style: "currency",
+			currency,
+			notation: compact ? "compact" : "standard",
+			minimumFractionDigits: compact ? 0 : 2,
+			maximumFractionDigits: compact ? 1 : 2,
+		}).format(amount);
+	} catch {
+		return `${amount.toFixed(2)} ${currency}`;
+	}
 }
 
-function formatTokens(n: number): string {
-	if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-	if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-	return n.toString();
+// The API has no reset field; the limit is monthly, so assume the start of
+// the next calendar month, local time.
+function nextMonthlyReset(now: Date): Date {
+	return new Date(now.getFullYear(), now.getMonth() + 1, 1);
 }
 
-function formatModelName(model: string): string {
-	return model
-		.replace(/^claude-/, "")
-		.replace(/-(\d{8})$/, "")
-		.replace(/-(\d+)-(\d+)$/, " $1.$2");
+function formatDaysUntil(reset: Date, now: Date): string {
+	const ms = reset.getTime() - now.getTime();
+	const days = Math.floor(ms / 86_400_000);
+	if (days >= 1) return `${days} ${days === 1 ? "day" : "days"} until reset`;
+	const hours = Math.max(Math.floor(ms / 3_600_000), 0);
+	return hours >= 1
+		? `${hours} ${hours === 1 ? "hour" : "hours"} until reset`
+		: "Resets within the hour";
 }
 
-function MetricBadge({
-	label,
-	value,
-	tooltip,
+// Fill/glow colors by how close the spend is to the limit.
+function tone(fraction: number) {
+	if (fraction >= 0.9)
+		return {
+			bar: "from-red-500 to-orange-400",
+			glow: "shadow-[0_0_8px_rgba(239,68,68,0.55)]",
+			text: "text-red-500",
+		};
+	if (fraction >= 0.7)
+		return {
+			bar: "from-amber-500 to-yellow-400",
+			glow: "shadow-[0_0_8px_rgba(245,158,11,0.5)]",
+			text: "text-amber-500",
+		};
+	return {
+		bar: "from-emerald-500 to-teal-400",
+		glow: "shadow-[0_0_8px_rgba(16,185,129,0.45)]",
+		text: "text-emerald-500",
+	};
+}
+
+function ProgressBar({
+	fraction,
+	className = "",
+	showGlow = false,
 }: {
-	label: string;
-	value: string;
-	tooltip?: string;
+	fraction: number;
+	className?: string;
+	showGlow?: boolean;
 }) {
-	const content = (
-		<div className="min-w-0 px-1 py-0.5">
-			<span className="block text-[10px] text-muted-foreground uppercase tracking-wide whitespace-nowrap">
-				{label}
-			</span>
-			<span className="block text-base leading-5 font-medium tabular-nums whitespace-nowrap text-muted-foreground">
-				{value}
-			</span>
-		</div>
-	);
-
-	if (!tooltip) return content;
-
+	const t = tone(fraction);
+	const pct = Math.min(Math.max(fraction, 0), 1) * 100;
 	return (
-		<Tooltip delayDuration={150}>
-			<TooltipTrigger asChild>{content}</TooltipTrigger>
-			<TooltipContent side="top" sideOffset={6} showArrow={false}>
-				{tooltip}
-			</TooltipContent>
-		</Tooltip>
-	);
-}
-
-function ModelRow({ m }: { m: ModelUsage }) {
-	const totalIn = m.inputTokens + m.cacheCreationTokens + m.cacheReadTokens;
-	return (
-		<div className="flex items-center justify-between text-xs gap-2">
-			<div className="min-w-0 flex-1">
-				<span className="font-medium text-foreground/80">
-					{formatModelName(m.model)}
-				</span>
-				<span className="ml-1.5 text-muted-foreground tabular-nums">
-					{formatTokens(totalIn)}↑ {formatTokens(m.outputTokens)}↓
-				</span>
-			</div>
-			<span className="flex items-center gap-1 shrink-0">
-				{m.missingPricing && (
-					<Tooltip delayDuration={100}>
-						<TooltipTrigger asChild>
-							<HiOutlineExclamationTriangle className="h-3.5 w-3.5 text-amber-500 cursor-default" />
-						</TooltipTrigger>
-						<TooltipContent side="top" sideOffset={4} showArrow={false}>
-							No pricing data for this model yet.
-						</TooltipContent>
-					</Tooltip>
-				)}
-				<span className="font-medium tabular-nums text-foreground/80">
-					{formatCost(m.costUSD)}
-				</span>
-			</span>
-		</div>
-	);
-}
-
-function DailyBarChart({ history }: { history: DailyUsage[] }) {
-	const maxCost = Math.max(...history.map((d) => d.totalCostUSD), 0.001);
-	const todayStr = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
-
-	return (
-		<div className="flex items-end gap-1" style={{ height: "52px" }}>
-			{history.map((day) => {
-				const pct = (day.totalCostUSD / maxCost) * 100;
-				const isToday = day.date === todayStr;
-				const dayLabel = new Date(`${day.date}T12:00:00`)
-					.toLocaleDateString(undefined, { weekday: "short" })
-					.slice(0, 1);
-
-				return (
-					<Tooltip key={day.date} delayDuration={100}>
-						<TooltipTrigger asChild>
-							<div className="flex-1 flex flex-col items-center gap-0.5 cursor-default">
-								<div
-									className="w-full flex items-end"
-									style={{ height: "40px" }}
-								>
-									<div
-										className={`w-full rounded-sm ${
-											isToday ? "bg-primary/60" : "bg-muted-foreground/25"
-										}`}
-										style={{ height: `${Math.max(pct, 4)}%` }}
-									/>
-								</div>
-								<span
-									className={`text-[9px] ${
-										isToday
-											? "text-primary/80 font-medium"
-											: "text-muted-foreground/60"
-									}`}
-								>
-									{dayLabel}
-								</span>
-							</div>
-						</TooltipTrigger>
-						<TooltipContent side="top" sideOffset={4} showArrow={false}>
-							<div className="text-xs space-y-0.5">
-								<div className="font-medium">{day.date}</div>
-								<div>{formatCost(day.totalCostUSD)}</div>
-							</div>
-						</TooltipContent>
-					</Tooltip>
-				);
-			})}
+		<div
+			role="progressbar"
+			aria-valuemin={0}
+			aria-valuemax={100}
+			aria-valuenow={Math.round(pct)}
+			className={`relative overflow-hidden rounded-full bg-muted-foreground/15 ${className}`}
+		>
+			<div
+				className={`h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out ${t.bar} ${showGlow ? t.glow : ""}`}
+				style={{ width: `${Math.max(pct, pct > 0 ? 3 : 0)}%` }}
+			/>
 		</div>
 	);
 }
 
 export function ClaudeCosts() {
 	const [open, setOpen] = useState(false);
+	const [isRefreshing, setIsRefreshing] = useState(false);
+	const utils = electronTrpc.useUtils();
 
-	const {
-		data: snapshot,
-		refetch,
-		isFetching,
-	} = electronTrpc.claudeCosts.getSnapshot.useQuery(undefined, {
-		refetchInterval: 600_000,
+	const { data: snapshot } = electronTrpc.claudeCosts.getSnapshot.useQuery(
+		undefined,
+		{ refetchInterval: 300_000 },
+	);
+
+	const refresh = async () => {
+		setIsRefreshing(true);
+		try {
+			const fresh = await utils.claudeCosts.getSnapshot.fetch({ force: true });
+			utils.claudeCosts.getSnapshot.setData(undefined, fresh);
+		} finally {
+			setIsRefreshing(false);
+		}
+	};
+
+	const spend = snapshot?.spend ?? null;
+	const error = snapshot?.error ?? null;
+
+	const now = new Date();
+	const reset = nextMonthlyReset(now);
+	const resetLabel = reset.toLocaleString(undefined, {
+		weekday: "short",
+		month: "short",
+		day: "numeric",
+		hour: "numeric",
+		minute: "2-digit",
 	});
 
-	const pillPeriods = snapshot
-		? [
-				{
-					key: "day",
-					label: "Today",
-					Icon: LuSun,
-					cost: snapshot.todayCostUSD,
-				},
-				{
-					key: "week",
-					label: "Last 7 days",
-					Icon: LuCalendarDays,
-					cost: snapshot.weekCostUSD,
-				},
-				{
-					key: "month",
-					label: "This month",
-					Icon: LuCalendar,
-					cost: snapshot.monthCostUSD,
-				},
-			]
-		: [];
+	const hasLimit = !!spend && spend.limitMinor > 0;
+	const fraction = hasLimit ? spend.usedMinor / spend.limitMinor : 0;
+	const t = tone(fraction);
+
+	const used = spend
+		? formatMoney(spend.usedMinor, spend.currency, spend.exponent)
+		: null;
+	const limit = hasLimit
+		? formatMoney(spend.limitMinor, spend.currency, spend.exponent)
+		: null;
+	const remaining = hasLimit
+		? formatMoney(
+				Math.max(spend.limitMinor - spend.usedMinor, 0),
+				spend.currency,
+				spend.exponent,
+			)
+		: null;
+	const pillUsed = spend
+		? formatMoney(spend.usedMinor, spend.currency, spend.exponent, true)
+		: null;
+	const pillLimit = hasLimit
+		? formatMoney(spend.limitMinor, spend.currency, spend.exponent, true)
+		: null;
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -187,120 +166,138 @@ export function ClaudeCosts() {
 					<PopoverTrigger asChild>
 						<button
 							type="button"
-							className="no-drag flex items-center gap-1.5 h-6 px-1.5 rounded border border-border/60 bg-secondary/50 hover:bg-secondary hover:border-border transition-all duration-150 ease-out focus:outline-none focus:ring-1 focus:ring-ring"
-							aria-label="Claude API costs"
+							className="no-drag flex shrink-0 items-center gap-2 h-6 whitespace-nowrap px-2 rounded-full border border-border/60 bg-secondary/50 hover:bg-secondary hover:border-border transition-all duration-150 ease-out focus:outline-none focus:ring-1 focus:ring-ring"
+							aria-label="Claude spend"
 						>
-							<HiOutlineCurrencyDollar
-								className={`h-3.5 w-3.5 shrink-0 text-muted-foreground ${
-									snapshot !== undefined ? "md:hidden" : ""
-								}`}
+							<HiOutlineSparkles
+								className={`h-3.5 w-3.5 shrink-0 ${spend && hasLimit ? t.text : "text-muted-foreground"}`}
 							/>
-							{snapshot !== undefined && (
-								<span className="hidden md:flex items-center gap-2 text-xs font-medium tabular-nums text-muted-foreground">
-									{pillPeriods.map(({ key, label, Icon, cost }) => (
-										<span
-											key={key}
-											className="flex items-center gap-1"
-											title={label}
-										>
-											<Icon className="h-3 w-3 shrink-0 opacity-70" />
-											{formatCost(cost)}
-										</span>
-									))}
+							{pillUsed && (
+								<span className="hidden md:flex shrink-0 items-center gap-2 whitespace-nowrap">
+									{hasLimit && (
+										<ProgressBar
+											fraction={fraction}
+											className="h-1.5 w-14 shrink-0"
+										/>
+									)}
+									<span className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
+										{pillUsed}
+										{pillLimit && (
+											<span className="opacity-60"> / {pillLimit}</span>
+										)}
+									</span>
 								</span>
+							)}
+							{error && (
+								<HiOutlineExclamationTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
 							)}
 						</button>
 					</PopoverTrigger>
 				</TooltipTrigger>
-				{snapshot !== undefined && (
+				{used && (
 					<TooltipContent
 						side="bottom"
 						sideOffset={6}
 						showArrow={false}
 						className="md:hidden"
 					>
-						{pillPeriods
-							.map((p) => `${p.label}: ${formatCost(p.cost)}`)
-							.join(" · ")}
+						Claude spend: {used}
+						{limit ? ` / ${limit}` : ""}
 					</TooltipContent>
 				)}
 			</Tooltip>
 
-			<PopoverContent align="start" className="w-[22rem] p-0">
-				<div className="p-3 border-b border-border">
-					<div className="flex items-center justify-between">
-						<h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-							Claude Spend
-						</h4>
-						<button
-							type="button"
-							onClick={() => refetch()}
-							className="p-0.5 rounded hover:bg-muted transition-colors"
-							aria-label="Refresh cost stats"
-						>
-							<HiOutlineArrowPath
-								className={`h-3.5 w-3.5 text-muted-foreground ${isFetching ? "animate-spin" : ""}`}
-							/>
-						</button>
-					</div>
-
-					{snapshot && (
-						<div className="mt-2 grid grid-cols-3 gap-2">
-							<MetricBadge
-								label="Today"
-								value={formatCost(snapshot.todayCostUSD)}
-								tooltip="Total Claude API cost since midnight (local time)."
-							/>
-							<MetricBadge
-								label="This week"
-								value={formatCost(snapshot.weekCostUSD)}
-								tooltip="Total Claude API cost over the last 7 days."
-							/>
-							<MetricBadge
-								label="This month"
-								value={formatCost(snapshot.monthCostUSD)}
-								tooltip="Total Claude API cost since the 1st of the month (local time)."
-							/>
-						</div>
-					)}
+			<PopoverContent align="start" className="w-[18rem] p-0 overflow-hidden">
+				<div className="flex items-center justify-between px-3 pt-3">
+					<h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+						Claude Spend
+					</h4>
+					<button
+						type="button"
+						onClick={refresh}
+						disabled={isRefreshing}
+						className="p-0.5 rounded hover:bg-muted transition-colors"
+						aria-label="Refresh spend"
+					>
+						<HiOutlineArrowPath
+							className={`h-3.5 w-3.5 text-muted-foreground ${isRefreshing ? "animate-spin" : ""}`}
+						/>
+					</button>
 				</div>
 
-				<div className="max-h-[50vh] overflow-y-auto">
-					{snapshot && snapshot.byModel.length > 0 && (
-						<div className="p-3 border-b border-border">
-							<p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-								Today by model
-							</p>
-							<div className="space-y-1.5">
-								{snapshot.byModel.map((m) => (
-									<ModelRow key={m.model} m={m} />
-								))}
+				<div className="p-3 space-y-3">
+					{error && (
+						<div className="flex gap-1.5 text-[11px] text-amber-600 dark:text-amber-500">
+							<HiOutlineExclamationTriangle className="h-3.5 w-3.5 shrink-0 mt-px" />
+							<span>{ERROR_MESSAGES[error]}</span>
+						</div>
+					)}
+
+					{spend ? (
+						<>
+							<div className="flex items-end justify-between">
+								<div>
+									<div className="text-2xl leading-none font-semibold tabular-nums text-foreground">
+										{used}
+									</div>
+									<div className="mt-1 text-[11px] text-muted-foreground">
+										{limit ? `of ${limit} limit` : "No spend limit"}
+									</div>
+								</div>
+								{hasLimit && (
+									<div
+										className={`text-sm font-semibold tabular-nums ${t.text}`}
+									>
+										{Math.round(fraction * 100)}%
+									</div>
+								)}
 							</div>
-						</div>
-					)}
 
-					{snapshot && (
-						<div className="p-3">
-							<p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-								Last 7 days
-							</p>
-							<DailyBarChart history={snapshot.dailyHistory} />
-						</div>
-					)}
+							{hasLimit && (
+								<>
+									<ProgressBar
+										fraction={fraction}
+										className="h-2.5 w-full"
+										showGlow
+									/>
+									<div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
+										<span>{used} used</span>
+										<span>{remaining} left</span>
+									</div>
+								</>
+							)}
 
-					{!snapshot && (
-						<div className="px-3 py-4 text-center text-xs text-muted-foreground">
-							Loading...
-						</div>
-					)}
-
-					{snapshot &&
-						snapshot.byModel.length === 0 &&
-						snapshot.weekCostUSD === 0 && (
-							<div className="px-3 py-2 text-center text-xs text-muted-foreground">
-								No Claude usage in the last 7 days
+							<div className="flex items-baseline justify-between border-t border-border pt-2 text-[11px]">
+								<span className="text-muted-foreground">
+									{formatDaysUntil(reset, now)}
+								</span>
+								<span
+									className="font-medium tabular-nums text-foreground/80"
+									title="Estimated: the limit is monthly, so this assumes midnight at the start of next month (local time)."
+								>
+									{resetLabel}
+								</span>
 							</div>
-						)}
+
+							{!spend.enabled && (
+								<p className="text-[10px] text-muted-foreground">
+									Usage credits aren't enabled for this account.
+								</p>
+							)}
+							{snapshot?.stale && (
+								<p className="text-[10px] text-muted-foreground">
+									Last updated{" "}
+									{new Date(snapshot.fetchedAt).toLocaleTimeString()}
+								</p>
+							)}
+						</>
+					) : (
+						!error && (
+							<div className="py-2 text-center text-xs text-muted-foreground">
+								Loading...
+							</div>
+						)
+					)}
 				</div>
 			</PopoverContent>
 		</Popover>

@@ -2,7 +2,6 @@ import { useParams } from "@tanstack/react-router";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { SidebarControl } from "renderer/screens/main/components/SidebarControl";
 import { ClaudeCosts } from "./components/ClaudeCosts";
-import { NavigationControls } from "./components/NavigationControls";
 import { OpenInMenuButton } from "./components/OpenInMenuButton";
 import { ResourceConsumption } from "./components/ResourceConsumption";
 import { SessionsPanel } from "./components/SessionsPanel";
@@ -28,7 +27,6 @@ export function TopBar() {
 				}}
 			>
 				<SidebarToggle />
-				<NavigationControls />
 				<SessionsPanel />
 				<ResourceConsumption />
 				<ClaudeCosts />

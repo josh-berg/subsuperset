@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { workspaces, worktrees } from "@superset/local-db";
 import { TRPCError } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
@@ -264,6 +268,29 @@ export const createTerminalRouter = () => {
 						});
 					}
 				}
+			}),
+
+		/**
+		 * Persist a dropped file that has no on-disk path (e.g. the macOS
+		 * screenshot thumbnail, which is a file promise) to a temp file so its
+		 * path can be pasted into the terminal.
+		 */
+		saveDroppedFile: publicProcedure
+			.input(
+				z.object({
+					base64: z.string(),
+					extension: z
+						.string()
+						.regex(/^[a-z0-9]{1,8}$/i)
+						.default("png"),
+				}),
+			)
+			.mutation(async ({ input }) => {
+				const dir = join(tmpdir(), "superset-drops");
+				await mkdir(dir, { recursive: true });
+				const path = join(dir, `${randomUUID()}.${input.extension}`);
+				await writeFile(path, Buffer.from(input.base64, "base64"));
+				return { path };
 			}),
 
 		ackColdRestore: publicProcedure
