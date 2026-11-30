@@ -33,7 +33,7 @@ export function JumpToWorkspace({ targets }: { targets: JumpTarget[] }) {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				className="mx-2 mb-2 flex items-center gap-2 rounded-xl edge bg-card/60 px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
+				className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
 			>
 				<LuSearch className="size-3.5 shrink-0" />
 				<span className="flex-1 truncate">Jump to workspace</span>

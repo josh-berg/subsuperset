@@ -302,13 +302,3 @@
 		transform: translateY(0);
 	}
 }
-
-/*
- * 1px outline for rounded cards drawn as a box-shadow instead of a border.
- * Borders on rounded boxes are snapped to whole device pixels on the straight
- * sides but not on the curves, which makes corners look thinner than edges
- * when the window is zoomed. A shadow ring is the same width all the way round.
- */
-@utility edge {
-	box-shadow: 0 0 0 1px var(--border);
-}

@@ -276,7 +276,7 @@ export function PullAllButton({
 					onClick={handleClick}
 					disabled={isPending}
 					className={cn(
-						"group relative flex min-w-0 flex-1 items-center justify-start gap-2 rounded-xl edge px-2 py-1.5 text-sm font-medium transition-colors",
+						"group relative flex min-w-0 flex-1 items-center justify-start gap-2 rounded-xl border border-border px-2 py-1.5 text-sm font-medium transition-colors",
 						"text-muted-foreground hover:text-foreground hover:bg-accent/50",
 						"disabled:opacity-50 disabled:cursor-not-allowed",
 						"@max-[260px]:flex-none @max-[260px]:size-8 @max-[260px]:justify-center @max-[260px]:p-0",
