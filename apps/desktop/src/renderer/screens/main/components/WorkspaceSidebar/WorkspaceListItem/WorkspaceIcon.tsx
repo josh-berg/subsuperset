@@ -30,6 +30,8 @@ export function WorkspaceIcon({
 	variant,
 }: WorkspaceIconProps) {
 	const overlayPosition = OVERLAY_POSITION[variant];
+	// In the expanded row the agent chip carries the status light.
+	const showStatusHere = variant === "collapsed";
 	const iconColor = isActive ? "text-foreground" : "text-muted-foreground";
 	const iconClass = cn(
 		"size-4",
@@ -39,7 +41,7 @@ export function WorkspaceIcon({
 
 	return (
 		<>
-			{workspaceStatus === "working" ? (
+			{showStatusHere && workspaceStatus === "working" ? (
 				<AsciiSpinner className="text-base" />
 			) : isGitless && isFeatureProject ? (
 				<LuLayers className={iconClass} strokeWidth={STROKE_WIDTH} />
@@ -50,11 +52,12 @@ export function WorkspaceIcon({
 			) : (
 				<LuFolderGit2 className={iconClass} strokeWidth={STROKE_WIDTH} />
 			)}
-			{workspaceStatus && workspaceStatus !== "working" && (
-				<span className={cn("absolute", overlayPosition)}>
-					<StatusIndicator status={workspaceStatus} />
-				</span>
-			)}
+			{workspaceStatus &&
+				(showStatusHere ? workspaceStatus !== "working" : false) && (
+					<span className={cn("absolute", overlayPosition)}>
+						<StatusIndicator status={workspaceStatus} />
+					</span>
+				)}
 			{isUnread && !workspaceStatus && (
 				<span className={cn("absolute flex size-2", overlayPosition)}>
 					<span className="relative inline-flex size-2 rounded-full bg-blue-500" />

@@ -15,6 +15,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HiChevronRight, HiMiniPlus } from "react-icons/hi2";
 import {
+	LuArrowDown,
 	LuCaseSensitive,
 	LuFolderOpen,
 	LuImage,
@@ -424,8 +425,8 @@ export function ProjectHeader({
 						{showBehindBadge && (
 							<Tooltip delayDuration={300}>
 								<TooltipTrigger asChild>
-									<span className="flex items-center gap-1 ml-1 text-[11px] font-mono text-amber-400/75 tabular-nums shrink-0">
-										<span className="size-1.5 rounded-full bg-amber-400/75" />
+									<span className="ml-1 flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums">
+										<LuArrowDown className="size-3" />
 										{reposBehind}
 									</span>
 								</TooltipTrigger>
