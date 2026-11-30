@@ -53,7 +53,7 @@ export function SidebarTabs({
 		<div
 			role="tablist"
 			aria-label="Sidebar view"
-			className="mx-2 mt-2 mb-2 flex gap-1 rounded-2xl border border-border bg-card/60 p-1.5"
+			className="mx-2 mb-2 flex gap-1 rounded-2xl border border-border bg-card/60 p-1.5"
 		>
 			<button
 				type="button"
