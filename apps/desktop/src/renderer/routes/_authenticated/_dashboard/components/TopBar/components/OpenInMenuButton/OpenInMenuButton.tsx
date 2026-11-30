@@ -96,11 +96,10 @@ export const OpenInMenuButton = memo(function OpenInMenuButton({
 								: "Open in editor"
 						}
 						className={cn(
-							"group flex items-center gap-1.5 h-6 px-1.5 sm:pl-1.5 sm:pr-2 rounded-l border border-r-0 border-border/60 bg-secondary/50 text-xs font-medium",
-							"transition-all duration-150 ease-out",
-							"hover:bg-secondary hover:border-border",
-							"focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-							"active:scale-[0.98]",
+							"group flex items-center gap-1.5 h-7 px-2 rounded-l-lg border border-r-0 border-border bg-card/60 text-xs font-medium",
+							"transition-colors",
+							"hover:bg-accent/50",
+							"focus-visible:outline-none",
 							isLoading && "opacity-50 pointer-events-none",
 						)}
 					>
@@ -140,11 +139,10 @@ export const OpenInMenuButton = memo(function OpenInMenuButton({
 						type="button"
 						disabled={isLoading}
 						className={cn(
-							"flex items-center justify-center h-6 w-6 rounded-r border border-border/60 bg-secondary/50 text-muted-foreground",
-							"transition-all duration-150 ease-out",
-							"hover:bg-secondary hover:border-border hover:text-foreground",
-							"focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-							"active:scale-[0.98]",
+							"flex items-center justify-center h-7 w-7 rounded-r-lg border border-border bg-card/60 text-muted-foreground",
+							"transition-colors",
+							"hover:bg-accent/50 hover:text-foreground",
+							"focus-visible:outline-none",
 							isLoading && "opacity-50 pointer-events-none",
 						)}
 					>

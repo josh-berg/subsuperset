@@ -19,10 +19,10 @@ export function SidebarControl() {
 					aria-label={isSidebarOpen ? "Hide Code Sidebar" : "Show Code Sidebar"}
 					aria-pressed={isSidebarOpen}
 					className={cn(
-						"no-drag gap-1.5 h-6 px-1.5 rounded",
+						"no-drag gap-1.5 h-7 px-2 rounded-lg border border-border",
 						isSidebarOpen
 							? "font-semibold text-foreground bg-accent"
-							: "text-muted-foreground hover:text-foreground",
+							: "bg-card/60 text-muted-foreground hover:bg-accent/50 hover:text-foreground",
 					)}
 				>
 					<LuDiff className="size-3" />

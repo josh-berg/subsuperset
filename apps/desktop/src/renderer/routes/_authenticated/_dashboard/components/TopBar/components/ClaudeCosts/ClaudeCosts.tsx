@@ -59,18 +59,15 @@ function tone(fraction: number) {
 	if (fraction >= 0.9)
 		return {
 			bar: "from-red-500 to-orange-400",
-			glow: "shadow-[0_0_8px_rgba(239,68,68,0.55)]",
 			text: "text-red-500",
 		};
 	if (fraction >= 0.7)
 		return {
 			bar: "from-amber-500 to-yellow-400",
-			glow: "shadow-[0_0_8px_rgba(245,158,11,0.5)]",
 			text: "text-amber-500",
 		};
 	return {
 		bar: "from-emerald-500 to-teal-400",
-		glow: "shadow-[0_0_8px_rgba(16,185,129,0.45)]",
 		text: "text-emerald-500",
 	};
 }
@@ -78,11 +75,9 @@ function tone(fraction: number) {
 function ProgressBar({
 	fraction,
 	className = "",
-	showGlow = false,
 }: {
 	fraction: number;
 	className?: string;
-	showGlow?: boolean;
 }) {
 	const t = tone(fraction);
 	const pct = Math.min(Math.max(fraction, 0), 1) * 100;
@@ -95,7 +90,7 @@ function ProgressBar({
 			className={`relative overflow-hidden rounded-full bg-muted-foreground/15 ${className}`}
 		>
 			<div
-				className={`h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out ${t.bar} ${showGlow ? t.glow : ""}`}
+				className={`h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out ${t.bar} `}
 				style={{ width: `${Math.max(pct, pct > 0 ? 3 : 0)}%` }}
 			/>
 		</div>
@@ -166,7 +161,7 @@ export function ClaudeCosts() {
 					<PopoverTrigger asChild>
 						<button
 							type="button"
-							className="no-drag flex shrink-0 items-center gap-2 h-6 whitespace-nowrap px-2 rounded-full border border-border/60 bg-secondary/50 hover:bg-secondary hover:border-border transition-all duration-150 ease-out focus:outline-none focus:ring-1 focus:ring-ring"
+							className="no-drag flex shrink-0 items-center gap-2 h-7 whitespace-nowrap px-2 rounded-lg border border-border bg-card/60 hover:bg-accent/50 transition-colors focus:outline-none"
 							aria-label="Claude spend"
 						>
 							<HiOutlineSparkles
@@ -255,11 +250,7 @@ export function ClaudeCosts() {
 
 							{hasLimit && (
 								<>
-									<ProgressBar
-										fraction={fraction}
-										className="h-2.5 w-full"
-										showGlow
-									/>
+									<ProgressBar fraction={fraction} className="h-2.5 w-full" />
 									<div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
 										<span>{used} used</span>
 										<span>{remaining} left</span>

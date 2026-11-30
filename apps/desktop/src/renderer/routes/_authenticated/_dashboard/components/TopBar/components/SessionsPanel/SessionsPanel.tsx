@@ -179,7 +179,7 @@ export function SessionsPanel() {
 					<PopoverTrigger asChild>
 						<button
 							type="button"
-							className="no-drag flex items-center gap-1.5 h-6 px-1.5 rounded border border-border/60 bg-secondary/50 hover:bg-secondary hover:border-border transition-all duration-150 ease-out focus:outline-none focus:ring-1 focus:ring-ring"
+							className="no-drag flex items-center gap-1.5 h-7 px-2 rounded-lg border border-border bg-card/60 hover:bg-accent/50 transition-colors focus:outline-none"
 							aria-label="Sessions"
 						>
 							{totalClaude > 0 && (
