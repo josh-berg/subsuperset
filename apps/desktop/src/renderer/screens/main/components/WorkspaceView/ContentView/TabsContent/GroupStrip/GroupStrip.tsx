@@ -399,7 +399,7 @@ export function GroupStrip() {
 							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									className="my-1 flex items-center justify-center rounded-lg px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
+									className="my-1 ml-1 flex items-center justify-center rounded-lg px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
 									aria-label="New terminal or shortcut"
 								>
 									<LuPlus className="size-3.5" />
