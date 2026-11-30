@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { LuArrowDown, LuArrowUp } from "react-icons/lu";
+import { LuArrowDownToLine, LuArrowUp } from "react-icons/lu";
 import { classifySync } from "../../../utils/classifySync";
 
 interface SyncCapsuleProps {
@@ -66,7 +66,7 @@ export function SyncCapsule({
 								BEHIND_TEXT_CLASS[severity],
 							)}
 						>
-							<LuArrowDown className="size-2.5" strokeWidth={2} />
+							<LuArrowDownToLine className="size-2.5" strokeWidth={2} />
 							{behind}
 						</span>
 					)}
