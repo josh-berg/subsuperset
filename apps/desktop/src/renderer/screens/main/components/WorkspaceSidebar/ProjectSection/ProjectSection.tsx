@@ -106,11 +106,11 @@ export function ProjectSection({
 	// Single-repo projects are visually grouped (divider, colored rail, sticky
 	// header). Feature projects render as a dashed card. Folders stay flat.
 	const isRepoGroup = !isGitless && !isFeatureProject;
+	// Repos and folders are floating cards; the sticky header uses the same
+	// opaque fill as the card so scrolled rows never show through it.
 	const groupContainerClass = isFeatureProject
-		? "mx-1.5 my-1.5 rounded-xl border border-dashed border-border"
-		: isRepoGroup
-			? "mt-1.5 pt-1.5 border-t border-border first:mt-0 first:pt-0 first:border-t-0 [button+&]:mt-0 [button+&]:pt-0 [button+&]:border-t-0"
-			: "border-b border-border last:border-b-0";
+		? "mx-2 my-1.5 rounded-xl border border-dashed border-border"
+		: "mx-2 my-1.5 rounded-xl border border-border bg-[color-mix(in_oklab,var(--canvas),var(--card)_40%)]";
 
 	const isCollapsed = isProjectCollapsed(projectId) || isDeleting;
 	const totalWorkspaceCount =
@@ -492,7 +492,11 @@ export function ProjectSection({
 				)}
 			>
 				<div
-					className={cn("w-full", isRepoGroup && "sticky top-0 z-10 bg-canvas")}
+					className={cn(
+						"w-full",
+						isRepoGroup &&
+							"sticky top-0 z-10 rounded-t-xl bg-[color-mix(in_oklab,var(--canvas),var(--card)_40%)]",
+					)}
 				>
 					<ProjectHeader
 						projectId={projectId}

@@ -99,6 +99,7 @@ function DashboardLayout() {
 						minWidth={COLLAPSED_WORKSPACE_SIDEBAR_WIDTH}
 						maxWidth={MAX_WORKSPACE_SIDEBAR_WIDTH}
 						handleSide="right"
+						className="border-r-0"
 						clampWidth={false}
 						onDoubleClickHandle={() =>
 							setWorkspaceSidebarWidth(DEFAULT_WORKSPACE_SIDEBAR_WIDTH)
@@ -111,7 +112,7 @@ function DashboardLayout() {
 				<div
 					className={cn(
 						"flex flex-1 min-h-0 min-w-0 overflow-hidden mb-2 mr-2 gap-2",
-						!isWorkspaceSidebarOpen && "ml-2",
+						"ml-2",
 					)}
 				>
 					<Outlet />
