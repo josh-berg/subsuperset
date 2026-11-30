@@ -20,13 +20,11 @@ import { useThemeStore } from "renderer/stores";
 
 interface OpenInMenuButtonProps {
 	worktreePath: string;
-	branch?: string;
 	projectId?: string;
 }
 
 export const OpenInMenuButton = memo(function OpenInMenuButton({
 	worktreePath,
-	branch,
 	projectId,
 }: OpenInMenuButtonProps) {
 	const activeTheme = useThemeStore((state) => state.activeTheme);
@@ -110,14 +108,6 @@ export const OpenInMenuButton = memo(function OpenInMenuButton({
 								className="size-3.5 object-contain shrink-0"
 							/>
 						)}
-						{branch && (
-							<span className="hidden lg:inline text-muted-foreground truncate max-w-[140px] tabular-nums">
-								/{branch}
-							</span>
-						)}
-						<span className="hidden sm:inline text-foreground font-medium">
-							Open
-						</span>
 					</button>
 				</TooltipTrigger>
 				<TooltipContent side="bottom" sideOffset={6}>

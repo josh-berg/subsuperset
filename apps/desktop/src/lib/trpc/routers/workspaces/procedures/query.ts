@@ -54,6 +54,13 @@ export const createQueryProcedures = () => {
 					.from(projects)
 					.where(eq(projects.id, workspace.projectId))
 					.get();
+				const parentProject = project?.parentProjectId
+					? localDb
+							.select()
+							.from(projects)
+							.where(eq(projects.id, project.parentProjectId))
+							.get()
+					: null;
 				const worktree = workspace.worktreeId
 					? localDb
 							.select()
@@ -74,6 +81,8 @@ export const createQueryProcedures = () => {
 								githubOwner: project.githubOwner ?? null,
 								defaultBranch: project.defaultBranch ?? null,
 								isGitless: project.isGitless ?? false,
+								// Set for a repo inside a feature project.
+								parentName: parentProject?.name ?? null,
 							}
 						: null,
 					worktree: worktree

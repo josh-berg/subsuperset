@@ -1,3 +1,4 @@
+import { cn } from "@superset/ui/utils";
 import { useParams } from "@tanstack/react-router";
 import { LuGitBranch } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -34,19 +35,41 @@ export function TopBar() {
 			<div className="flex min-w-0 flex-1 items-center gap-2">
 				{workspace && (
 					<>
-						<span
-							className="max-w-[320px] truncate text-sm font-semibold"
-							title={workspace.name}
-						>
-							{workspace.name}
-						</span>
-						{(workspace.worktree?.branch ?? workspace.branch) && (
-							<span className="flex min-w-0 max-w-[220px] items-center gap-1 rounded-lg border border-border bg-card/60 px-2 py-1 text-xs text-muted-foreground">
-								<LuGitBranch className="size-3 shrink-0" />
-								<span className="truncate">
-									{workspace.worktree?.branch ?? workspace.branch}
+						{/* repo / workspace / branch, or project / repo / branch */}
+						{(workspace.project?.parentName
+							? [workspace.project.parentName, workspace.project.name]
+							: [workspace.project?.name, workspace.name]
+						)
+							.filter((part): part is string => !!part)
+							.map((part, index) => (
+								<span
+									key={`${index}-${part}`}
+									className="flex min-w-0 items-center gap-2"
+								>
+									{index > 0 && (
+										<span className="text-muted-foreground/50">/</span>
+									)}
+									<span
+										className={cn(
+											"max-w-[240px] truncate text-sm",
+											index === 0 ? "text-muted-foreground" : "font-semibold",
+										)}
+										title={part}
+									>
+										{part}
+									</span>
 								</span>
-							</span>
+							))}
+						{(workspace.worktree?.branch ?? workspace.branch) && (
+							<>
+								<span className="text-muted-foreground/50">/</span>
+								<span className="flex min-w-0 max-w-[220px] items-center gap-1 rounded-lg border border-border bg-card/60 px-2 py-1 text-xs text-muted-foreground">
+									<LuGitBranch className="size-3 shrink-0" />
+									<span className="truncate">
+										{workspace.worktree?.branch ?? workspace.branch}
+									</span>
+								</span>
+							</>
 						)}
 					</>
 				)}
@@ -59,7 +82,6 @@ export function TopBar() {
 				{workspace?.worktreePath ? (
 					<OpenInMenuButton
 						worktreePath={workspace.worktreePath}
-						branch={workspace.worktree?.branch}
 						projectId={workspace.project?.id}
 					/>
 				) : null}
