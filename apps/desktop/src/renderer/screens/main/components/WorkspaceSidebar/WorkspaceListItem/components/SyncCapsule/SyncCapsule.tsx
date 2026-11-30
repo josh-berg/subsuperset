@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { LuArrowDownToLine, LuArrowUp } from "react-icons/lu";
+import { LuArrowUp, LuFastForward } from "react-icons/lu";
 import { classifySync } from "../../../utils/classifySync";
 
 interface SyncCapsuleProps {
@@ -15,7 +15,7 @@ interface SyncCapsuleProps {
 
 const BEHIND_TEXT_CLASS = {
 	ok: "text-muted-foreground",
-	stale: "text-warn",
+	stale: "text-muted-foreground",
 	veryStale: "text-bad",
 } as const;
 
@@ -66,7 +66,7 @@ export function SyncCapsule({
 								BEHIND_TEXT_CLASS[severity],
 							)}
 						>
-							<LuArrowDownToLine className="size-2.5" strokeWidth={2} />
+							<LuFastForward className="size-2.5" strokeWidth={2} />
 							{behind}
 						</span>
 					)}
