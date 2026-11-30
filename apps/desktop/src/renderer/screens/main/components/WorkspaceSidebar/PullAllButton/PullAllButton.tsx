@@ -256,7 +256,7 @@ export function PullAllButton({
 						type="button"
 						onClick={handleClick}
 						disabled={isPending}
-						className="group relative flex items-center justify-center size-8 rounded-md bg-accent/40 hover:bg-accent/60 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+						className="group relative flex items-center justify-center size-9 rounded-xl border border-border bg-card/60 hover:bg-accent/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
 					>
 						<Icon
 							className={cn(
@@ -285,19 +285,17 @@ export function PullAllButton({
 					onClick={handleClick}
 					disabled={isPending}
 					className={cn(
-						"group relative flex min-w-0 flex-1 items-center justify-start gap-2 rounded-xl border border-border px-2 py-1.5 text-sm font-medium transition-colors",
+						"group relative flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card/60 px-3 text-sm font-medium transition-colors",
 						"text-muted-foreground hover:text-foreground hover:bg-accent/50",
 						"disabled:opacity-50 disabled:cursor-not-allowed",
-						"@max-[260px]:flex-none @max-[260px]:size-8 @max-[260px]:justify-center @max-[260px]:p-0",
+						"@max-[260px]:flex-none @max-[260px]:size-9 @max-[260px]:px-0",
 					)}
 				>
 					<Icon
 						className={cn("size-4 shrink-0", isPending && "animate-spin")}
 						strokeWidth={STROKE_WIDTH}
 					/>
-					<span className="flex-1 truncate text-left @max-[260px]:hidden">
-						{label}
-					</span>
+					<span className="truncate @max-[260px]:hidden">{label}</span>
 					{mode === "pull" && (
 						<span className="absolute -top-1 -right-1 hidden items-center justify-center min-w-3.5 h-3.5 px-0.5 rounded-full bg-amber-400 text-background text-[9px] font-semibold leading-none tabular-nums @max-[260px]:flex">
 							{needsPullCount}

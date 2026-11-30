@@ -27,7 +27,7 @@ export function WorkspaceSidebarFooter({
 						<button
 							type="button"
 							onClick={handleClick}
-							className="group flex items-center justify-center size-8 rounded-md bg-accent/40 hover:bg-accent/60 transition-colors"
+							className="group flex items-center justify-center size-9 rounded-xl border border-border bg-card/60 hover:bg-accent/50 transition-colors"
 						>
 							<div className="flex items-center justify-center size-5 rounded bg-accent">
 								<LuPlus className="size-3" strokeWidth={STROKE_WIDTH_THICK} />
@@ -43,21 +43,19 @@ export function WorkspaceSidebarFooter({
 
 	return (
 		<div className="@container mx-2 border-t border-border p-2">
-			<div className="flex items-center gap-1">
+			<div className="flex items-center gap-2">
 				<Tooltip delayDuration={300}>
 					<TooltipTrigger asChild>
 						<button
 							type="button"
 							onClick={handleClick}
-							className="group flex min-w-0 flex-1 items-center justify-start gap-2 rounded-xl px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground @max-[260px]:flex-none @max-[260px]:size-8 @max-[260px]:justify-center @max-[260px]:p-0"
+							className="group flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card/60 px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground @max-[260px]:flex-none @max-[260px]:size-9 @max-[260px]:px-0"
 						>
 							<LuPlus
 								className="size-4 shrink-0"
 								strokeWidth={STROKE_WIDTH_THICK}
 							/>
-							<span className="flex-1 truncate text-left @max-[260px]:hidden">
-								New Project
-							</span>
+							<span className="truncate @max-[260px]:hidden">New Project</span>
 						</button>
 					</TooltipTrigger>
 					<TooltipContent side="top">New Project</TooltipContent>
