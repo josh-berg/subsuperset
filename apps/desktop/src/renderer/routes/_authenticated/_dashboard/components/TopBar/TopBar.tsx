@@ -43,7 +43,14 @@ export function TopBar() {
 						{/* repo / workspace / branch, or project / repo / branch */}
 						{(workspace.project?.parentName
 							? [workspace.project.parentName, workspace.project.name]
-							: [workspace.project?.name, stripRepoPrefix(workspace.name)]
+							: [
+									workspace.project?.name,
+									// Only show the workspace name when it differs from the branch.
+									stripRepoPrefix(workspace.name) !==
+									(workspace.worktree?.branch ?? workspace.branch)
+										? stripRepoPrefix(workspace.name)
+										: undefined,
+								]
 						)
 							.filter((part): part is string => !!part)
 							.map((part, index) => (
