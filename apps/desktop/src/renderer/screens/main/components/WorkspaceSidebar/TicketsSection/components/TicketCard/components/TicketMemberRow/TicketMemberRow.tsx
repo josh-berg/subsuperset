@@ -1,5 +1,5 @@
 import { cn } from "@superset/ui/utils";
-import { useNavigate } from "@tanstack/react-router";
+import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
@@ -41,6 +41,12 @@ export function TicketMemberRow({
 	status,
 }: TicketMemberRowProps) {
 	const navigate = useNavigate();
+	const matchRoute = useMatchRoute();
+	const isActive = !!matchRoute({
+		to: "/workspace/$workspaceId",
+		params: { workspaceId },
+		fuzzy: true,
+	});
 	const clearWorkspaceAttentionStatus = useTabsStore(
 		(s) => s.clearWorkspaceAttentionStatus,
 	);
@@ -54,7 +60,11 @@ export function TicketMemberRow({
 				clearWorkspaceAttentionStatus(workspaceId);
 				navigateToWorkspace(workspaceId, navigate);
 			}}
-			className="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent/50"
+			aria-current={isActive ? "page" : undefined}
+			className={cn(
+				"flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent/50",
+				isActive && "bg-accent/60",
+			)}
 		>
 			<span
 				className={cn(
