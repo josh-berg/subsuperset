@@ -7,6 +7,7 @@ export interface SidebarWorkspace {
 	name: string;
 	tabOrder: number;
 	isUnread: boolean;
+	ticketId?: string | null;
 	isGitless: boolean;
 	creationStatus?: "preparing" | "generating-branch" | "creating";
 }

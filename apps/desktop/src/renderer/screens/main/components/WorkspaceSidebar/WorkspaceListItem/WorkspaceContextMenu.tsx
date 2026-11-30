@@ -25,12 +25,15 @@ import {
 	LuFolderPlus,
 	LuMinus,
 	LuPencil,
+	LuTicket,
 	LuX,
 } from "react-icons/lu";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	useCreateSectionFromWorkspaces,
 	useMoveWorkspacesToSection,
 	useMoveWorkspaceToSection,
+	useTicketActions,
 } from "renderer/react-query/workspaces";
 import { createContextMenuDeleteDialogCoordinator } from "renderer/react-query/workspaces/useWorkspaceDeleteHandler";
 import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection";
@@ -48,6 +51,7 @@ interface WorkspaceContextMenuProps {
 	isUnread: boolean;
 	workspaceStatus: string | null | undefined;
 	sections: { id: string; name: string }[];
+	ticketId?: string | null;
 	onRename: () => void;
 	onOpenInFinder: () => void;
 	onOpenInEditor: () => void;
@@ -69,6 +73,7 @@ export function WorkspaceContextMenu({
 	isUnread,
 	workspaceStatus,
 	sections,
+	ticketId = null,
 	onRename,
 	onOpenInFinder,
 	onOpenInEditor,
@@ -81,9 +86,12 @@ export function WorkspaceContextMenu({
 }: WorkspaceContextMenuProps) {
 	const [isContextMenuOpen, setIsContextMenuOpen] = useState(false);
 	const contextMenuSelectionRef = useRef<string[]>([]);
+	const contextMenuSelectionProjectRef = useRef<string | null>(null);
 	const selectionStore = useWorkspaceSelectionStore;
 	const moveToSection = useMoveWorkspaceToSection();
 	const bulkMoveToSection = useMoveWorkspacesToSection();
+	const ticketActions = useTicketActions();
+	const { data: tickets = [] } = electronTrpc.workspaces.listTickets.useQuery();
 	const createSectionFromWorkspaces = useCreateSectionFromWorkspaces();
 	const deleteDialogCoordinator = useMemo(
 		() => createContextMenuDeleteDialogCoordinator(onDelete),
@@ -96,11 +104,37 @@ export function WorkspaceContextMenu({
 			const { selectedIds } = selectionStore.getState();
 			contextMenuSelectionRef.current =
 				selectedIds.has(id) && selectedIds.size > 1 ? [...selectedIds] : [];
+			contextMenuSelectionProjectRef.current =
+				selectionStore.getState().selectedProjectId;
 		}
 	};
 
-	const handleMoveToSection = (targetSectionId: string | null) => {
+	// Tickets accept a selection from any repos; sections only within one repo.
+	const ticketTargets = () => {
 		const captured = contextMenuSelectionRef.current;
+		return captured.length > 1 ? captured : [id];
+	};
+
+	const handleGroupAsTicket = () => {
+		void ticketActions.group({ workspaceIds: ticketTargets() });
+		selectionStore.getState().clearSelection();
+	};
+
+	const handleAddToTicket = (targetTicketId: string) => {
+		void ticketActions.add({
+			ticketId: targetTicketId,
+			workspaceIds: ticketTargets(),
+		});
+		selectionStore.getState().clearSelection();
+	};
+
+	const sectionSelection = () =>
+		contextMenuSelectionProjectRef.current === projectId
+			? contextMenuSelectionRef.current
+			: [];
+
+	const handleMoveToSection = (targetSectionId: string | null) => {
+		const captured = sectionSelection();
 		if (captured.length > 1) {
 			bulkMoveToSection.mutate({
 				workspaceIds: captured,
@@ -113,7 +147,7 @@ export function WorkspaceContextMenu({
 	};
 
 	const handleCreateSectionFromSelection = () => {
-		const captured = contextMenuSelectionRef.current;
+		const captured = sectionSelection();
 		const workspaceIds = captured.length > 1 ? captured : [id];
 
 		createSectionFromWorkspaces.mutate({
@@ -190,6 +224,37 @@ export function WorkspaceContextMenu({
 							{section.name}
 						</ContextMenuItem>
 					))}
+				</ContextMenuSubContent>
+			</ContextMenuSub>
+			<ContextMenuSub>
+				<ContextMenuSubTrigger>
+					<LuTicket className="size-4 mr-2" strokeWidth={STROKE_WIDTH} />
+					Add to Ticket
+				</ContextMenuSubTrigger>
+				<ContextMenuSubContent>
+					<ContextMenuItem onSelect={handleGroupAsTicket}>
+						<LuTicket className="size-4 mr-2" strokeWidth={STROKE_WIDTH} />
+						New Ticket from Selection
+					</ContextMenuItem>
+					{tickets.length > 0 && <ContextMenuSeparator />}
+					{tickets.map((ticket) => (
+						<ContextMenuItem
+							key={ticket.id}
+							disabled={ticket.id === ticketId}
+							onSelect={() => handleAddToTicket(ticket.id)}
+						>
+							{ticket.name}
+						</ContextMenuItem>
+					))}
+					{ticketId && (
+						<>
+							<ContextMenuSeparator />
+							<ContextMenuItem onSelect={() => void ticketActions.remove(id)}>
+								<LuMinus className="size-4 mr-2" strokeWidth={STROKE_WIDTH} />
+								Remove from Ticket
+							</ContextMenuItem>
+						</>
+					)}
 				</ContextMenuSubContent>
 			</ContextMenuSub>
 			<ContextMenuSeparator />

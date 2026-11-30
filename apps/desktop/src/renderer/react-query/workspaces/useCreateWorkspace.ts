@@ -3,6 +3,7 @@ import { useCallback, useRef } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { invalidateWorkspaceQueries } from "renderer/react-query/workspaces/invalidateWorkspaceQueries";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useNewWorkspaceModalStore } from "renderer/stores/new-workspace-modal";
 import type { PendingTerminalSetup } from "renderer/stores/workspace-init";
 import { useWorkspaceInitStore } from "renderer/stores/workspace-init";
 import type { WorkspaceInitProgress } from "shared/types/workspace-init";
@@ -88,6 +89,21 @@ export function useCreateWorkspace(options?: UseCreateWorkspaceOptions) {
 					agentCommand: pendingSetupOverrides?.agentCommand,
 					agentLaunchRequest: normalizedLaunchRequest,
 				});
+			}
+
+			// Opened from a ticket's plus button: the new workspace joins it.
+			const ticketId = useNewWorkspaceModalStore
+				.getState()
+				.consumePendingTicketId();
+			if (ticketId && !data.wasExisting) {
+				try {
+					await utils.client.workspaces.addWorkspacesToTicket.mutate({
+						ticketId,
+						workspaceIds: [data.workspace.id],
+					});
+				} catch (error) {
+					console.error("[tickets] failed to add new workspace", error);
+				}
 			}
 
 			await invalidateWorkspaceQueries(utils);

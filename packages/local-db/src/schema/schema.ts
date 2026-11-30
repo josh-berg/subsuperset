@@ -103,6 +103,27 @@ export type SelectWorktree = typeof worktrees.$inferSelect;
 /**
  * Workspaces table - represents an active workspace (worktree or branch-based)
  */
+/**
+ * Tickets - lightweight labels that group workspaces across repos (one ticket
+ * per workspace). Members stay in their repo's list; the ticket is only a label.
+ */
+export const tickets = sqliteTable("tickets", {
+	id: text("id")
+		.primaryKey()
+		.$defaultFn(() => uuidv4()),
+	name: text("name").notNull(),
+	// Optional external issue key (e.g. "ABC-123"); plain text, never validated.
+	jiraKey: text("jira_key"),
+	color: text("color").notNull(),
+	tabOrder: integer("tab_order").notNull(),
+	createdAt: integer("created_at")
+		.notNull()
+		.$defaultFn(() => Date.now()),
+});
+
+export type InsertTicket = typeof tickets.$inferInsert;
+export type SelectTicket = typeof tickets.$inferSelect;
+
 export const workspaces = sqliteTable(
 	"workspaces",
 	{
@@ -143,12 +164,16 @@ export const workspaces = sqliteTable(
 		sectionId: text("section_id").references(() => workspaceSections.id, {
 			onDelete: "set null",
 		}),
+		ticketId: text("ticket_id").references(() => tickets.id, {
+			onDelete: "set null",
+		}),
 	},
 	(table) => [
 		index("workspaces_project_id_idx").on(table.projectId),
 		index("workspaces_worktree_id_idx").on(table.worktreeId),
 		index("workspaces_last_opened_at_idx").on(table.lastOpenedAt),
 		index("workspaces_section_id_idx").on(table.sectionId),
+		index("workspaces_ticket_id_idx").on(table.ticketId),
 		// NOTE: Migration 0006 creates an additional partial unique index:
 		// CREATE UNIQUE INDEX workspaces_unique_branch_per_project
 		//   ON workspaces(project_id) WHERE type = 'branch'

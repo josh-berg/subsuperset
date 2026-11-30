@@ -321,6 +321,7 @@ export function ProjectSection({
 							branch={item.workspace.branch}
 							type={item.workspace.type}
 							isUnread={item.workspace.isUnread}
+							ticketId={item.workspace.ticketId}
 							isGitless={item.workspace.isGitless}
 							isFeatureProject={false}
 							index={item.topLevelIndex}
@@ -405,6 +406,7 @@ export function ProjectSection({
 												branch={item.workspace.branch}
 												type={item.workspace.type}
 												isUnread={item.workspace.isUnread}
+												ticketId={item.workspace.ticketId}
 												isGitless={item.workspace.isGitless}
 												isFeatureProject={isFeatureProject}
 												index={item.topLevelIndex}
@@ -572,6 +574,7 @@ export function ProjectSection({
 											branch={item.workspace.branch}
 											type={item.workspace.type}
 											isUnread={item.workspace.isUnread}
+											ticketId={item.workspace.ticketId}
 											isGitless={item.workspace.isGitless}
 											isFeatureProject={isFeatureProject}
 											index={item.topLevelIndex}

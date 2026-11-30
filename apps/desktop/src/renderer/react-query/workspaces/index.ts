@@ -15,5 +15,6 @@ export { useReorderProjectChildren } from "./useReorderProjectChildren";
 export { useReorderSections } from "./useReorderSections";
 export { useReorderWorkspaces } from "./useReorderWorkspaces";
 export { useReorderWorkspacesInSection } from "./useReorderWorkspacesInSection";
+export { useTicketActions } from "./useTicketActions";
 export { useUpdateWorkspace } from "./useUpdateWorkspace";
 export { useWorkspaceDeleteHandler } from "./useWorkspaceDeleteHandler";

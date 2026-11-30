@@ -6,13 +6,17 @@ import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection"
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useAutoFetchBranches } from "../../hooks/useAutoFetchBranches";
 import { AttentionView } from "./AttentionView";
+import { GroupSelectionBar } from "./GroupSelectionBar";
 import { useAttentionGroups } from "./hooks/useAttentionGroups";
+import { useTickets } from "./hooks/useTickets";
 import { MultiDragPreview } from "./MultiDragPreview";
 import { PortsList } from "./PortsList";
 import { ProjectSection } from "./ProjectSection";
 import { SidebarGitDataProvider } from "./providers/SidebarGitDataProvider";
 import { SidebarDropZone } from "./SidebarDropZone";
 import { SidebarTabs } from "./SidebarTabs";
+import { TicketsSection } from "./TicketsSection";
+import type { AttentionStatus } from "./utils/getAttentionGroups";
 import { WorkspaceSidebarFooter } from "./WorkspaceSidebarFooter";
 
 interface WorkspaceSidebarProps {
@@ -34,6 +38,25 @@ export function WorkspaceSidebar({
 	const sidebarTab = useWorkspaceSidebarStore((s) => s.sidebarTab);
 	const setSidebarTab = useWorkspaceSidebarStore((s) => s.setSidebarTab);
 	const attention = useAttentionGroups(groups);
+	const tickets = useTickets(groups);
+	const statusByWorkspace = useMemo(() => {
+		const map = new Map<string, AttentionStatus>();
+		for (const group of attention.groups) {
+			for (const item of group.items) map.set(item.id, group.status);
+		}
+		return map;
+	}, [attention.groups]);
+	const ticketRepos = useMemo(
+		() =>
+			groups
+				.filter(
+					(g) =>
+						!(g.project.isGitless ?? false) &&
+						!(g.project.isFeatureProject ?? false),
+				)
+				.map((g) => ({ id: g.project.id, name: g.project.name })),
+		[groups],
+	);
 	// The icon-only collapsed sidebar always shows the project list.
 	const showAttention = !isCollapsed && sidebarTab === "attention";
 
@@ -87,10 +110,11 @@ export function WorkspaceSidebar({
 	}, [groupsByCategory]);
 
 	const projectShortcutIndices = useMemo(() => {
+		// Same order the keyboard shortcuts use (see orderGroupsByCategory).
 		const ordered = [
+			...groupsByCategory.feature,
 			...groupsByCategory.normal,
 			...groupsByCategory.gitless,
-			...groupsByCategory.feature,
 		];
 		const map = new Map<string, number>();
 		let cumulative = 0;
@@ -107,6 +131,11 @@ export function WorkspaceSidebar({
 		() =>
 			[
 				{
+					key: "feature" as const,
+					label: "Projects",
+					items: groupsByCategory.feature,
+				},
+				{
 					key: "normal" as const,
 					label: "Repos",
 					items: groupsByCategory.normal,
@@ -115,11 +144,6 @@ export function WorkspaceSidebar({
 					key: "gitless" as const,
 					label: "Folders",
 					items: groupsByCategory.gitless,
-				},
-				{
-					key: "feature" as const,
-					label: "Projects",
-					items: groupsByCategory.feature,
 				},
 			].filter((c) => c.items.length > 0),
 		[groupsByCategory],
@@ -147,8 +171,14 @@ export function WorkspaceSidebar({
 				if (child.workspaceId) ids.push(child.workspaceId);
 			}
 		}
+		// Ticket cards show sync and PR state even when the repo is collapsed.
+		for (const ticket of tickets) {
+			for (const member of ticket.members) {
+				if (!ids.includes(member.workspaceId)) ids.push(member.workspaceId);
+			}
+		}
 		return ids;
-	}, [groupsByCategory, collapsedProjectIds]);
+	}, [groupsByCategory, collapsedProjectIds, tickets]);
 
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
@@ -198,6 +228,14 @@ export function WorkspaceSidebar({
 						<AttentionView
 							groups={attention.groups}
 							idleCount={attention.idleCount}
+							avatars={attention.avatars}
+						/>
+					)}
+					{!showAttention && !isCollapsed && (
+						<TicketsSection
+							tickets={tickets}
+							repos={ticketRepos}
+							statusByWorkspace={statusByWorkspace}
 							avatars={attention.avatars}
 						/>
 					)}
@@ -275,6 +313,8 @@ export function WorkspaceSidebar({
 						</div>
 					)}
 				</div>
+
+				{!isCollapsed && !showAttention && <GroupSelectionBar />}
 
 				{!isCollapsed && <PortsList />}
 

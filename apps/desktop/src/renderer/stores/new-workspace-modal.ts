@@ -12,11 +12,14 @@ interface NewWorkspaceModalState {
 	isOpen: boolean;
 	preSelectedProjectId: string | null;
 	skipProjectStep: boolean;
+	/** Ticket the next created workspace should join; consumed on creation. */
+	pendingTicketId: string | null;
 	pendingWorkspace: PendingWorkspace | null;
 	openModal: (
 		projectId?: string,
-		options?: { skipProjectStep?: boolean },
+		options?: { skipProjectStep?: boolean; ticketId?: string },
 	) => void;
+	consumePendingTicketId: () => string | null;
 	closeModal: () => void;
 	setPendingWorkspace: (workspace: PendingWorkspace | null) => void;
 	clearPendingWorkspace: (id: string) => void;
@@ -28,21 +31,29 @@ interface NewWorkspaceModalState {
 
 export const useNewWorkspaceModalStore = create<NewWorkspaceModalState>()(
 	devtools(
-		(set) => ({
+		(set, get) => ({
 			isOpen: false,
 			preSelectedProjectId: null,
 			skipProjectStep: false,
+			pendingTicketId: null,
 			pendingWorkspace: null,
 
 			openModal: (
 				projectId?: string,
-				options?: { skipProjectStep?: boolean },
+				options?: { skipProjectStep?: boolean; ticketId?: string },
 			) => {
 				set({
+					pendingTicketId: options?.ticketId ?? null,
 					isOpen: true,
 					preSelectedProjectId: projectId ?? null,
 					skipProjectStep: options?.skipProjectStep ?? false,
 				});
+			},
+
+			consumePendingTicketId: () => {
+				const ticketId = get().pendingTicketId;
+				if (ticketId) set({ pendingTicketId: null });
+				return ticketId;
 			},
 
 			closeModal: () => {

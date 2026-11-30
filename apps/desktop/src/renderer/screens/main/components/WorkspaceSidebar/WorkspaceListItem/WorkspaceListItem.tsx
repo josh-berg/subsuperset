@@ -49,6 +49,7 @@ interface WorkspaceListItemProps {
 	shortcutIndex?: number;
 	isCollapsed?: boolean;
 	sectionId?: string | null;
+	ticketId?: string | null;
 	sections?: { id: string; name: string }[];
 	orderedWorkspaceIds?: string[];
 }
@@ -67,6 +68,7 @@ export function WorkspaceListItem({
 	shortcutIndex,
 	isCollapsed = false,
 	sectionId = null,
+	ticketId = null,
 	sections = [],
 	orderedWorkspaceIds = [],
 }: WorkspaceListItemProps) {
@@ -169,6 +171,11 @@ export function WorkspaceListItem({
 	});
 
 	const gitSummary = useWorkspaceGitSummary(id);
+	const { data: allTickets } = electronTrpc.workspaces.listTickets.useQuery(
+		undefined,
+		{ enabled: !!ticketId },
+	);
+	const ticket = ticketId ? allTickets?.find((t) => t.id === ticketId) : null;
 
 	useBranchSyncInvalidation({
 		gitBranch: localChanges?.branch,
@@ -434,8 +441,20 @@ export function WorkspaceListItem({
 							</div>
 						</div>
 
-						{!isGitless && (isBranchWorkspace || gitSummary) && (
+						{((!isGitless && (isBranchWorkspace || gitSummary)) || ticket) && (
 							<div className="flex min-h-[17px] items-center gap-2">
+								{ticket && (
+									<span
+										className="max-w-[40%] shrink-0 truncate rounded px-1 text-[10px] font-medium"
+										style={{
+											color: ticket.color,
+											backgroundColor: `${ticket.color}26`,
+										}}
+										title={`Ticket: ${ticket.name}`}
+									>
+										{ticket.jiraKey ?? ticket.name}
+									</span>
+								)}
 								{isBranchWorkspace && (
 									<button
 										type="button"
@@ -481,6 +500,7 @@ export function WorkspaceListItem({
 				isUnread={isUnread}
 				workspaceStatus={workspaceStatus}
 				sections={sections}
+				ticketId={ticketId}
 				onRename={rename.startRename}
 				onOpenInFinder={handleOpenInFinder}
 				onOpenInEditor={handleOpenInEditor}

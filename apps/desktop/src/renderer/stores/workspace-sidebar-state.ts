@@ -21,12 +21,17 @@ interface WorkspaceSidebarState {
 	collapsedCategoryKeys: string[];
 	isResizing: boolean;
 	sidebarTab: SidebarTab;
+	collapsedTicketIds: string[];
+	/** Ticket whose name is being edited inline (ephemeral). */
+	renamingTicketId: string | null;
 
 	toggleOpen: () => void;
 	setOpen: (open: boolean) => void;
 	setWidth: (width: number) => void;
 	setIsResizing: (isResizing: boolean) => void;
 	setSidebarTab: (tab: SidebarTab) => void;
+	toggleTicketCollapsed: (ticketId: string) => void;
+	setRenamingTicketId: (ticketId: string | null) => void;
 	toggleProjectCollapsed: (projectId: string) => void;
 	isProjectCollapsed: (projectId: string) => boolean;
 	toggleCategoryCollapsed: (categoryKey: string) => void;
@@ -46,6 +51,20 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 				collapsedCategoryKeys: [],
 				isResizing: false,
 				sidebarTab: "projects",
+				collapsedTicketIds: [],
+				renamingTicketId: null,
+
+				toggleTicketCollapsed: (ticketId) => {
+					set((state) => ({
+						collapsedTicketIds: state.collapsedTicketIds.includes(ticketId)
+							? state.collapsedTicketIds.filter((id) => id !== ticketId)
+							: [...state.collapsedTicketIds, ticketId],
+					}));
+				},
+
+				setRenamingTicketId: (ticketId) => {
+					set({ renamingTicketId: ticketId });
+				},
 
 				setSidebarTab: (tab) => {
 					set({ sidebarTab: tab });
@@ -151,6 +170,7 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 					collapsedProjectIds: state.collapsedProjectIds,
 					collapsedCategoryKeys: state.collapsedCategoryKeys,
 					sidebarTab: state.sidebarTab,
+					collapsedTicketIds: state.collapsedTicketIds,
 					// isResizing intentionally excluded - ephemeral UI state
 				}),
 			},

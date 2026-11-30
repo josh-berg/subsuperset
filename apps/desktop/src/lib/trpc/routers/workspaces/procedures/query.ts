@@ -101,6 +101,7 @@ export const createQueryProcedures = () => {
 				id: string;
 				projectId: string;
 				sectionId: string | null;
+				ticketId: string | null;
 				worktreeId: string | null;
 				worktreePath: string;
 				type: "worktree" | "branch";
@@ -235,6 +236,7 @@ export const createQueryProcedures = () => {
 					const item: WorkspaceItem = {
 						...workspace,
 						sectionId: workspace.sectionId ?? null,
+						ticketId: workspace.ticketId ?? null,
 						type: workspace.type as "worktree" | "branch",
 						worktreePath,
 						isUnread: workspace.isUnread ?? false,

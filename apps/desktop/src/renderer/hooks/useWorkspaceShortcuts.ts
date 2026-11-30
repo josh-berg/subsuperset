@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { orderGroupsByCategory } from "renderer/lib/workspace-group-order";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 
 /**
@@ -15,7 +16,8 @@ export function useWorkspaceShortcuts() {
 		electronTrpc.workspaces.getAllGrouped.useQuery();
 	const navigate = useNavigate();
 
-	const allWorkspaces = groups.flatMap((group) => {
+	// Jump order follows the sidebar's category order so ⌘1-9 match the hints.
+	const allWorkspaces = orderGroupsByCategory(groups).flatMap((group) => {
 		const topLevelWorkspacesById = new Map(
 			group.workspaces.map((workspace) => [workspace.id, workspace]),
 		);

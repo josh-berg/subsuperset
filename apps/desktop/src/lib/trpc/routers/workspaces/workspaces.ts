@@ -6,6 +6,7 @@ import { createInitProcedures } from "./procedures/init";
 import { createQueryProcedures } from "./procedures/query";
 import { createSectionsProcedures } from "./procedures/sections";
 import { createStatusProcedures } from "./procedures/status";
+import { createTicketsProcedures } from "./procedures/tickets";
 
 export const createWorkspacesRouter = () => {
 	return mergeRouters(
@@ -16,6 +17,7 @@ export const createWorkspacesRouter = () => {
 		createStatusProcedures(),
 		createInitProcedures(),
 		createSectionsProcedures(),
+		createTicketsProcedures(),
 	);
 };
 

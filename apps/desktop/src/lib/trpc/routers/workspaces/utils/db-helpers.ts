@@ -4,11 +4,12 @@ import {
 	type SelectWorkspace,
 	type SelectWorktree,
 	settings,
+	tickets,
 	workspaceSections,
 	workspaces,
 	worktrees,
 } from "@superset/local-db";
-import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, notInArray } from "drizzle-orm";
 
 import { localDb } from "main/lib/local-db";
 import { computeNextProjectChildTabOrder } from "./project-children-order";
@@ -294,6 +295,27 @@ export function clearWorkspaceDeletingStatus(workspaceId: string): void {
  */
 export function deleteWorkspace(workspaceId: string): void {
 	localDb.delete(workspaces).where(eq(workspaces.id, workspaceId)).run();
+	pruneEmptyTickets();
+}
+
+/**
+ * Delete tickets that no longer have any live (not being deleted) workspace.
+ * A ticket only exists while it groups at least one workspace.
+ */
+export function pruneEmptyTickets(): void {
+	const usedTicketIds = localDb
+		.selectDistinct({ ticketId: workspaces.ticketId })
+		.from(workspaces)
+		.where(and(isNotNull(workspaces.ticketId), isNull(workspaces.deletingAt)))
+		.all()
+		.map((row) => row.ticketId)
+		.filter((id): id is string => id !== null);
+
+	if (usedTicketIds.length === 0) {
+		localDb.delete(tickets).run();
+		return;
+	}
+	localDb.delete(tickets).where(notInArray(tickets.id, usedTicketIds)).run();
 }
 
 /**

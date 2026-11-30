@@ -1,5 +1,11 @@
 import { relations } from "drizzle-orm";
-import { projects, workspaceSections, workspaces, worktrees } from "./schema";
+import {
+	projects,
+	tickets,
+	workspaceSections,
+	workspaces,
+	worktrees,
+} from "./schema";
 
 export const projectsRelations = relations(projects, ({ one, many }) => ({
 	worktrees: many(worktrees),
@@ -36,6 +42,14 @@ export const workspacesRelations = relations(workspaces, ({ one }) => ({
 		fields: [workspaces.sectionId],
 		references: [workspaceSections.id],
 	}),
+	ticket: one(tickets, {
+		fields: [workspaces.ticketId],
+		references: [tickets.id],
+	}),
+}));
+
+export const ticketsRelations = relations(tickets, ({ many }) => ({
+	workspaces: many(workspaces),
 }));
 
 export const workspaceSectionsRelations = relations(

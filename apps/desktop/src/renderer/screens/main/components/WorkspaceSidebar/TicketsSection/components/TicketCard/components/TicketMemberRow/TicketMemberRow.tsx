@@ -1,0 +1,90 @@
+import { cn } from "@superset/ui/utils";
+import { useNavigate } from "@tanstack/react-router";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useTabsStore } from "renderer/stores/tabs/store";
+import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
+import type { AttentionAvatar } from "../../../../../hooks/useAttentionGroups";
+import { useWorkspaceGitSummary } from "../../../../../hooks/useWorkspaceGitSummary";
+import { ProjectThumbnail } from "../../../../../ProjectSection/ProjectThumbnail";
+import type { AttentionStatus } from "../../../../../utils/getAttentionGroups";
+import { SyncCapsule } from "../../../../../WorkspaceListItem/components/SyncCapsule";
+
+const DOT_CLASS: Record<AttentionStatus, string> = {
+	permission: "bg-red-500",
+	review: "bg-green-500",
+	working: "bg-amber-500",
+};
+
+const PR_CHIP_CLASS = {
+	merged: "text-purple-400",
+	open: "text-green-400",
+	draft: "text-muted-foreground",
+	closed: "text-red-400",
+} as const;
+
+interface TicketMemberRowProps {
+	workspaceId: string;
+	projectId: string;
+	name: string;
+	avatar: AttentionAvatar | undefined;
+	projectName: string;
+	status: AttentionStatus | undefined;
+}
+
+/** A ticket member: state dot, repo avatar, name, sync capsule and PR chip. */
+export function TicketMemberRow({
+	workspaceId,
+	projectId,
+	name,
+	avatar,
+	projectName,
+	status,
+}: TicketMemberRowProps) {
+	const navigate = useNavigate();
+	const clearWorkspaceAttentionStatus = useTabsStore(
+		(s) => s.clearWorkspaceAttentionStatus,
+	);
+	const summary = useWorkspaceGitSummary(workspaceId);
+	const pr = summary?.pr ?? null;
+
+	return (
+		<button
+			type="button"
+			onClick={() => {
+				clearWorkspaceAttentionStatus(workspaceId);
+				navigateToWorkspace(workspaceId, navigate);
+			}}
+			className="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent/50"
+		>
+			<span
+				className={cn(
+					"size-1.5 shrink-0 rounded-full",
+					status ? DOT_CLASS[status] : "bg-muted-foreground/30",
+				)}
+			/>
+			<ProjectThumbnail
+				projectId={projectId}
+				projectName={avatar?.projectName ?? projectName}
+				projectColor={avatar?.projectColor ?? PROJECT_COLOR_DEFAULT}
+				iconUrl={avatar?.iconUrl}
+				iconLetter={avatar?.iconLetter}
+				hideImage={avatar?.hideImage}
+				className="shrink-0"
+			/>
+			<span className="min-w-0 flex-1 truncate text-xs" title={name}>
+				{name}
+			</span>
+			{summary && (
+				<SyncCapsule
+					behind={summary.behindBase}
+					ahead={summary.aheadUnpushed}
+				/>
+			)}
+			{pr && (
+				<span className={cn("shrink-0 text-[10px]", PR_CHIP_CLASS[pr.state])}>
+					#{pr.number}
+				</span>
+			)}
+		</button>
+	);
+}

@@ -78,8 +78,13 @@ export function useWorkspaceDnD({
 				if (!isPartOfSelection) {
 					selection.clearSelection();
 				}
+				// Selections can span repos for grouping into a ticket, but a
+				// multi-drag only makes sense inside one repo.
+				const isSingleRepoSelection = selection.selectedProjectId === projectId;
 				const selectedIds =
-					isPartOfSelection && selection.selectedIds.size > 1
+					isPartOfSelection &&
+					isSingleRepoSelection &&
+					selection.selectedIds.size > 1
 						? [...selection.selectedIds]
 						: undefined;
 				const dragItem: DragItem = {
