@@ -114,8 +114,8 @@ export function ProjectHeader({
 			utils.workspaces.getSidebarStatusBatch.invalidate();
 			utils.changes.getStatus.invalidate();
 			const { message, hasSkips } = summarizePull(result);
+			// Success is shown by the progress panel; only surface problems.
 			if (hasSkips) toast.warning(message);
-			else toast.success(message);
 		},
 		onError: (error) => toast.error(`Pull failed: ${error.message}`),
 	});

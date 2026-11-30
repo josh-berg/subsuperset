@@ -103,11 +103,10 @@ export function PullAllButton({
 			invalidateGitStatus();
 			utils.changes.getStatus.invalidate();
 
+			// Success is shown by the progress panel; only surface problems.
 			const { message, hasSkips } = summarizePull(result);
 			if (hasSkips) {
 				toast.warning(message);
-			} else {
-				toast.success(message);
 			}
 		},
 		onError: (error) => toast.error(`Pull all failed: ${error.message}`),
