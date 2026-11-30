@@ -441,7 +441,7 @@ function WorkspacePage() {
 
 	return (
 		<div className="flex-1 h-full flex flex-col overflow-hidden">
-			<div className="flex-1 min-h-0 flex overflow-hidden">
+			<div className="flex-1 min-h-0 flex gap-2 overflow-hidden">
 				{showInitView ? (
 					<WorkspaceInitializingView
 						workspaceId={workspaceId}

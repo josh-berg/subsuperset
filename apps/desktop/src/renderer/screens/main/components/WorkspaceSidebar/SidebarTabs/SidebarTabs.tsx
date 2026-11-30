@@ -25,7 +25,7 @@ function Badge({
 			role="img"
 			aria-label={`${count} ${label}`}
 			className={cn(
-				"min-w-4 rounded-full px-1 text-center text-[10px] font-semibold leading-4 text-white",
+				"min-w-5 rounded-full px-1.5 text-center text-xs font-semibold leading-5 text-white",
 				className,
 			)}
 		>
@@ -43,9 +43,9 @@ export function SidebarTabs({
 }: SidebarTabsProps) {
 	const tabClass = (active: boolean) =>
 		cn(
-			"flex flex-1 items-center justify-center gap-1.5 rounded-md py-1 text-xs font-medium transition-colors select-none",
+			"flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-medium transition-colors select-none",
 			active
-				? "bg-card text-foreground shadow-sm ring-1 ring-border"
+				? "bg-background text-foreground shadow-sm ring-1 ring-border"
 				: "text-muted-foreground hover:text-foreground",
 		);
 
@@ -53,7 +53,7 @@ export function SidebarTabs({
 		<div
 			role="tablist"
 			aria-label="Sidebar view"
-			className="mx-2 mt-2 mb-1 flex gap-0.5 rounded-lg bg-background/60 p-0.5"
+			className="mx-2 mt-2 mb-2 flex gap-1 rounded-xl border border-border bg-card/60 p-1"
 		>
 			<button
 				type="button"

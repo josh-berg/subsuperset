@@ -1,4 +1,5 @@
 import { useParams } from "@tanstack/react-router";
+import { LuGitBranch } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { SidebarControl } from "renderer/screens/main/components/SidebarControl";
 import { ClaudeCosts } from "./components/ClaudeCosts";
@@ -27,6 +28,24 @@ export function TopBar() {
 				}}
 			>
 				<SidebarToggle />
+				{workspace && (
+					<div className="flex min-w-0 items-center gap-2 pl-1">
+						<span
+							className="max-w-[240px] truncate text-sm font-semibold"
+							title={workspace.name}
+						>
+							{workspace.name}
+						</span>
+						{(workspace.worktree?.branch ?? workspace.branch) && (
+							<span className="flex max-w-[200px] items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 text-xs text-muted-foreground">
+								<LuGitBranch className="size-3 shrink-0" />
+								<span className="truncate">
+									{workspace.worktree?.branch ?? workspace.branch}
+								</span>
+							</span>
+						)}
+					</div>
+				)}
 				<SessionsPanel />
 				<ResourceConsumption />
 				<ClaudeCosts />

@@ -107,11 +107,10 @@ function DashboardLayout() {
 						<WorkspaceSidebar isCollapsed={isWorkspaceSidebarCollapsed()} />
 					</ResizablePanel>
 				)}
-				{/* Content card: floats on the canvas beside the sidebar */}
+				{/* Content area: panels inside float as separate cards on the canvas */}
 				<div
 					className={cn(
-						"flex flex-1 min-h-0 min-w-0 overflow-hidden mb-2 mr-2",
-						"rounded-2xl border border-border bg-background shadow-sm",
+						"flex flex-1 min-h-0 min-w-0 overflow-hidden mb-2 mr-2 gap-2",
 						!isWorkspaceSidebarOpen && "ml-2",
 					)}
 				>
