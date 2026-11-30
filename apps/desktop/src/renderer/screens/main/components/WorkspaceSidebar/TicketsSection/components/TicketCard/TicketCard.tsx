@@ -132,10 +132,10 @@ export function TicketCard({
 	return (
 		<section className="relative mx-2 overflow-hidden rounded-xl border border-border bg-card">
 			<span
-				className="absolute inset-y-0 left-0 w-1"
+				className="absolute inset-y-2 left-1.5 w-1 rounded-full"
 				style={{ backgroundColor: ticket.color }}
 			/>
-			<header className="flex items-center gap-1 py-1.5 pr-1.5 pl-3">
+			<header className="flex items-center gap-1 py-1.5 pr-1.5 pl-4">
 				<button
 					type="button"
 					onClick={() => toggleCollapsed(ticket.id)}
@@ -240,7 +240,7 @@ export function TicketCard({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</header>
-			<div className="space-y-1 pr-3 pb-1.5 pl-3">
+			<div className="space-y-1 pr-3 pb-1.5 pl-4">
 				<TicketProgressStrip states={prStates} />
 				<p className="truncate text-[11px] text-muted-foreground">
 					{progress.summary}
@@ -256,7 +256,7 @@ export function TicketCard({
 				</p>
 			</div>
 			{!isCollapsed && (
-				<div className="space-y-0.5 pr-1.5 pb-1.5 pl-2.5">
+				<div className="space-y-0.5 pr-1.5 pb-1.5 pl-3.5">
 					{ticket.members.map((member) => (
 						<TicketMemberRow
 							key={member.workspaceId}

@@ -301,7 +301,7 @@ export function WorkspaceListItem({
 				"hover:bg-muted/50 transition-colors text-left cursor-pointer",
 				"group relative",
 				hasPrBadgeRow ? "py-1.5" : "py-2 items-center",
-				isActive && "bg-card ring-1 ring-border",
+				isActive && "bg-accent/60",
 				isSelected && "bg-primary/10 ring-1 ring-inset ring-primary/30",
 				(isDragging || isMultiDragging) && "opacity-30",
 			)}
