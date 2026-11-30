@@ -1,5 +1,13 @@
 import type { TerminalPreset } from "@superset/local-db";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@superset/ui/dropdown-menu";
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { SquareTerminal } from "lucide-react";
 import {
 	useCallback,
 	useEffect,
@@ -12,8 +20,6 @@ import { LuPlus } from "react-icons/lu";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { usePresets } from "renderer/react-query/presets";
-import { WorkspaceRunButton } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/WorkspaceRunButton";
-import { PRESET_HOTKEY_IDS } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/hooks/usePresetHotkeys";
 import { requestTabClose } from "renderer/stores/editor-state/editorCoordinator";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import { useTabsWithPresets } from "renderer/stores/tabs/useTabsWithPresets";
@@ -22,7 +28,6 @@ import {
 	resolveActiveTabIdForWorkspace,
 } from "renderer/stores/tabs/utils";
 import { type ActivePaneStatus, pickHigherStatus } from "shared/tabs-types";
-import { PresetBarItem } from "../../components/PresetsBar/components/PresetBarItem";
 import { GroupItem } from "./GroupItem";
 import { NewTabDropZone } from "./NewTabDropZone";
 
@@ -98,7 +103,7 @@ export function GroupStrip() {
 	const setPaneStatus = useTabsStore((s) => s.setPaneStatus);
 
 	const navigate = useNavigate();
-	const isDark = useIsDarkTheme();
+	const _isDark = useIsDarkTheme();
 
 	const { data: workspace } = electronTrpc.workspaces.get.useQuery(
 		{ id: activeWorkspaceId ?? "" },
@@ -116,7 +121,7 @@ export function GroupStrip() {
 		() => getPinnedPresetOrder(matchedPresets),
 	);
 
-	const pinnedPresets = useMemo(() => {
+	const _pinnedPresets = useMemo(() => {
 		const presetById = new Map(
 			matchedPresets.map((preset, index) => [preset.id, { preset, index }]),
 		);
@@ -143,7 +148,7 @@ export function GroupStrip() {
 		return orderedPinnedPresets;
 	}, [matchedPresets, localPinnedPresetIds]);
 
-	const canOpenInCurrentTerminal = useTabsStore((state) => {
+	const _canOpenInCurrentTerminal = useTabsStore((state) => {
 		if (!activeWorkspaceId) return false;
 		const activeTabId = resolveActiveTabIdForWorkspace({
 			workspaceId: activeWorkspaceId,
@@ -210,7 +215,7 @@ export function GroupStrip() {
 		[activeWorkspaceId, openPreset],
 	);
 
-	const handleOpenPresetInCurrentTerminal = useCallback(
+	const _handleOpenPresetInCurrentTerminal = useCallback(
 		(preset: TerminalPreset) => {
 			if (!activeWorkspaceId) return;
 			openPresetInCurrentTerminal(activeWorkspaceId, preset);
@@ -218,7 +223,7 @@ export function GroupStrip() {
 		[activeWorkspaceId, openPresetInCurrentTerminal],
 	);
 
-	const handleOpenPresetInNewTab = useCallback(
+	const _handleOpenPresetInNewTab = useCallback(
 		(preset: TerminalPreset) => {
 			if (!activeWorkspaceId) return;
 			openPreset(activeWorkspaceId, preset, { target: "new-tab" });
@@ -226,7 +231,7 @@ export function GroupStrip() {
 		[activeWorkspaceId, openPreset],
 	);
 
-	const handleOpenPresetInPane = useCallback(
+	const _handleOpenPresetInPane = useCallback(
 		(preset: TerminalPreset) => {
 			if (!activeWorkspaceId) return;
 			openPreset(activeWorkspaceId, preset, {
@@ -237,7 +242,7 @@ export function GroupStrip() {
 		[activeWorkspaceId, openPreset],
 	);
 
-	const handleEditPreset = useCallback(
+	const _handleEditPreset = useCallback(
 		(preset: TerminalPreset) => {
 			navigate({
 				to: "/settings/terminal",
@@ -247,7 +252,7 @@ export function GroupStrip() {
 		[navigate],
 	);
 
-	const handleLocalPinnedReorder = useCallback(
+	const _handleLocalPinnedReorder = useCallback(
 		(fromIndex: number, toIndex: number) => {
 			setLocalPinnedPresetIds((current) => {
 				if (
@@ -267,7 +272,7 @@ export function GroupStrip() {
 		[],
 	);
 
-	const handlePersistPinnedReorder = useCallback(
+	const _handlePersistPinnedReorder = useCallback(
 		(presetId: string, targetPinnedIndex: number) => {
 			const reorderedPinnedPresetIds = [...localPinnedPresetIds];
 			const currentPinnedIndex = reorderedPinnedPresetIds.indexOf(presetId);
@@ -358,47 +363,6 @@ export function GroupStrip() {
 
 	return (
 		<div className="flex flex-col shrink-0 bg-background pb-1">
-			{/* Action bar: Terminal | Chat | presets… ··· RunButton */}
-			<div className="flex h-10 items-center shrink-0">
-				<div className="flex-1 min-w-0">
-					<div
-						className="flex items-center gap-0.5 flex-1 px-1 overflow-x-auto"
-						style={{ scrollbarWidth: "none" }}
-					>
-						{pinnedPresets.map(({ preset, index }, pinnedIndex) => {
-							const hotkeyId = PRESET_HOTKEY_IDS[index];
-							return (
-								<PresetBarItem
-									key={preset.id}
-									preset={preset}
-									pinnedIndex={pinnedIndex}
-									hotkeyId={hotkeyId}
-									isDark={isDark}
-									canOpen={!!activeWorkspaceId}
-									canOpenInCurrentTerminal={canOpenInCurrentTerminal}
-									onOpenDefault={handleOpenPreset}
-									onOpenInCurrentTerminal={handleOpenPresetInCurrentTerminal}
-									onOpenInNewTab={handleOpenPresetInNewTab}
-									onOpenInPane={handleOpenPresetInPane}
-									onEdit={handleEditPreset}
-									onLocalReorder={handleLocalPinnedReorder}
-									onPersistReorder={handlePersistPinnedReorder}
-								/>
-							);
-						})}
-					</div>
-				</div>
-				{activeWorkspaceId && (
-					<div className="flex items-center px-2 shrink-0 h-full">
-						<WorkspaceRunButton
-							projectId={workspace?.projectId ?? workspace?.project?.id}
-							workspaceId={activeWorkspaceId}
-							worktreePath={workspace?.worktreePath}
-						/>
-					</div>
-				)}
-			</div>
-
 			{/* Tabs bar */}
 			<NewTabDropZone
 				onDrop={movePaneToNewTab}
@@ -431,14 +395,32 @@ export function GroupStrip() {
 								/>
 							</div>
 						))}
-						<button
-							type="button"
-							onClick={handleAddGroup}
-							className="my-1 flex items-center justify-center rounded-lg px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
-							aria-label="New terminal tab"
-						>
-							<LuPlus className="size-3.5" />
-						</button>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<button
+									type="button"
+									className="my-1 flex items-center justify-center rounded-lg px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
+									aria-label="New terminal or shortcut"
+								>
+									<LuPlus className="size-3.5" />
+								</button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start">
+								<DropdownMenuItem onSelect={handleAddGroup}>
+									<SquareTerminal className="size-4 mr-2" />
+									New terminal
+								</DropdownMenuItem>
+								{matchedPresets.length > 0 && <DropdownMenuSeparator />}
+								{matchedPresets.map((preset) => (
+									<DropdownMenuItem
+										key={preset.id}
+										onSelect={() => handleOpenPreset(preset)}
+									>
+										{preset.description || preset.name || "default"}
+									</DropdownMenuItem>
+								))}
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 				</div>
 			</NewTabDropZone>
