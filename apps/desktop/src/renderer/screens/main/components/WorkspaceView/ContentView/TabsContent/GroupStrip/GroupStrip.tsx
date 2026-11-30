@@ -16,8 +16,12 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { HiMiniCommandLine } from "react-icons/hi2";
 import { LuPlus } from "react-icons/lu";
-import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
+import {
+	getPresetIcon,
+	useIsDarkTheme,
+} from "renderer/assets/app-icons/preset-icons";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { usePresets } from "renderer/react-query/presets";
 import { requestTabClose } from "renderer/stores/editor-state/editorCoordinator";
@@ -103,7 +107,7 @@ export function GroupStrip() {
 	const setPaneStatus = useTabsStore((s) => s.setPaneStatus);
 
 	const navigate = useNavigate();
-	const _isDark = useIsDarkTheme();
+	const isDark = useIsDarkTheme();
 
 	const { data: workspace } = electronTrpc.workspaces.get.useQuery(
 		{ id: activeWorkspaceId ?? "" },
@@ -416,6 +420,18 @@ export function GroupStrip() {
 										key={preset.id}
 										onSelect={() => handleOpenPreset(preset)}
 									>
+										{(() => {
+											const icon = getPresetIcon(preset.name, isDark);
+											return icon ? (
+												<img
+													src={icon}
+													alt=""
+													className="size-4 mr-2 object-contain"
+												/>
+											) : (
+												<HiMiniCommandLine className="size-4 mr-2" />
+											);
+										})()}
 										{preset.name || preset.description || "default"}
 									</DropdownMenuItem>
 								))}
