@@ -133,12 +133,19 @@ export function PullAllButton({
 	const activeOperationRef = useRef(activeOperation);
 	activeOperationRef.current = activeOperation;
 
+	const runIdRef = useRef<string | null>(null);
 	const [progress, setProgress] = useState<GitBatchProgress | null>(null);
 	electronTrpc.workspaces.onGitBatchProgress.useSubscription(undefined, {
 		// The progress emitter is shared with the background auto-fetch poller,
 		// so only accept events for the operation we ourselves triggered.
 		onData: (data) => {
-			if (data.operation === activeOperationRef.current) setProgress(data);
+			// Only our own run: the background auto-fetch emits on this channel too.
+			if (
+				data.operation === activeOperationRef.current &&
+				data.runId === runIdRef.current
+			) {
+				setProgress(data);
+			}
 		},
 	});
 
@@ -157,12 +164,15 @@ export function PullAllButton({
 	const isPending = activeOperation !== null;
 	const handleClick = () => {
 		setProgress(null);
+		const runId = crypto.randomUUID();
+		runIdRef.current = runId;
 		if (mode === "pull") {
 			pullAll.mutate({
 				workspaceIds: needsPullWorkspaces.map((w) => w.workspaceId),
+				runId,
 			});
 		} else {
-			fetchAll.mutate({ staleMs: 0 });
+			fetchAll.mutate({ staleMs: 0, runId });
 		}
 	};
 

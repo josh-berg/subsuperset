@@ -2,6 +2,8 @@ import { EventEmitter } from "node:events";
 
 export interface GitBatchProgress {
 	operation: "pull" | "fetch";
+	/** Identifies one run so overlapping batches don't mix their counters. */
+	runId?: string;
 	done: number;
 	total: number;
 	/** What is being worked on right now (pull only). */

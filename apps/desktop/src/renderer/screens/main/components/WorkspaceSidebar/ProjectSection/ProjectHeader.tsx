@@ -447,7 +447,10 @@ export function ProjectHeader({
 										type="button"
 										disabled={pullBehind.isPending}
 										onClick={() =>
-											pullBehind.mutate({ workspaceIds: behindWorkspaceIds })
+											pullBehind.mutate({
+												workspaceIds: behindWorkspaceIds,
+												runId: crypto.randomUUID(),
+											})
 										}
 										aria-label={`Pull ${reposBehind} behind`}
 										className="ml-1 flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums transition-colors hover:bg-accent/50 disabled:opacity-60"

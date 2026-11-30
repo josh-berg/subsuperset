@@ -18,6 +18,9 @@ const HIDE_AFTER_DONE_MS = 1200;
  */
 export function GitProgressPanel() {
 	const [progress, setProgress] = useState<PullProgress | null>(null);
+	// The run being shown; events from overlapping runs are ignored so the
+	// counter never jumps between batches.
+	const activeRunId = useRef<string | null>(null);
 	const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(
@@ -31,6 +34,11 @@ export function GitProgressPanel() {
 		onData: (data) => {
 			// Background fetches share this channel; only pulls are shown here.
 			if (data.operation !== "pull" || data.total === 0) return;
+			const runId = data.runId ?? "";
+			if (activeRunId.current !== null && activeRunId.current !== runId) {
+				return;
+			}
+			activeRunId.current = runId;
 			if (hideTimer.current) clearTimeout(hideTimer.current);
 			setProgress({
 				done: data.done,
@@ -38,10 +46,10 @@ export function GitProgressPanel() {
 				current: data.current,
 			});
 			if (data.done >= data.total) {
-				hideTimer.current = setTimeout(
-					() => setProgress(null),
-					HIDE_AFTER_DONE_MS,
-				);
+				hideTimer.current = setTimeout(() => {
+					activeRunId.current = null;
+					setProgress(null);
+				}, HIDE_AFTER_DONE_MS);
 			}
 		},
 	});

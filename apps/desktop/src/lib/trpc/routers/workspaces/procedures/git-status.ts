@@ -337,7 +337,10 @@ export const createGitStatusProcedures = () => {
 		autoFetchStaleWorkspaces: publicProcedure
 			.input(
 				z
-					.object({ staleMs: z.number().int().nonnegative().optional() })
+					.object({
+						staleMs: z.number().int().nonnegative().optional(),
+						runId: z.string().optional(),
+					})
 					.optional(),
 			)
 			.mutation(async ({ input }) => {
@@ -380,6 +383,7 @@ export const createGitStatusProcedures = () => {
 				const fetchedWorkspaceIds: string[] = [];
 				gitBatchProgressEmitter.emit("progress", {
 					operation: "fetch",
+					runId: input?.runId,
 					done: 0,
 					total,
 				} satisfies GitBatchProgress);
@@ -403,6 +407,7 @@ export const createGitStatusProcedures = () => {
 					} finally {
 						gitBatchProgressEmitter.emit("progress", {
 							operation: "fetch",
+							runId: input?.runId,
 							done: index + 1,
 							total,
 						} satisfies GitBatchProgress);
@@ -421,7 +426,12 @@ export const createGitStatusProcedures = () => {
 		 */
 		pullAllWorkspaces: publicProcedure
 			.input(
-				z.object({ workspaceIds: z.array(z.string()).optional() }).optional(),
+				z
+					.object({
+						workspaceIds: z.array(z.string()).optional(),
+						runId: z.string().optional(),
+					})
+					.optional(),
 			)
 			.mutation(async ({ input }) => {
 				const workspaceIds = input?.workspaceIds
@@ -463,6 +473,7 @@ export const createGitStatusProcedures = () => {
 					[];
 				gitBatchProgressEmitter.emit("progress", {
 					operation: "pull",
+					runId: input?.runId,
 					done: 0,
 					total,
 				} satisfies GitBatchProgress);
@@ -473,6 +484,7 @@ export const createGitStatusProcedures = () => {
 				] of eligible.entries()) {
 					gitBatchProgressEmitter.emit("progress", {
 						operation: "pull",
+						runId: input?.runId,
 						done: index,
 						total,
 						current: { repoName, workspaceName: workspace.name },
@@ -486,6 +498,7 @@ export const createGitStatusProcedures = () => {
 					}
 					gitBatchProgressEmitter.emit("progress", {
 						operation: "pull",
+						runId: input?.runId,
 						done: index + 1,
 						total,
 					} satisfies GitBatchProgress);
