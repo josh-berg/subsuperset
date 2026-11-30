@@ -28,6 +28,10 @@ interface WorkspaceSidebarState {
 	setIsResizing: (isResizing: boolean) => void;
 	setSidebarTab: (tab: SidebarTab) => void;
 	toggleTicketCollapsed: (ticketId: string) => void;
+	/** Collapse or expand many projects (repos) at once. */
+	setProjectsCollapsed: (projectIds: string[], collapsed: boolean) => void;
+	/** Collapse or expand many tickets at once. */
+	setTicketsCollapsed: (ticketIds: string[], collapsed: boolean) => void;
 	setRenamingTicketId: (ticketId: string | null) => void;
 	toggleProjectCollapsed: (projectId: string) => void;
 	isProjectCollapsed: (projectId: string) => boolean;
@@ -50,6 +54,28 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 				sidebarTab: "projects",
 				collapsedTicketIds: [],
 				renamingTicketId: null,
+
+				setProjectsCollapsed: (projectIds, collapsed) => {
+					set((state) => {
+						const rest = state.collapsedProjectIds.filter(
+							(id) => !projectIds.includes(id),
+						);
+						return {
+							collapsedProjectIds: collapsed ? [...rest, ...projectIds] : rest,
+						};
+					});
+				},
+
+				setTicketsCollapsed: (ticketIds, collapsed) => {
+					set((state) => {
+						const rest = state.collapsedTicketIds.filter(
+							(id) => !ticketIds.includes(id),
+						);
+						return {
+							collapsedTicketIds: collapsed ? [...rest, ...ticketIds] : rest,
+						};
+					});
+				},
 
 				toggleTicketCollapsed: (ticketId) => {
 					set((state) => ({

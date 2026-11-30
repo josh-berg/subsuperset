@@ -1,6 +1,4 @@
-import { cn } from "@superset/ui/utils";
 import { useCallback, useEffect, useMemo } from "react";
-import { HiChevronRight } from "react-icons/hi2";
 import { useWorkspaceShortcuts } from "renderer/hooks/useWorkspaceShortcuts";
 import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
@@ -14,6 +12,7 @@ import { MultiDragPreview } from "./MultiDragPreview";
 import { PortsList } from "./PortsList";
 import { ProjectSection } from "./ProjectSection";
 import { SidebarGitDataProvider } from "./providers/SidebarGitDataProvider";
+import { SectionHeader } from "./SectionHeader";
 import { SidebarDropZone } from "./SidebarDropZone";
 import { SidebarTabs } from "./SidebarTabs";
 import { TicketsSection } from "./TicketsSection";
@@ -30,11 +29,8 @@ export function WorkspaceSidebar({
 	const { groups } = useWorkspaceShortcuts();
 	useAutoFetchBranches();
 	const clearSelection = useWorkspaceSelectionStore((s) => s.clearSelection);
-	const collapsedCategoryKeys = useWorkspaceSidebarStore(
-		(s) => s.collapsedCategoryKeys,
-	);
-	const toggleCategoryCollapsed = useWorkspaceSidebarStore(
-		(s) => s.toggleCategoryCollapsed,
+	const setProjectsCollapsed = useWorkspaceSidebarStore(
+		(s) => s.setProjectsCollapsed,
 	);
 	const sidebarTab = useWorkspaceSidebarStore((s) => s.sidebarTab);
 	const setSidebarTab = useWorkspaceSidebarStore((s) => s.setSidebarTab);
@@ -251,12 +247,12 @@ export function WorkspaceSidebar({
 					)}
 					{!showAttention &&
 						categories.map((category, catIdx) => {
-							// Category collapsing only applies when headers are shown in the
-							// expanded sidebar; the icon-only view has no header to toggle.
-							const isCategoryCollapsed =
-								showCategoryHeaders &&
-								!isCollapsed &&
-								collapsedCategoryKeys.includes(category.key);
+							const categoryProjectIds = category.items.map(
+								({ group }) => group.project.id,
+							);
+							const allCategoryCollapsed = categoryProjectIds.every((id) =>
+								collapsedProjectIds.includes(id),
+							);
 
 							return (
 								<div key={category.key}>
@@ -265,51 +261,45 @@ export function WorkspaceSidebar({
 											<div className="w-5 border-t border-border" />
 										</div>
 									)}
-									{showCategoryHeaders && !isCollapsed && (
-										<button
-											type="button"
-											onClick={() => toggleCategoryCollapsed(category.key)}
-											className={cn(
-												"flex items-center gap-1 w-full px-3 pb-0.5 text-xs font-medium text-muted-foreground/60 hover:text-muted-foreground uppercase tracking-wider select-none transition-colors",
-												catIdx === 0 ? "pt-2" : "pt-3",
-											)}
-											aria-expanded={!isCategoryCollapsed}
-										>
-											<HiChevronRight
-												className={cn(
-													"size-3 shrink-0 transition-transform duration-150",
-													!isCategoryCollapsed && "rotate-90",
-												)}
-											/>
-											<span className="truncate">{category.label}</span>
-										</button>
+									{!isCollapsed && (
+										<SectionHeader
+											label={category.label}
+											count={category.items.length}
+											allCollapsed={allCategoryCollapsed}
+											onToggleAll={() =>
+												setProjectsCollapsed(
+													categoryProjectIds,
+													!allCategoryCollapsed,
+												)
+											}
+											className={
+												catIdx === 0 && tickets.length === 0 ? "pt-2" : "pt-3"
+											}
+										/>
 									)}
-									{!isCategoryCollapsed &&
-										category.items.map(({ group, globalIndex }) => (
-											<ProjectSection
-												key={group.project.id}
-												projectId={group.project.id}
-												projectName={group.project.name}
-												projectColor={group.project.color}
-												mainRepoPath={group.project.mainRepoPath}
-												hideImage={group.project.hideImage}
-												iconUrl={group.project.iconUrl}
-												iconLetter={group.project.iconLetter}
-												isGitless={group.project.isGitless ?? false}
-												isFeatureProject={
-													group.project.isFeatureProject ?? false
-												}
-												childProjects={group.childProjects ?? []}
-												workspaces={group.workspaces}
-												sections={group.sections ?? []}
-												topLevelItems={group.topLevelItems}
-												shortcutBaseIndex={
-													projectShortcutIndices.get(group.project.id) ?? 0
-												}
-												index={globalIndex}
-												isCollapsed={isCollapsed}
-											/>
-										))}
+									{category.items.map(({ group, globalIndex }) => (
+										<ProjectSection
+											key={group.project.id}
+											projectId={group.project.id}
+											projectName={group.project.name}
+											projectColor={group.project.color}
+											mainRepoPath={group.project.mainRepoPath}
+											hideImage={group.project.hideImage}
+											iconUrl={group.project.iconUrl}
+											iconLetter={group.project.iconLetter}
+											isGitless={group.project.isGitless ?? false}
+											isFeatureProject={group.project.isFeatureProject ?? false}
+											childProjects={group.childProjects ?? []}
+											workspaces={group.workspaces}
+											sections={group.sections ?? []}
+											topLevelItems={group.topLevelItems}
+											shortcutBaseIndex={
+												projectShortcutIndices.get(group.project.id) ?? 0
+											}
+											index={globalIndex}
+											isCollapsed={isCollapsed}
+										/>
+									))}
 								</div>
 							);
 						})}
