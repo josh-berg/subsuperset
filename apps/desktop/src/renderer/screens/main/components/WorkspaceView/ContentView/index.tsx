@@ -13,10 +13,10 @@ export function ContentView({
 }: ContentViewProps) {
 	return (
 		<div className="h-full flex flex-col gap-2 overflow-hidden">
-			<div className="shrink-0 overflow-hidden rounded-xl border border-border bg-background">
+			<div className="shrink-0 overflow-hidden rounded-xl edge bg-background">
 				<GroupStrip />
 			</div>
-			<div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-background">
+			<div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl edge bg-background">
 				<TabsContent
 					defaultExternalApp={defaultExternalApp}
 					onOpenInApp={onOpenInApp}

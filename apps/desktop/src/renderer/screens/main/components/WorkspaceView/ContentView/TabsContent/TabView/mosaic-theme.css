@@ -167,3 +167,9 @@
 .mosaic-window.pane-header-hidden .mosaic-window-toolbar {
 	display: none;
 }
+
+/* The card around a lone pane already draws the border; an inner square one
+   clashes with its rounded corners. */
+:is(.mosaic-theme-dark, .mosaic-theme-light) .mosaic-window.pane-header-hidden {
+	border: 0;
+}

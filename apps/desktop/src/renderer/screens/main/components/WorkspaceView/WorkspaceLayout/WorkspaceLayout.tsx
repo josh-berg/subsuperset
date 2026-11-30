@@ -37,7 +37,7 @@ export function WorkspaceLayout({
 		<ScrollProvider>
 			<div className="flex-1 min-w-0 overflow-hidden">
 				{isExpanded ? (
-					<div className="h-full overflow-hidden rounded-2xl border border-border bg-background">
+					<div className="h-full overflow-hidden rounded-2xl edge bg-background">
 						<ChangesContent />
 					</div>
 				) : (
@@ -56,7 +56,7 @@ export function WorkspaceLayout({
 					minWidth={MIN_SIDEBAR_WIDTH}
 					maxWidth={MAX_SIDEBAR_WIDTH}
 					handleSide="left"
-					className="rounded-2xl border border-border bg-background"
+					className="rounded-2xl edge bg-background"
 					onDoubleClickHandle={() => setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}
 				>
 					<RightSidebar />
