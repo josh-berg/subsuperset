@@ -37,4 +37,17 @@ describe("workspace selection", () => {
 		expect(store.getState().selectedIds.size).toBe(0);
 		expect(store.getState().projectIdsById).toEqual({});
 	});
+
+	it("counts the row you are on as the first selected row", () => {
+		store.setState({ lastClickedId: "a", lastClickedProjectId: "p1" });
+		store.getState().toggle("b", "p2");
+		expect([...store.getState().selectedIds]).toEqual(["a", "b"]);
+		expect(store.getState().projectIdsById).toEqual({ a: "p1", b: "p2" });
+	});
+
+	it("does not double count when toggling the row you are on", () => {
+		store.setState({ lastClickedId: "a", lastClickedProjectId: "p1" });
+		store.getState().toggle("a", "p1");
+		expect([...store.getState().selectedIds]).toEqual(["a"]);
+	});
 });

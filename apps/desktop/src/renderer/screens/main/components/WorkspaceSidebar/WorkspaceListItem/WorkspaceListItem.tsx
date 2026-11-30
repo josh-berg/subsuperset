@@ -209,7 +209,10 @@ export function WorkspaceListItem({
 		}
 
 		selectionStore.getState().clearSelection();
-		selectionStore.setState({ lastClickedId: id });
+		selectionStore.setState({
+			lastClickedId: id,
+			lastClickedProjectId: projectId,
+		});
 		clearWorkspaceAttentionStatus(id);
 		navigateToWorkspace(id, navigate);
 	};
