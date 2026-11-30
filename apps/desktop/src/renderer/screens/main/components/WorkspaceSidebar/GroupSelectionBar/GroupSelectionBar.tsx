@@ -15,7 +15,7 @@ export function GroupSelectionBar() {
 	if (selectedIds.size === 0) return null;
 
 	return (
-		<div className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-md">
+		<div className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
 			<span className="flex-1 text-xs text-muted-foreground">
 				{selectedIds.size} selected
 			</span>

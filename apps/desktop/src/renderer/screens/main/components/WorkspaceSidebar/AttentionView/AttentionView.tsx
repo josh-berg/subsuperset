@@ -133,10 +133,7 @@ export function AttentionView({
 				return (
 					<section
 						key={group.status}
-						className={cn(
-							"rounded-xl border bg-background/40 p-1 shadow-sm",
-							style.card,
-						)}
+						className={cn("rounded-xl border bg-background/40 p-1", style.card)}
 					>
 						<header className="flex items-center gap-1.5 px-2 pt-1 pb-0.5">
 							<span className={cn("size-1.5 rounded-full", style.dot)} />

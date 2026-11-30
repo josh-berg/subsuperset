@@ -130,7 +130,7 @@ export function TicketCard({
 	};
 
 	return (
-		<section className="relative mx-2 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+		<section className="relative mx-2 overflow-hidden rounded-xl border border-border bg-card">
 			<span
 				className="absolute inset-y-0 left-0 w-1"
 				style={{ backgroundColor: ticket.color }}

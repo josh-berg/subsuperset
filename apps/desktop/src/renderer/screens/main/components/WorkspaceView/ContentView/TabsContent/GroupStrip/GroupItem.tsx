@@ -204,7 +204,7 @@ export function GroupItem({
 	const tabStyles = cn(
 		"flex items-center gap-2 rounded-lg transition-all w-full shrink-0 pl-3 pr-8 h-full",
 		isActive
-			? "text-foreground bg-card shadow-sm ring-1 ring-border"
+			? "text-foreground bg-card ring-1 ring-border"
 			: "text-muted-foreground/70 hover:text-muted-foreground hover:bg-accent/40",
 	);
 

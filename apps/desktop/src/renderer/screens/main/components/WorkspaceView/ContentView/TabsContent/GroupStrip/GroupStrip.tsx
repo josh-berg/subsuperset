@@ -362,7 +362,7 @@ export function GroupStrip() {
 	}, [updateOverflow]);
 
 	return (
-		<div className="flex flex-col shrink-0 bg-background pb-1">
+		<div className="flex flex-col shrink-0 bg-background">
 			{/* Tabs bar */}
 			<NewTabDropZone
 				onDrop={movePaneToNewTab}
@@ -416,7 +416,7 @@ export function GroupStrip() {
 										key={preset.id}
 										onSelect={() => handleOpenPreset(preset)}
 									>
-										{preset.description || preset.name || "default"}
+										{preset.name || preset.description || "default"}
 									</DropdownMenuItem>
 								))}
 							</DropdownMenuContent>

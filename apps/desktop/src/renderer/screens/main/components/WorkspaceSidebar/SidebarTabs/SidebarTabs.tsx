@@ -45,7 +45,7 @@ export function SidebarTabs({
 		cn(
 			"flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-medium transition-colors select-none",
 			active
-				? "bg-background text-foreground shadow-sm ring-1 ring-border"
+				? "bg-background text-foreground ring-1 ring-border"
 				: "text-muted-foreground hover:text-foreground",
 		);
 
