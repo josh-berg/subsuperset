@@ -95,6 +95,7 @@ export function PullAllButton({
 	const invalidateGitStatus = () => {
 		utils.workspaces.getAheadBehind.invalidate();
 		utils.workspaces.getAheadBehindBatch.invalidate();
+		utils.workspaces.getSidebarStatusBatch.invalidate();
 	};
 
 	const pullAll = electronTrpc.workspaces.pullAllWorkspaces.useMutation({

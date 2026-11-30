@@ -8,6 +8,7 @@ import { useAutoFetchBranches } from "../../hooks/useAutoFetchBranches";
 import { MultiDragPreview } from "./MultiDragPreview";
 import { PortsList } from "./PortsList";
 import { ProjectSection } from "./ProjectSection";
+import { SidebarGitDataProvider } from "./providers/SidebarGitDataProvider";
 import { SidebarDropZone } from "./SidebarDropZone";
 import { WorkspaceSidebarFooter } from "./WorkspaceSidebarFooter";
 
@@ -118,6 +119,29 @@ export function WorkspaceSidebar({
 
 	const showCategoryHeaders = categories.length > 1;
 
+	const collapsedProjectIds = useWorkspaceSidebarStore(
+		(s) => s.collapsedProjectIds,
+	);
+
+	// Workspaces whose rows are on screen: everything in expanded repos, plus the
+	// child repos of feature projects. Folders have no git state.
+	const gitDataWorkspaceIds = useMemo(() => {
+		const ids: string[] = [];
+		for (const { group } of groupsByCategory.normal) {
+			if (collapsedProjectIds.includes(group.project.id)) continue;
+			for (const workspace of group.workspaces) ids.push(workspace.id);
+			for (const section of group.sections ?? []) {
+				for (const workspace of section.workspaces) ids.push(workspace.id);
+			}
+		}
+		for (const { group } of groupsByCategory.feature) {
+			for (const child of group.childProjects ?? []) {
+				if (child.workspaceId) ids.push(child.workspaceId);
+			}
+		}
+		return ids;
+	}, [groupsByCategory, collapsedProjectIds]);
+
 	useEffect(() => {
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
@@ -147,91 +171,93 @@ export function WorkspaceSidebar({
 	);
 
 	return (
-		<SidebarDropZone className="flex flex-col h-full bg-canvas">
-			{/* biome-ignore lint/a11y/noStaticElementInteractions: mousedown on empty sidebar space clears selection */}
-			<div
-				className="flex-1 overflow-y-auto hide-scrollbar"
-				onMouseDown={handleSidebarMouseDown}
-			>
-				{categories.map((category, catIdx) => {
-					// Category collapsing only applies when headers are shown in the
-					// expanded sidebar; the icon-only view has no header to toggle.
-					const isCategoryCollapsed =
-						showCategoryHeaders &&
-						!isCollapsed &&
-						collapsedCategoryKeys.includes(category.key);
+		<SidebarGitDataProvider workspaceIds={gitDataWorkspaceIds}>
+			<SidebarDropZone className="flex flex-col h-full bg-canvas">
+				{/* biome-ignore lint/a11y/noStaticElementInteractions: mousedown on empty sidebar space clears selection */}
+				<div
+					className="flex-1 overflow-y-auto hide-scrollbar"
+					onMouseDown={handleSidebarMouseDown}
+				>
+					{categories.map((category, catIdx) => {
+						// Category collapsing only applies when headers are shown in the
+						// expanded sidebar; the icon-only view has no header to toggle.
+						const isCategoryCollapsed =
+							showCategoryHeaders &&
+							!isCollapsed &&
+							collapsedCategoryKeys.includes(category.key);
 
-					return (
-						<div key={category.key}>
-							{showCategoryHeaders && catIdx > 0 && isCollapsed && (
-								<div className="flex justify-center py-1">
-									<div className="w-5 border-t border-border" />
-								</div>
-							)}
-							{showCategoryHeaders && !isCollapsed && (
-								<button
-									type="button"
-									onClick={() => toggleCategoryCollapsed(category.key)}
-									className={cn(
-										"flex items-center gap-1 w-full px-3 pb-0.5 text-xs font-medium text-muted-foreground/60 hover:text-muted-foreground uppercase tracking-wider select-none transition-colors",
-										catIdx === 0 ? "pt-2" : "pt-3",
-									)}
-									aria-expanded={!isCategoryCollapsed}
-								>
-									<HiChevronRight
+						return (
+							<div key={category.key}>
+								{showCategoryHeaders && catIdx > 0 && isCollapsed && (
+									<div className="flex justify-center py-1">
+										<div className="w-5 border-t border-border" />
+									</div>
+								)}
+								{showCategoryHeaders && !isCollapsed && (
+									<button
+										type="button"
+										onClick={() => toggleCategoryCollapsed(category.key)}
 										className={cn(
-											"size-3 shrink-0 transition-transform duration-150",
-											!isCategoryCollapsed && "rotate-90",
+											"flex items-center gap-1 w-full px-3 pb-0.5 text-xs font-medium text-muted-foreground/60 hover:text-muted-foreground uppercase tracking-wider select-none transition-colors",
+											catIdx === 0 ? "pt-2" : "pt-3",
 										)}
-									/>
-									<span className="truncate">{category.label}</span>
-								</button>
-							)}
-							{!isCategoryCollapsed &&
-								category.items.map(({ group, globalIndex }) => (
-									<ProjectSection
-										key={group.project.id}
-										projectId={group.project.id}
-										projectName={group.project.name}
-										projectColor={group.project.color}
-										mainRepoPath={group.project.mainRepoPath}
-										hideImage={group.project.hideImage}
-										iconUrl={group.project.iconUrl}
-										iconLetter={group.project.iconLetter}
-										isGitless={group.project.isGitless ?? false}
-										isFeatureProject={group.project.isFeatureProject ?? false}
-										childProjects={group.childProjects ?? []}
-										workspaces={group.workspaces}
-										sections={group.sections ?? []}
-										topLevelItems={group.topLevelItems}
-										shortcutBaseIndex={
-											projectShortcutIndices.get(group.project.id) ?? 0
-										}
-										index={globalIndex}
-										isCollapsed={isCollapsed}
-									/>
-								))}
+										aria-expanded={!isCategoryCollapsed}
+									>
+										<HiChevronRight
+											className={cn(
+												"size-3 shrink-0 transition-transform duration-150",
+												!isCategoryCollapsed && "rotate-90",
+											)}
+										/>
+										<span className="truncate">{category.label}</span>
+									</button>
+								)}
+								{!isCategoryCollapsed &&
+									category.items.map(({ group, globalIndex }) => (
+										<ProjectSection
+											key={group.project.id}
+											projectId={group.project.id}
+											projectName={group.project.name}
+											projectColor={group.project.color}
+											mainRepoPath={group.project.mainRepoPath}
+											hideImage={group.project.hideImage}
+											iconUrl={group.project.iconUrl}
+											iconLetter={group.project.iconLetter}
+											isGitless={group.project.isGitless ?? false}
+											isFeatureProject={group.project.isFeatureProject ?? false}
+											childProjects={group.childProjects ?? []}
+											workspaces={group.workspaces}
+											sections={group.sections ?? []}
+											topLevelItems={group.topLevelItems}
+											shortcutBaseIndex={
+												projectShortcutIndices.get(group.project.id) ?? 0
+											}
+											index={globalIndex}
+											isCollapsed={isCollapsed}
+										/>
+									))}
+							</div>
+						);
+					})}
+
+					{groups.length === 0 && !isCollapsed && (
+						<div className="flex flex-col items-center justify-center h-32 text-muted-foreground text-sm">
+							<span>No worktrees yet</span>
+							<span className="text-xs mt-1">
+								Add project or drag a Git repo folder here
+							</span>
 						</div>
-					);
-				})}
+					)}
+				</div>
 
-				{groups.length === 0 && !isCollapsed && (
-					<div className="flex flex-col items-center justify-center h-32 text-muted-foreground text-sm">
-						<span>No worktrees yet</span>
-						<span className="text-xs mt-1">
-							Add project or drag a Git repo folder here
-						</span>
-					</div>
-				)}
-			</div>
+				{!isCollapsed && <PortsList />}
 
-			{!isCollapsed && <PortsList />}
-
-			<WorkspaceSidebarFooter
-				isCollapsed={isCollapsed}
-				gitWorkspaces={gitWorkspaces}
-			/>
-			<MultiDragPreview />
-		</SidebarDropZone>
+				<WorkspaceSidebarFooter
+					isCollapsed={isCollapsed}
+					gitWorkspaces={gitWorkspaces}
+				/>
+				<MultiDragPreview />
+			</SidebarDropZone>
+		</SidebarGitDataProvider>
 	);
 }

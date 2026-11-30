@@ -3,14 +3,7 @@ import type { ChangedFile, GitChangesStatus } from "shared/changes-types";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
 import { assertRegisteredWorktree } from "./security/path-validation";
-import {
-	clearInFlightStatus,
-	getCachedStatus,
-	getInFlightStatus,
-	makeStatusCacheKey,
-	setCachedStatus,
-	setInFlightStatus,
-} from "./utils/status-cache";
+import { getChangesStatus } from "./utils/get-changes-status";
 import { runGitTask } from "./workers/git-task-runner";
 
 export const createStatusRouter = () => {
@@ -25,57 +18,19 @@ export const createStatusRouter = () => {
 			.query(async ({ input }): Promise<GitChangesStatus> => {
 				assertRegisteredWorktree(input.worktreePath);
 
-				const defaultBranch = input.defaultBranch || "main";
-				const cacheKey = makeStatusCacheKey(input.worktreePath, defaultBranch);
-				const cached = getCachedStatus(cacheKey);
-				if (cached) {
-					return cached;
-				}
-
-				const inFlight = getInFlightStatus(cacheKey);
-				if (inFlight) {
-					return inFlight;
-				}
-
-				let statusPromise!: Promise<GitChangesStatus>;
-				statusPromise = (async (): Promise<GitChangesStatus> => {
-					try {
-						const result = await runGitTask(
-							"getStatus",
-							{
-								worktreePath: input.worktreePath,
-								defaultBranch,
-							},
-							{
-								dedupeKey: cacheKey,
-								strategy: "coalesce",
-								timeoutMs: 45_000,
-							},
-						);
-
-						// Guard against stale in-flight completion after explicit invalidation.
-						if (getInFlightStatus(cacheKey) === statusPromise) {
-							setCachedStatus(cacheKey, result);
-						}
-						return result;
-					} catch (error) {
-						if (error instanceof Error && error.name === "NotGitRepoError") {
-							throw new TRPCError({
-								code: "BAD_REQUEST",
-								message: error.message,
-							});
-						}
-						throw error;
-					}
-				})();
-
-				setInFlightStatus(cacheKey, statusPromise);
 				try {
-					return await statusPromise;
-				} finally {
-					if (getInFlightStatus(cacheKey) === statusPromise) {
-						clearInFlightStatus(cacheKey);
+					return await getChangesStatus({
+						worktreePath: input.worktreePath,
+						defaultBranch: input.defaultBranch || "main",
+					});
+				} catch (error) {
+					if (error instanceof Error && error.name === "NotGitRepoError") {
+						throw new TRPCError({
+							code: "BAD_REQUEST",
+							message: error.message,
+						});
 					}
+					throw error;
 				}
 			}),
 

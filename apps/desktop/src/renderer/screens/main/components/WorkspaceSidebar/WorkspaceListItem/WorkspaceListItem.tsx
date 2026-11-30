@@ -3,7 +3,7 @@ import { toast } from "@superset/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HiMiniXMark } from "react-icons/hi2";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { HotkeyLabel } from "renderer/hotkeys";
@@ -20,17 +20,18 @@ import { useTabsStore } from "renderer/stores/tabs/store";
 import { extractPaneIdsFromLayout } from "renderer/stores/tabs/utils";
 import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection";
 import { getHighestPriorityStatus } from "shared/tabs-types";
+import { useWorkspaceGitSummary } from "../hooks/useWorkspaceGitSummary";
 import { RunningTabCounts } from "../RunningTabCounts";
 import { CollapsedWorkspaceItem } from "./CollapsedWorkspaceItem";
 import { DeleteWorkspaceDialog, SwitchBranchDialog } from "./components";
+import { DiffBlocks } from "./components/DiffBlocks";
+import { SyncCapsule } from "./components/SyncCapsule";
 import {
 	GITHUB_STATUS_STALE_TIME,
 	MAX_KEYBOARD_SHORTCUT_INDEX,
 } from "./constants";
 import { useWorkspaceDnD } from "./useWorkspaceDnD";
-import { WorkspaceAheadBehind } from "./WorkspaceAheadBehind";
 import { WorkspaceContextMenu } from "./WorkspaceContextMenu";
-import { WorkspaceDiffStats } from "./WorkspaceDiffStats";
 import { WorkspaceIcon } from "./WorkspaceIcon";
 import { WorkspaceStatusBadge } from "./WorkspaceStatusBadge";
 
@@ -167,37 +168,13 @@ export function WorkspaceListItem({
 		staleTime: GITHUB_STATUS_STALE_TIME,
 	});
 
-	const { data: aheadBehind, refetch: refetchAheadBehind } =
-		electronTrpc.workspaces.getAheadBehind.useQuery(
-			{ workspaceId: id },
-			{
-				enabled: isBranchWorkspace && !isGitless,
-				staleTime: GITHUB_STATUS_STALE_TIME,
-				refetchInterval: isActive ? 5_000 : false,
-			},
-		);
+	const gitSummary = useWorkspaceGitSummary(id);
 
 	useBranchSyncInvalidation({
 		gitBranch: localChanges?.branch,
 		workspaceBranch: branch,
 		workspaceId: id,
 	});
-
-	const localDiffStats = useMemo(() => {
-		if (!localChanges) return null;
-		const allFiles =
-			localChanges.againstBase.length > 0
-				? localChanges.againstBase
-				: [
-						...localChanges.staged,
-						...localChanges.unstaged,
-						...localChanges.untracked,
-					];
-		const additions = allFiles.reduce((sum, f) => sum + (f.additions || 0), 0);
-		const deletions = allFiles.reduce((sum, f) => sum + (f.deletions || 0), 0);
-		if (additions === 0 && deletions === 0) return null;
-		return { additions, deletions };
-	}, [localChanges]);
 
 	const handleClick = (e?: React.MouseEvent) => {
 		if (rename.isRenaming) return;
@@ -232,7 +209,6 @@ export function WorkspaceListItem({
 
 	const handleMouseEnter = () => {
 		onGithubMouseEnter();
-		if (isBranchWorkspace) void refetchAheadBehind();
 	};
 
 	const handleOpenInFinder = () => {
@@ -256,12 +232,8 @@ export function WorkspaceListItem({
 		toast.success("Branch name copied to clipboard");
 	};
 
-	const pr = githubStatus?.pr;
-	const diffStats =
-		localDiffStats ||
-		(pr && (pr.additions > 0 || pr.deletions > 0)
-			? { additions: pr.additions, deletions: pr.deletions }
-			: null);
+	// Prefer fresh hover data, fall back to the cached summary from the batch.
+	const pr = githubStatus?.pr ?? gitSummary?.pr;
 
 	const hasPrBadgeRow = (!!pr || isBranchWorkspace) && !isGitless;
 	const displayName = isBranchWorkspace
@@ -413,30 +385,15 @@ export function WorkspaceListItem({
 								{displayName}
 							</span>
 
-							{pr && (
-								<WorkspaceStatusBadge
-									state={pr.state}
-									prNumber={pr.number}
-									prUrl={pr.url}
-									className="shrink-0"
-								/>
-							)}
-
 							<RunningTabCounts workspaceIds={[id]} />
 
-							{isBranchWorkspace && aheadBehind && (
-								<WorkspaceAheadBehind
-									ahead={aheadBehind.ahead}
-									behind={aheadBehind.behind}
-								/>
-							)}
-
-							<div className="grid shrink-0 h-5 [&>*]:col-start-1 [&>*]:row-start-1 items-center">
-								{diffStats && (
-									<WorkspaceDiffStats
-										additions={diffStats.additions}
-										deletions={diffStats.deletions}
-										isActive={isActive}
+							<div className="grid shrink-0 h-5 [&>*]:col-start-1 [&>*]:row-start-1 items-center justify-items-end">
+								{pr && (
+									<WorkspaceStatusBadge
+										state={pr.state}
+										prNumber={pr.number}
+										prUrl={pr.url}
+										className="shrink-0 transition-[opacity,visibility] group-hover:invisible group-hover:opacity-0"
 									/>
 								)}
 								<div className="flex items-center justify-end gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-[opacity,visibility]">
@@ -477,18 +434,33 @@ export function WorkspaceListItem({
 							</div>
 						</div>
 
-						{isBranchWorkspace && !isGitless && (
-							<div className="flex">
-								<button
-									type="button"
-									className="text-[11px] text-muted-foreground truncate cursor-pointer text-left rounded px-1 -mx-1 hover:bg-accent hover:text-foreground transition-colors"
-									onClick={(e) => {
-										e.stopPropagation();
-										setShowSwitchBranchDialog(true);
-									}}
-								>
-									{branch}
-								</button>
+						{!isGitless && (isBranchWorkspace || gitSummary) && (
+							<div className="flex min-h-[17px] items-center gap-2">
+								{isBranchWorkspace && (
+									<button
+										type="button"
+										className="min-w-0 text-[11px] text-muted-foreground truncate cursor-pointer text-left rounded px-1 -mx-1 hover:bg-accent hover:text-foreground transition-colors"
+										onClick={(e) => {
+											e.stopPropagation();
+											setShowSwitchBranchDialog(true);
+										}}
+									>
+										{branch}
+									</button>
+								)}
+								{gitSummary && (
+									<>
+										<SyncCapsule
+											behind={gitSummary.behindBase}
+											ahead={gitSummary.aheadUnpushed}
+											isBranchWorkspace={isBranchWorkspace}
+										/>
+										<DiffBlocks
+											additions={gitSummary.additions}
+											deletions={gitSummary.deletions}
+										/>
+									</>
+								)}
 							</div>
 						)}
 					</div>

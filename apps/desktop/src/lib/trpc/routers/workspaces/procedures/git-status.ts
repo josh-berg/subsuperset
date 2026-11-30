@@ -14,7 +14,9 @@ import {
 import { localDb } from "main/lib/local-db";
 import { z } from "zod";
 import { publicProcedure, router } from "../../..";
+import { getChangesStatus } from "../../changes/utils/get-changes-status";
 import { clearStatusCacheForWorktree } from "../../changes/utils/status-cache";
+import { getBranchBaseConfig } from "../utils/base-branch-config";
 import {
 	getProject,
 	getWorkspace,
@@ -32,6 +34,13 @@ import {
 	pullWorktreeIfClean,
 	refreshDefaultBranch,
 } from "../utils/git";
+import { mapWithConcurrency } from "../utils/map-with-concurrency";
+import {
+	pickPullRequestSummary,
+	pickSidebarBaseBranch,
+	type SidebarStatusEntry,
+	summarizeSidebarStatus,
+} from "../utils/sidebar-status";
 
 /** Default staleness window for background auto-fetch: 15 minutes. */
 const AUTO_FETCH_STALE_MS = 15 * 60 * 1000;
@@ -108,6 +117,83 @@ function hasMeaningfulGitHubStatusChange({
 		JSON.stringify(stripGitHubStatusTimestamp(current)) !==
 		JSON.stringify(stripGitHubStatusTimestamp(next))
 	);
+}
+
+/**
+ * Upper bound on simultaneous per-workspace git runs when the sidebar asks for
+ * every visible workspace at once, so a hundred worktrees cannot spawn a
+ * hundred git processes together.
+ */
+const SIDEBAR_STATUS_CONCURRENCY = 4;
+
+/**
+ * Sidebar summary for one workspace, or null when there is nothing to show
+ * (unknown workspace, folder without git, missing checkout, or a git failure).
+ * Failures are logged and swallowed so one broken worktree cannot fail the
+ * whole batch.
+ */
+async function getSidebarStatusEntry(
+	workspaceId: string,
+): Promise<SidebarStatusEntry | null> {
+	try {
+		const workspace = getWorkspace(workspaceId);
+		if (!workspace) return null;
+
+		const project = getProject(workspace.projectId);
+		if (!project || project.isGitless) return null;
+
+		const checkoutPath = resolveWorkspaceCheckoutPath({ workspace, project });
+		if (!existsSync(checkoutPath)) return null;
+
+		const worktree = workspace.worktreeId
+			? getWorktree(workspace.worktreeId)
+			: null;
+		const isBranchWorkspace = workspace.type === "branch";
+
+		const configuredBase = isBranchWorkspace
+			? null
+			: (
+					await getBranchBaseConfig({
+						repoPath: checkoutPath,
+						branch: workspace.branch,
+					})
+				).compareBaseBranch;
+		const persistedBase = worktree?.baseBranch ?? null;
+
+		let projectDefaultBranch = project.defaultBranch;
+		if (
+			!isBranchWorkspace &&
+			!configuredBase?.trim() &&
+			!persistedBase?.trim() &&
+			!projectDefaultBranch
+		) {
+			projectDefaultBranch = await getDefaultBranch(project.mainRepoPath).catch(
+				() => null,
+			);
+		}
+
+		const status = await getChangesStatus({
+			worktreePath: checkoutPath,
+			defaultBranch: pickSidebarBaseBranch({
+				isBranchWorkspace,
+				workspaceBranch: workspace.branch,
+				configuredBase,
+				persistedBase,
+				projectDefaultBranch,
+			}),
+		});
+
+		return {
+			...summarizeSidebarStatus(status),
+			pr: pickPullRequestSummary(worktree?.githubStatus),
+		};
+	} catch (error) {
+		console.warn(
+			`[workspaces/getSidebarStatusBatch] failed for workspace ${workspaceId}:`,
+			error,
+		);
+		return null;
+	}
 }
 
 export const createGitStatusProcedures = () => {
@@ -193,6 +279,27 @@ export const createGitStatusProcedures = () => {
 					repoPath,
 					defaultBranch: workspace.branch,
 				});
+			}),
+
+		/**
+		 * One call that returns everything a sidebar row needs for its sync
+		 * capsule, diff blocks and pull-request chip: commits behind base, unpushed
+		 * commits, lines changed, and the cached pull-request summary (no network).
+		 * Reuses the `changes.getStatus` cache and worker, with bounded concurrency.
+		 */
+		getSidebarStatusBatch: publicProcedure
+			.input(z.object({ workspaceIds: z.array(z.string()).max(500) }))
+			.query(async ({ input }) => {
+				const entries = await mapWithConcurrency({
+					items: input.workspaceIds,
+					limit: SIDEBAR_STATUS_CONCURRENCY,
+					fn: async (workspaceId) =>
+						[workspaceId, await getSidebarStatusEntry(workspaceId)] as const,
+				});
+				return Object.fromEntries(entries) as Record<
+					string,
+					SidebarStatusEntry | null
+				>;
 			}),
 
 		getAheadBehindBatch: publicProcedure

@@ -2,17 +2,16 @@ import { cn } from "@superset/ui/utils";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuGitBranch } from "react-icons/lu";
-import { electronTrpc } from "renderer/lib/electron-trpc";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { AsciiSpinner } from "renderer/screens/main/components/AsciiSpinner";
 import { StatusIndicator } from "renderer/screens/main/components/StatusIndicator";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import { extractPaneIdsFromLayout } from "renderer/stores/tabs/utils";
 import { getHighestPriorityStatus } from "shared/tabs-types";
+import { useWorkspaceGitSummary } from "../hooks/useWorkspaceGitSummary";
 import { RunningTabCounts } from "../RunningTabCounts";
 import { SwitchBranchDialog } from "../WorkspaceListItem/components/SwitchBranchDialog";
-import { GITHUB_STATUS_STALE_TIME } from "../WorkspaceListItem/constants";
-import { WorkspaceAheadBehind } from "../WorkspaceListItem/WorkspaceAheadBehind";
+import { SyncCapsule } from "../WorkspaceListItem/components/SyncCapsule";
 
 interface ChildRepoItemProps {
 	workspaceId: string | null;
@@ -33,11 +32,9 @@ export function ChildRepoItem({
 	const matchRoute = useMatchRoute();
 	const [showSwitchBranchDialog, setShowSwitchBranchDialog] = useState(false);
 
-	const { data: aheadBehind } = electronTrpc.workspaces.getAheadBehind.useQuery(
-		{ workspaceId: workspaceId ?? "" },
-		{ enabled: !!workspaceId, staleTime: GITHUB_STATUS_STALE_TIME },
-	);
-	const isBehind = (aheadBehind?.behind ?? 0) > 0;
+	const gitSummary = useWorkspaceGitSummary(workspaceId);
+	const behind = gitSummary?.behindBase ?? 0;
+	const isBehind = behind > 0;
 
 	const workspaceStatus = useTabsStore((state) => {
 		if (!workspaceId) return null;
@@ -71,7 +68,7 @@ export function ChildRepoItem({
 				type="button"
 				onClick={handleClick}
 				disabled={!workspaceId}
-				title={`${name}: ${branch}${isBehind ? ` (↓${aheadBehind?.behind})` : ""}`}
+				title={`${name}: ${branch}${isBehind ? ` (↓${behind})` : ""}`}
 				className={cn(
 					"relative flex items-center justify-center size-8 rounded-md transition-colors",
 					isActive
@@ -125,10 +122,11 @@ export function ChildRepoItem({
 				</span>
 				<span className="flex-1 text-xs font-medium truncate">{name}</span>
 				{workspaceId && <RunningTabCounts workspaceIds={[workspaceId]} />}
-				{aheadBehind && (
-					<WorkspaceAheadBehind
-						ahead={aheadBehind.ahead}
-						behind={aheadBehind.behind}
+				{gitSummary && (
+					<SyncCapsule
+						behind={gitSummary.behindBase}
+						ahead={gitSummary.aheadUnpushed}
+						isBranchWorkspace
 					/>
 				)}
 				{branch && workspaceId && (

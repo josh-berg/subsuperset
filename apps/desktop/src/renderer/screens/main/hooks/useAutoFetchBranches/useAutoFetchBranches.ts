@@ -25,6 +25,7 @@ export function useAutoFetchBranches() {
 				if (fetchedWorkspaceIds.length === 0) return;
 				utils.workspaces.getAheadBehind.invalidate();
 				utils.workspaces.getAheadBehindBatch.invalidate();
+				utils.workspaces.getSidebarStatusBatch.invalidate();
 			},
 		});
 
