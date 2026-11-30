@@ -21,7 +21,7 @@ export function WorkspaceSidebarFooter({
 
 	if (isCollapsed) {
 		return (
-			<div className="border-t border-border p-2 flex flex-col items-center gap-1">
+			<div className="mx-1.5 flex flex-col items-center gap-1 border-t border-border p-2">
 				<Tooltip delayDuration={300}>
 					<TooltipTrigger asChild>
 						<button
@@ -42,14 +42,14 @@ export function WorkspaceSidebarFooter({
 	}
 
 	return (
-		<div className="border-t border-border p-2 @container">
+		<div className="@container mx-2 border-t border-border p-2">
 			<div className="flex items-center gap-1">
 				<Tooltip delayDuration={300}>
 					<TooltipTrigger asChild>
 						<button
 							type="button"
 							onClick={handleClick}
-							className="group flex min-w-0 flex-1 items-center justify-start gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground @max-[260px]:flex-none @max-[260px]:size-8 @max-[260px]:justify-center @max-[260px]:p-0"
+							className="group flex min-w-0 flex-1 items-center justify-start gap-2 rounded-xl px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground @max-[260px]:flex-none @max-[260px]:size-8 @max-[260px]:justify-center @max-[260px]:p-0"
 						>
 							<LuPlus
 								className="size-4 shrink-0"

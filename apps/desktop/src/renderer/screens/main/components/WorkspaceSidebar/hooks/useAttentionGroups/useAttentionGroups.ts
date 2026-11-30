@@ -43,7 +43,10 @@ const TICK_MS = 30_000;
  */
 export function useAttentionGroups(
 	groups: readonly SidebarGroupInput[],
-): AttentionGroups & { avatars: Map<string, AttentionAvatar> } {
+): AttentionGroups & {
+	avatars: Map<string, AttentionAvatar>;
+	workspaces: AttentionWorkspaceInfo[];
+} {
 	const panes = useTabsStore((s) => s.panes);
 	const tabs = useTabsStore((s) => s.tabs);
 	const [now, setNow] = useState(() => Date.now());
@@ -99,5 +102,5 @@ export function useAttentionGroups(
 		[panes, tabs, workspaces, now],
 	);
 
-	return { ...result, avatars };
+	return { ...result, avatars, workspaces };
 }

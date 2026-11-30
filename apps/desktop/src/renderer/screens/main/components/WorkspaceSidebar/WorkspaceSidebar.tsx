@@ -9,6 +9,7 @@ import { AttentionView } from "./AttentionView";
 import { GroupSelectionBar } from "./GroupSelectionBar";
 import { useAttentionGroups } from "./hooks/useAttentionGroups";
 import { useTickets } from "./hooks/useTickets";
+import { JumpToWorkspace } from "./JumpToWorkspace";
 import { MultiDragPreview } from "./MultiDragPreview";
 import { PortsList } from "./PortsList";
 import { ProjectSection } from "./ProjectSection";
@@ -219,9 +220,18 @@ export function WorkspaceSidebar({
 						readyCount={attention.reviewCount}
 					/>
 				)}
+				{!isCollapsed && (
+					<JumpToWorkspace
+						targets={attention.workspaces.map((w) => ({
+							id: w.id,
+							name: w.name,
+							projectName: w.projectName,
+						}))}
+					/>
+				)}
 				{/* biome-ignore lint/a11y/noStaticElementInteractions: mousedown on empty sidebar space clears selection */}
 				<div
-					className="flex-1 overflow-y-auto hide-scrollbar"
+					className="flex-1 overflow-y-auto"
 					onMouseDown={handleSidebarMouseDown}
 				>
 					{showAttention && (

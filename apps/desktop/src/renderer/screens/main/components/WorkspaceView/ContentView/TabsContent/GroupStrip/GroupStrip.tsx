@@ -357,9 +357,9 @@ export function GroupStrip() {
 	}, [updateOverflow]);
 
 	return (
-		<div className="flex flex-col shrink-0 bg-background">
+		<div className="flex flex-col shrink-0 bg-background pb-1">
 			{/* Action bar: Terminal | Chat | presets… ··· RunButton */}
-			<div className="flex h-10 items-center border-b border-border shrink-0">
+			<div className="flex h-10 items-center shrink-0">
 				<div className="flex-1 min-w-0">
 					<div
 						className="flex items-center gap-0.5 flex-1 px-1 overflow-x-auto"
@@ -389,7 +389,7 @@ export function GroupStrip() {
 					</div>
 				</div>
 				{activeWorkspaceId && (
-					<div className="flex items-center px-2 shrink-0 border-l border-border h-full">
+					<div className="flex items-center px-2 shrink-0 h-full">
 						<WorkspaceRunButton
 							projectId={workspace?.projectId ?? workspace?.project?.id}
 							workspaceId={activeWorkspaceId}
@@ -403,7 +403,7 @@ export function GroupStrip() {
 			<NewTabDropZone
 				onDrop={movePaneToNewTab}
 				isLastPaneInTab={checkIsLastPaneInTab}
-				className="relative flex h-10 min-w-0 items-stretch border-b border-border shrink-0"
+				className="relative flex h-10 min-w-0 items-stretch shrink-0"
 			>
 				<div
 					ref={scrollContainerRef}
@@ -414,8 +414,8 @@ export function GroupStrip() {
 						{tabs.map((tab, index) => (
 							<div
 								key={tab.id}
-								className="h-full shrink-0"
-								style={{ width: "160px" }}
+								className="h-full shrink-0 p-1"
+								style={{ width: "164px" }}
 							>
 								<GroupItem
 									tab={tab}
@@ -434,7 +434,7 @@ export function GroupStrip() {
 						<button
 							type="button"
 							onClick={handleAddGroup}
-							className="flex items-center justify-center px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+							className="my-1 flex items-center justify-center rounded-lg px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
 							aria-label="New terminal tab"
 						>
 							<LuPlus className="size-3.5" />

@@ -162,3 +162,8 @@
 		var(--color-secondary)
 	);
 }
+
+/* A lone terminal pane has no header; split/close live in the context menu. */
+.mosaic-window.pane-header-hidden .mosaic-window-toolbar {
+	display: none;
+}

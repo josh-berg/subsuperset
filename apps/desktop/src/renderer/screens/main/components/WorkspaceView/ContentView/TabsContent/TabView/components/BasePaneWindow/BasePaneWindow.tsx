@@ -41,6 +41,8 @@ interface BasePaneWindowProps {
 	renderToolbar: (handlers: PaneHandlers) => React.ReactElement;
 	children: React.ReactNode;
 	contentClassName?: string;
+	/** Hide the pane header when this is the only pane in its tab. */
+	hideHeaderWhenAlone?: boolean;
 }
 
 export function BasePaneWindow({
@@ -53,6 +55,7 @@ export function BasePaneWindow({
 	renderToolbar,
 	children,
 	contentClassName = "w-full h-full overflow-hidden",
+	hideHeaderWhenAlone = false,
 }: BasePaneWindowProps) {
 	const isActive = useTabsStore((s) => s.focusedPaneIds[tabId] === paneId);
 	const workspaceRunState = useTabsStore(
@@ -105,6 +108,7 @@ export function BasePaneWindow({
 			}
 			className={cn(
 				isActive && "mosaic-window-focused",
+				hideHeaderWhenAlone && isRoot && "pane-header-hidden",
 				workspaceRunState && `workspace-run-pane-${workspaceRunState}`,
 			)}
 			onDragStart={() => setDragging(paneId, tabId)}
