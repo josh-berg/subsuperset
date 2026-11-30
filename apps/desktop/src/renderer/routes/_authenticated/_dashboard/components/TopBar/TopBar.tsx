@@ -63,7 +63,7 @@ export function TopBar() {
 									)}
 									<span
 										className={cn(
-											"max-w-[240px] truncate text-sm",
+											"min-w-0 truncate text-sm",
 											index === 0 ? "text-muted-foreground" : "font-semibold",
 										)}
 										title={part}
@@ -75,7 +75,7 @@ export function TopBar() {
 						{(workspace.worktree?.branch ?? workspace.branch) && (
 							<>
 								<span className="text-muted-foreground/50">/</span>
-								<span className="flex min-w-0 max-w-[220px] items-center gap-1 rounded-lg border border-border bg-card/60 px-2 py-1 text-xs text-muted-foreground">
+								<span className="flex min-w-0 items-center gap-1 rounded-lg border border-border bg-card/60 px-2 py-1 text-xs text-muted-foreground">
 									<LuGitBranch className="size-3 shrink-0" />
 									<span className="truncate">
 										{workspace.worktree?.branch ?? workspace.branch}
