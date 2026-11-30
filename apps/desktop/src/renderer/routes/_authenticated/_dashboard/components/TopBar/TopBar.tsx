@@ -10,6 +10,11 @@ import { ResourceConsumption } from "./components/ResourceConsumption";
 import { SessionsPanel } from "./components/SessionsPanel";
 import { WindowControls } from "./components/WindowControls";
 
+/** Drops a leading "[repo] " tag from a workspace name; the repo is already shown. */
+function stripRepoPrefix(name: string): string {
+	return name.replace(/^\[[^\]]+\]\s*/, "") || name;
+}
+
 export function TopBar() {
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const { workspaceId } = useParams({ strict: false });
@@ -38,7 +43,7 @@ export function TopBar() {
 						{/* repo / workspace / branch, or project / repo / branch */}
 						{(workspace.project?.parentName
 							? [workspace.project.parentName, workspace.project.name]
-							: [workspace.project?.name, workspace.name]
+							: [workspace.project?.name, stripRepoPrefix(workspace.name)]
 						)
 							.filter((part): part is string => !!part)
 							.map((part, index) => (
