@@ -15,8 +15,8 @@ interface SyncCapsuleProps {
 
 const BEHIND_TEXT_CLASS = {
 	ok: "text-muted-foreground",
-	stale: "text-amber-400",
-	veryStale: "text-red-400",
+	stale: "text-warn",
+	veryStale: "text-bad",
 } as const;
 
 function plural(count: number, noun: string): string {
@@ -74,7 +74,7 @@ export function SyncCapsule({
 						<span className="h-2.5 w-px bg-border" aria-hidden />
 					)}
 					{ahead > 0 && (
-						<span className="inline-flex items-center gap-0.5 text-emerald-400">
+						<span className="inline-flex items-center gap-0.5 text-ok">
 							<LuArrowUp className="size-2.5" strokeWidth={2} />
 							{ahead}
 						</span>

@@ -2,9 +2,9 @@ import { cn } from "@superset/ui/utils";
 import type { TicketPrState } from "../../../../../utils/summarizeTicketProgress";
 
 const SEGMENT_CLASS: Record<TicketPrState, string> = {
-	merged: "bg-purple-500",
-	open: "bg-green-500",
-	draft: "bg-amber-500/50",
+	merged: "bg-merged",
+	open: "bg-ok",
+	draft: "bg-warn/50",
 	closed: "bg-muted-foreground/20",
 	none: "bg-muted-foreground/20",
 };

@@ -23,21 +23,21 @@ const GROUP_STYLE: Record<
 > = {
 	permission: {
 		title: "Needs your input",
-		dot: "bg-red-500",
-		card: "border-red-500/40",
-		title_: "text-red-400",
+		dot: "bg-bad",
+		card: "border-bad/40",
+		title_: "text-bad",
 	},
 	review: {
 		title: "Ready for review",
-		dot: "bg-green-500",
+		dot: "bg-ok",
 		card: "border-border",
-		title_: "text-green-400",
+		title_: "text-ok",
 	},
 	working: {
 		title: "Working",
-		dot: "bg-amber-500",
+		dot: "bg-warn",
 		card: "border-border",
-		title_: "text-amber-400",
+		title_: "text-warn",
 	},
 };
 
@@ -99,7 +99,7 @@ function AttentionRow({
 				<span
 					className={cn(
 						"shrink-0 text-[11px] tabular-nums",
-						isLongWait ? "text-red-400" : "text-muted-foreground",
+						isLongWait ? "text-bad" : "text-muted-foreground",
 					)}
 				>
 					{formatMinutes(item.minutesInState)}

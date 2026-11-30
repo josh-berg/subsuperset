@@ -245,13 +245,11 @@ export function TicketCard({
 				<p className="truncate text-[11px] text-muted-foreground">
 					{progress.summary}
 					{needsInput > 0 && (
-						<span className="text-red-400"> · {needsInput} needs input</span>
+						<span className="text-bad"> · {needsInput} needs input</span>
 					)}
-					{ready > 0 && (
-						<span className="text-green-400"> · {ready} ready</span>
-					)}
+					{ready > 0 && <span className="text-ok"> · {ready} ready</span>}
 					{working > 0 && (
-						<span className="text-amber-400"> · {working} working</span>
+						<span className="text-warn"> · {working} working</span>
 					)}
 				</p>
 			</div>

@@ -10,16 +10,16 @@ import type { AttentionStatus } from "../../../../../utils/getAttentionGroups";
 import { SyncCapsule } from "../../../../../WorkspaceListItem/components/SyncCapsule";
 
 const DOT_CLASS: Record<AttentionStatus, string> = {
-	permission: "bg-red-500",
-	review: "bg-green-500",
-	working: "bg-amber-500",
+	permission: "bg-bad",
+	review: "bg-ok",
+	working: "bg-warn",
 };
 
 const PR_CHIP_CLASS = {
-	merged: "text-purple-400",
-	open: "text-green-400",
+	merged: "text-merged",
+	open: "text-ok",
 	draft: "text-muted-foreground",
-	closed: "text-red-400",
+	closed: "text-bad",
 } as const;
 
 interface TicketMemberRowProps {

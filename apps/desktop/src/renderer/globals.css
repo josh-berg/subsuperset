@@ -27,7 +27,7 @@
 	--secondary: #2a2827;
 	--secondary-foreground: #eae8e6;
 	--muted: #2a2827;
-	--muted-foreground: #a8a5a3;
+	--muted-foreground: #bdbab8;
 	--accent: #2a2827;
 	--accent-foreground: #eae8e6;
 	--tertiary: #1a1716;
@@ -63,10 +63,19 @@
 	 * --background so it follows whatever theme the theme store applies.
 	 */
 	--canvas: color-mix(in oklab, var(--background) 88%, black);
+	/* Bright status colors used across the sidebar */
+	--ok: oklch(0.75 0.17 160);
+	--warn: oklch(0.82 0.15 85);
+	--bad: oklch(0.7 0.19 22);
+	--merged: oklch(0.72 0.15 300);
 }
 
 /* Light theme fallback values - applied before hydration if user has light theme saved */
 :root.light {
+	--ok: oklch(0.55 0.15 150);
+	--warn: oklch(0.62 0.15 70);
+	--bad: oklch(0.55 0.22 27);
+	--merged: oklch(0.5 0.2 300);
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0 0);
 	--card: oklch(1 0 0);
@@ -123,6 +132,10 @@
 	--color-secondary-foreground: var(--secondary-foreground);
 	--color-muted: var(--muted);
 	--color-muted-foreground: var(--muted-foreground);
+	--color-ok: var(--ok);
+	--color-warn: var(--warn);
+	--color-bad: var(--bad);
+	--color-merged: var(--merged);
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-tertiary: var(--tertiary);

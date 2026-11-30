@@ -75,13 +75,9 @@ export function SidebarTabs({
 				<Badge
 					count={needsInputCount}
 					label="waiting for input"
-					className="bg-red-500"
+					className="bg-bad"
 				/>
-				<Badge
-					count={readyCount}
-					label="ready for review"
-					className="bg-green-600"
-				/>
+				<Badge count={readyCount} label="ready for review" className="bg-ok" />
 			</button>
 		</div>
 	);

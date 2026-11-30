@@ -25,22 +25,22 @@ export function WorkspaceStatusBadge({
 		open: {
 			icon: (
 				<LuGitPullRequest
-					className={cn(iconClass, "text-emerald-500")}
+					className={cn(iconClass, "text-ok")}
 					strokeWidth={STROKE_WIDTH}
 				/>
 			),
-			bgColor: "bg-emerald-500/10",
-			hoverBgColor: "hover:bg-emerald-500/30",
+			bgColor: "bg-ok/10",
+			hoverBgColor: "hover:bg-ok/30",
 		},
 		merged: {
 			icon: (
 				<LuGitMerge
-					className={cn(iconClass, "text-purple-500")}
+					className={cn(iconClass, "text-merged")}
 					strokeWidth={STROKE_WIDTH}
 				/>
 			),
-			bgColor: "bg-purple-500/10",
-			hoverBgColor: "hover:bg-purple-500/30",
+			bgColor: "bg-merged/10",
+			hoverBgColor: "hover:bg-merged/30",
 		},
 		closed: {
 			icon: (
