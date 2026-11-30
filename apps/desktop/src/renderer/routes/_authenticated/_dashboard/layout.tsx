@@ -5,7 +5,7 @@ import {
 	useMatchRoute,
 	useNavigate,
 } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
@@ -43,7 +43,6 @@ function DashboardLayout() {
 
 	const {
 		isOpen: isWorkspaceSidebarOpen,
-		toggleCollapsed: toggleWorkspaceSidebarCollapsed,
 		setOpen: setWorkspaceSidebarOpen,
 		width: workspaceSidebarWidth,
 		setWidth: setWorkspaceSidebarWidth,
@@ -55,13 +54,21 @@ function DashboardLayout() {
 	// Global hotkeys for dashboard
 	useHotkey("OPEN_SETTINGS", () => navigate({ to: "/settings/appearance" }));
 	useHotkey("SHOW_HOTKEYS", () => navigate({ to: "/settings/keyboard" }));
-	useHotkey("TOGGLE_WORKSPACE_SIDEBAR", () => {
+	// The workspace sidebar is always visible: undo any collapsed or hidden
+	// state saved by an earlier version.
+	useEffect(() => {
 		if (!isWorkspaceSidebarOpen) {
 			setWorkspaceSidebarOpen(true);
-		} else {
-			toggleWorkspaceSidebarCollapsed();
 		}
-	});
+		if (isWorkspaceSidebarCollapsed()) {
+			setWorkspaceSidebarWidth(DEFAULT_WORKSPACE_SIDEBAR_WIDTH);
+		}
+	}, [
+		isWorkspaceSidebarOpen,
+		isWorkspaceSidebarCollapsed,
+		setWorkspaceSidebarOpen,
+		setWorkspaceSidebarWidth,
+	]);
 	useHotkey("NEW_WORKSPACE", () =>
 		openNewWorkspaceModal(currentWorkspace?.projectId),
 	);

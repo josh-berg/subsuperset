@@ -173,11 +173,6 @@ export const HOTKEYS_REGISTRY = {
 		label: "Toggle Expand Sidebar",
 		category: "Layout",
 	},
-	TOGGLE_WORKSPACE_SIDEBAR: {
-		key: { mac: "meta+b", windows: "ctrl+shift+b", linux: "ctrl+shift+b" },
-		label: "Toggle Workspaces Sidebar",
-		category: "Layout",
-	},
 	SPLIT_RIGHT: {
 		key: { mac: "meta+d", windows: "ctrl+shift+d", linux: "ctrl+shift+d" },
 		label: "Split Right",

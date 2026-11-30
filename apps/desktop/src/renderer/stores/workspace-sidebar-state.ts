@@ -6,9 +6,6 @@ export const COLLAPSED_WORKSPACE_SIDEBAR_WIDTH = 52;
 const MIN_WORKSPACE_SIDEBAR_WIDTH = 220;
 export const MAX_WORKSPACE_SIDEBAR_WIDTH = 400;
 
-// Threshold for snapping to collapsed state
-const COLLAPSE_THRESHOLD = 120;
-
 export type SidebarTab = "projects" | "attention";
 
 interface WorkspaceSidebarState {
@@ -91,15 +88,6 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 				},
 
 				setWidth: (width) => {
-					// Snap to collapsed if below threshold (never allow closing completely via drag)
-					if (width < COLLAPSE_THRESHOLD) {
-						set({
-							width: COLLAPSED_WORKSPACE_SIDEBAR_WIDTH,
-							isOpen: true,
-						});
-						return;
-					}
-
 					// Clamp to expanded range
 					const clampedWidth = Math.max(
 						MIN_WORKSPACE_SIDEBAR_WIDTH,

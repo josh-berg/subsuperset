@@ -6,7 +6,6 @@ import { ClaudeCosts } from "./components/ClaudeCosts";
 import { OpenInMenuButton } from "./components/OpenInMenuButton";
 import { ResourceConsumption } from "./components/ResourceConsumption";
 import { SessionsPanel } from "./components/SessionsPanel";
-import { SidebarToggle } from "./components/SidebarToggle";
 import { WindowControls } from "./components/WindowControls";
 
 export function TopBar() {
@@ -27,7 +26,6 @@ export function TopBar() {
 					paddingLeft: isMac ? "88px" : "16px",
 				}}
 			>
-				<SidebarToggle />
 				{workspace && (
 					<div className="flex min-w-0 items-center gap-2 pl-1">
 						<span
