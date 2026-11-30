@@ -4,6 +4,8 @@ export interface GitBatchProgress {
 	operation: "pull" | "fetch";
 	done: number;
 	total: number;
+	/** What is being worked on right now (pull only). */
+	current?: { repoName: string; workspaceName: string };
 }
 
 /**

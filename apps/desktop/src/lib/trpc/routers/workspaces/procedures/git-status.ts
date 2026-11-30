@@ -436,8 +436,11 @@ export const createGitStatusProcedures = () => {
 					.all();
 
 				const seenPaths = new Set<string>();
-				const eligible: { workspace: SelectWorkspace; worktreePath: string }[] =
-					[];
+				const eligible: {
+					workspace: SelectWorkspace;
+					worktreePath: string;
+					repoName: string;
+				}[] = [];
 				for (const { workspace, project } of rows) {
 					if (project.isGitless) continue;
 					if (workspaceIds && !workspaceIds.has(workspace.id)) continue;
@@ -451,7 +454,7 @@ export const createGitStatusProcedures = () => {
 						continue;
 					}
 					seenPaths.add(worktreePath);
-					eligible.push({ workspace, worktreePath });
+					eligible.push({ workspace, worktreePath, repoName: project.name });
 				}
 
 				const total = eligible.length;
@@ -464,7 +467,16 @@ export const createGitStatusProcedures = () => {
 					total,
 				} satisfies GitBatchProgress);
 
-				for (const [index, { workspace, worktreePath }] of eligible.entries()) {
+				for (const [
+					index,
+					{ workspace, worktreePath, repoName },
+				] of eligible.entries()) {
+					gitBatchProgressEmitter.emit("progress", {
+						operation: "pull",
+						done: index,
+						total,
+						current: { repoName, workspaceName: workspace.name },
+					} satisfies GitBatchProgress);
 					const result = await pullWorktreeIfClean(worktreePath);
 					if (result.status === "pulled") {
 						pulled.push(workspace.id);

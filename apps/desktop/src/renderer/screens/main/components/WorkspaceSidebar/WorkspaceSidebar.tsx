@@ -4,6 +4,7 @@ import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection"
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useAutoFetchBranches } from "../../hooks/useAutoFetchBranches";
 import { AttentionView } from "./AttentionView";
+import { GitProgressPanel } from "./GitProgressPanel";
 import { GroupSelectionBar } from "./GroupSelectionBar";
 import { useAttentionGroups } from "./hooks/useAttentionGroups";
 import { useTickets } from "./hooks/useTickets";
@@ -317,6 +318,8 @@ export function WorkspaceSidebar({
 				{!isCollapsed && !showAttention && <GroupSelectionBar />}
 
 				{!isCollapsed && <PortsList />}
+
+				{!isCollapsed && <GitProgressPanel />}
 
 				<WorkspaceSidebarFooter
 					isCollapsed={isCollapsed}
