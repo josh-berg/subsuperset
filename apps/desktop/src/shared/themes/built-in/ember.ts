@@ -13,51 +13,51 @@ export const darkTheme: Theme = {
 
 	ui: {
 		// Core - warm dark tones
-		background: "#151110",
-		foreground: "#eae8e6",
-		card: "#201E1C",
-		cardForeground: "#eae8e6",
-		popover: "#201E1C",
-		popoverForeground: "#eae8e6",
+		background: "#242020",
+		foreground: "#f4f1ef",
+		card: "#2f2927",
+		cardForeground: "#f4f1ef",
+		popover: "#352e2c",
+		popoverForeground: "#f4f1ef",
 
 		// Primary - light foreground for contrast
-		primary: "#eae8e6",
-		primaryForeground: "#151110",
+		primary: "#f4f1ef",
+		primaryForeground: "#242020",
 
 		// Secondary - warm grays
-		secondary: "#2a2827",
-		secondaryForeground: "#eae8e6",
+		secondary: "#423a36",
+		secondaryForeground: "#f4f1ef",
 
 		// Muted - subtle warm grays
-		muted: "#2a2827",
-		mutedForeground: "#a8a5a3",
+		muted: "#423a36",
+		mutedForeground: "#bdb7b3",
 
 		// Accent - warm highlight
-		accent: "#2a2827",
-		accentForeground: "#eae8e6",
+		accent: "#423a36",
+		accentForeground: "#f4f1ef",
 
 		// Tertiary - panel backgrounds
-		tertiary: "#1a1716",
-		tertiaryActive: "#252220",
+		tertiary: "#0a0807",
+		tertiaryActive: "#2f2927",
 
 		// Destructive - warm red
-		destructive: "#cc4444",
+		destructive: "#e05555",
 		destructiveForeground: "#ffcccc",
 
 		// Borders - subtle warm gray
-		border: "#2a2827",
-		input: "#2a2827",
-		ring: "#3a3837",
+		border: "#554b46",
+		input: "#554b46",
+		ring: "#7a6f6a",
 
 		// Sidebar - slightly lighter than background
-		sidebar: "#1a1716",
-		sidebarForeground: "#eae8e6",
+		sidebar: "#0a0807",
+		sidebarForeground: "#f4f1ef",
 		sidebarPrimary: "#e07850",
-		sidebarPrimaryForeground: "#151110",
-		sidebarAccent: "#252220",
-		sidebarAccentForeground: "#eae8e6",
-		sidebarBorder: "#2a2827",
-		sidebarRing: "#3a3837",
+		sidebarPrimaryForeground: "#0a0807",
+		sidebarAccent: "#2f2927",
+		sidebarAccentForeground: "#f4f1ef",
+		sidebarBorder: "#423a36",
+		sidebarRing: "#7a6f6a",
 
 		// Charts - warm palette
 		chart1: "#e07850",
@@ -72,24 +72,24 @@ export const darkTheme: Theme = {
 	},
 
 	terminal: {
-		background: "#151110",
-		foreground: "#eae8e6",
+		background: "#242020",
+		foreground: "#f4f1ef",
 		cursor: "#e07850",
-		cursorAccent: "#151110",
+		cursorAccent: "#242020",
 		selectionBackground: "rgba(224, 120, 80, 0.25)",
 
 		// Standard ANSI colors - warm tinted
-		black: "#151110",
+		black: "#242020",
 		red: "#dc6b6b",
 		green: "#7ec699",
 		yellow: "#e5c07b",
 		blue: "#61afef",
 		magenta: "#c678dd",
 		cyan: "#56b6c2",
-		white: "#eae8e6",
+		white: "#f4f1ef",
 
 		// Bright ANSI colors
-		brightBlack: "#5c5856",
+		brightBlack: "#857b77",
 		brightRed: "#e88888",
 		brightGreen: "#98d1a8",
 		brightYellow: "#ecd08f",
@@ -101,7 +101,7 @@ export const darkTheme: Theme = {
 
 	editor: {
 		syntax: {
-			comment: "#a8a5a3",
+			comment: "#a39b97",
 		},
 	},
 };

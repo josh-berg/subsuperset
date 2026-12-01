@@ -93,7 +93,7 @@ export function EmptyTabView({
 				<div className="mb-7 flex items-center justify-center py-3">
 					<img
 						alt="Subsuperset"
-						className={`h-8 w-auto select-none ${
+						className={`h-10 w-auto select-none ${
 							activeTheme?.type === "dark"
 								? "opacity-85"
 								: "brightness-0 opacity-75"

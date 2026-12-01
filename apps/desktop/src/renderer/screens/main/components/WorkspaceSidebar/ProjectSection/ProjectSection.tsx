@@ -485,6 +485,19 @@ export function ProjectSection({
 		);
 	}
 
+	const bottomDropZone = showRootDropZones && topLevelChildren.length > 0 && (
+		<div
+			{...bottomUngroupedDropZone.handlers}
+			className={cn(
+				"h-5",
+				getRootDropZoneClassName(
+					bottomUngroupedDropZone.isDropTarget,
+					bottomUngroupedDropZone.isDragOver,
+				),
+			)}
+		/>
+	);
+
 	return (
 		<>
 			<div
@@ -530,7 +543,7 @@ export function ProjectSection({
 						>
 							<div
 								className={cn(
-									"pb-1",
+									!isRepoGroup && "pb-1",
 									isRepoGroup && "ml-[10px] border-l-2 pl-0.5",
 								)}
 								style={
@@ -603,18 +616,7 @@ export function ProjectSection({
 										/>
 									),
 								)}
-								{showRootDropZones && topLevelChildren.length > 0 && (
-									<div
-										{...bottomUngroupedDropZone.handlers}
-										className={cn(
-											"h-5",
-											getRootDropZoneClassName(
-												bottomUngroupedDropZone.isDropTarget,
-												bottomUngroupedDropZone.isDragOver,
-											),
-										)}
-									/>
-								)}
+								{!isRepoGroup && bottomDropZone}
 								{isFeatureProject && (
 									<div className="flex flex-col gap-0.5 pt-1 ml-3 border-l border-border/40 pl-1">
 										{sortedChildProjects.map((child) => (
@@ -637,6 +639,7 @@ export function ProjectSection({
 									</div>
 								)}
 							</div>
+							{isRepoGroup && <div className="pb-1">{bottomDropZone}</div>}
 						</motion.div>
 					)}
 				</AnimatePresence>

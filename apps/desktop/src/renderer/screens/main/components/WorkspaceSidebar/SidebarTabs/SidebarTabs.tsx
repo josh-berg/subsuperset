@@ -43,7 +43,7 @@ export function SidebarTabs({
 }: SidebarTabsProps) {
 	const tabClass = (active: boolean) =>
 		cn(
-			"flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-medium transition-colors select-none",
+			"flex flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors select-none",
 			active
 				? "bg-accent text-foreground"
 				: "text-muted-foreground hover:text-foreground",
@@ -53,7 +53,7 @@ export function SidebarTabs({
 		<div
 			role="tablist"
 			aria-label="Sidebar view"
-			className="mx-2 mb-2 flex gap-1 rounded-2xl border border-border bg-card/60 p-1.5"
+			className="mx-2 mb-2 flex h-[42px] gap-1 rounded-xl border border-border bg-card/60 p-1"
 		>
 			<button
 				type="button"

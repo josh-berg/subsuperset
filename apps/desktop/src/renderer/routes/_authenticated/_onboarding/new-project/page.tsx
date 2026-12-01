@@ -43,16 +43,16 @@ const OPTIONS: {
 		icon: LuNetwork,
 	},
 	{
-		mode: "empty",
-		label: "New Repository",
-		description: "New git repository from scratch",
-		icon: LuFolderPlus,
-	},
-	{
 		mode: "open-folder",
 		label: "Open Folder",
 		description: "Open any folder without git",
 		icon: LuFolderOpen,
+	},
+	{
+		mode: "empty",
+		label: "New Repository",
+		description: "New git repository from scratch",
+		icon: LuFolderPlus,
 	},
 ];
 

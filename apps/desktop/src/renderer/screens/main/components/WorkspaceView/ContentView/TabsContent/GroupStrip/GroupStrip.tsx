@@ -420,11 +420,6 @@ export function GroupStrip() {
 								</button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="start">
-								<DropdownMenuItem onSelect={handleAddGroup}>
-									<SquareTerminal className="size-4 mr-2" />
-									New terminal
-								</DropdownMenuItem>
-								{matchedPresets.length > 0 && <DropdownMenuSeparator />}
 								{matchedPresets.map((preset) => (
 									<DropdownMenuItem
 										key={preset.id}
@@ -445,6 +440,11 @@ export function GroupStrip() {
 										{preset.name || preset.description || "default"}
 									</DropdownMenuItem>
 								))}
+								{matchedPresets.length > 0 && <DropdownMenuSeparator />}
+								<DropdownMenuItem onSelect={handleAddGroup}>
+									<SquareTerminal className="size-4 mr-2" />
+									New terminal
+								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>

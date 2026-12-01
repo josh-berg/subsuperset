@@ -32,14 +32,17 @@ function formatMoney(
 	exponent: number,
 	compact = false,
 ) {
-	const amount = minor / 10 ** exponent;
+	let amount = minor / 10 ** exponent;
+	// Compact: cents under $10, whole dollars (rounded up) from $10.
+	const showCents = !compact || Math.round(amount * 100) < 1000;
+	if (!showCents) amount = Math.ceil(amount - 1e-9);
 	try {
 		return new Intl.NumberFormat(undefined, {
 			style: "currency",
 			currency,
 			notation: compact ? "compact" : "standard",
-			minimumFractionDigits: compact ? 0 : 2,
-			maximumFractionDigits: compact ? 1 : 2,
+			minimumFractionDigits: showCents ? 2 : 0,
+			maximumFractionDigits: showCents ? 2 : 1,
 		}).format(amount);
 	} catch {
 		return `${amount.toFixed(2)} ${currency}`;

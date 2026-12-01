@@ -120,6 +120,15 @@ export const RINGTONES: RingtoneData[] = [
 		color: "from-indigo-400 to-purple-600",
 		duration: 7,
 	},
+	{
+		id: "bonk",
+		name: "Bonk",
+		description: "Short & punchy",
+		filename: "bonk.mp3",
+		emoji: "🔨",
+		color: "from-orange-400 to-amber-600",
+		duration: 2,
+	},
 ];
 
 export const DEFAULT_RINGTONE_ID = "arcade";

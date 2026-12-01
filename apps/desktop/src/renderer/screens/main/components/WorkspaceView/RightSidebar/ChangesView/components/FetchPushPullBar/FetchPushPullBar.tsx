@@ -56,11 +56,17 @@ export function FetchPushPullBar({
 	compact = false,
 }: FetchPushPullBarProps) {
 	const [lastFetched, setLastFetched] = useState<Date | null>(null);
+	const utils = electronTrpc.useUtils();
+
+	const refreshAll = () => {
+		utils.workspaces.getSidebarStatusBatch.invalidate();
+		onRefresh();
+	};
 
 	const fetchMutation = electronTrpc.changes.fetch.useMutation({
 		onSuccess: () => {
 			setLastFetched(new Date());
-			onRefresh();
+			refreshAll();
 		},
 		onError: (error) => toast.error(`Fetch failed: ${error.message}`),
 	});
@@ -68,7 +74,7 @@ export function FetchPushPullBar({
 	const pullMutation = electronTrpc.changes.pull.useMutation({
 		onSuccess: () => {
 			toast.success("Pulled");
-			onRefresh();
+			refreshAll();
 		},
 		onError: (error) => toast.error(`Pull failed: ${error.message}`),
 	});
@@ -76,7 +82,7 @@ export function FetchPushPullBar({
 	const pushMutation = electronTrpc.changes.push.useMutation({
 		onSuccess: () => {
 			toast.success("Pushed");
-			onRefresh();
+			refreshAll();
 		},
 		onError: (error) => toast.error(`Push failed: ${error.message}`),
 	});
@@ -84,7 +90,7 @@ export function FetchPushPullBar({
 	const syncMutation = electronTrpc.changes.sync.useMutation({
 		onSuccess: () => {
 			toast.success("Synced");
-			onRefresh();
+			refreshAll();
 		},
 		onError: (error) => toast.error(`Sync failed: ${error.message}`),
 	});

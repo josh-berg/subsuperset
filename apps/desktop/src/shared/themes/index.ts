@@ -7,7 +7,6 @@ export {
 	darkTheme,
 	getBuiltInTheme,
 	lightTheme,
-	monokaiTheme,
 } from "./built-in";
 export { getEditorTheme } from "./editor-theme";
 export { parseThemeConfigFile, type ThemeConfigParseResult } from "./import";

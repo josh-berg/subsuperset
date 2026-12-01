@@ -72,6 +72,8 @@
 
 /* Light theme fallback values - applied before hydration if user has light theme saved */
 :root.light {
+	/* Warm cream instead of the black-mixed gray so light chrome does not look muddy */
+	--canvas: color-mix(in oklab, var(--background) 91%, #d9c3a8);
 	--ok: oklch(0.55 0.15 150);
 	--warn: oklch(0.62 0.15 70);
 	--bad: oklch(0.55 0.22 27);
