@@ -392,6 +392,13 @@ export const createGitStatusProcedures = () => {
 					index,
 					{ project, workspaces: repoWorkspaces },
 				] of staleEntries.entries()) {
+					gitBatchProgressEmitter.emit("progress", {
+						operation: "fetch",
+						runId: input?.runId,
+						done: index,
+						total,
+						current: { repoName: project.name },
+					} satisfies GitBatchProgress);
 					try {
 						await fetchRemote(project.mainRepoPath);
 						const ids = repoWorkspaces.map((w) => w.id);

@@ -118,10 +118,8 @@ export function PullAllButton({
 
 	const fetchAll = electronTrpc.workspaces.autoFetchStaleWorkspaces.useMutation(
 		{
-			onSuccess: () => {
-				invalidateGitStatus();
-				toast.success("Fetched latest from remote");
-			},
+			// Success is shown by the progress panel; only surface problems.
+			onSuccess: () => invalidateGitStatus(),
 			onError: (error) => toast.error(`Fetch all failed: ${error.message}`),
 		},
 	);
@@ -199,15 +197,8 @@ export function PullAllButton({
 	const remainingCount = needsPullCount - displayedWorkspaces.length;
 	const repoGroups = groupByRepo(displayedWorkspaces);
 
-	const tooltipContent = progressText ? (
-		<TooltipContent
-			side={isCollapsed ? "right" : "bottom"}
-			className={cn(TOOLTIP_THEME_CLASSES)}
-			arrowClassName="bg-popover fill-popover"
-		>
-			{progressText}
-		</TooltipContent>
-	) : mode === "pull" ? (
+	// Progress is shown in the panel above the footer, not in a hover tooltip.
+	const tooltipContent = isPending ? null : mode === "pull" ? (
 		<TooltipContent
 			side={isCollapsed ? "right" : "bottom"}
 			className={cn("flex flex-col gap-1.5 max-w-72", TOOLTIP_THEME_CLASSES)}

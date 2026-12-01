@@ -1,20 +1,22 @@
 import { cn } from "@subsuperset/ui/utils";
 import { useEffect, useRef, useState } from "react";
-import { LuArrowDown } from "react-icons/lu";
+import { LuArrowDown, LuRefreshCw } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 interface PullProgress {
+	operation: "pull" | "fetch";
 	done: number;
 	total: number;
-	current?: { repoName: string; workspaceName: string };
+	current?: { repoName: string; workspaceName?: string };
 }
 
 /** How long the finished panel stays visible before hiding. */
 const HIDE_AFTER_DONE_MS = 1200;
 
 /**
- * Small status card above the footer while a pull runs (Pull All or a repo's
- * behind badge): the workspace being pulled now and a progress bar.
+ * Status card that pops up from the divider above the footer while a pull or
+ * fetch runs (Pull All, Fetch All, or a repo's behind badge): what is running
+ * now and a progress bar. Render inside a `relative` wrapper around the footer.
  */
 export function GitProgressPanel() {
 	const [progress, setProgress] = useState<PullProgress | null>(null);
@@ -32,8 +34,10 @@ export function GitProgressPanel() {
 
 	electronTrpc.workspaces.onGitBatchProgress.useSubscription(undefined, {
 		onData: (data) => {
-			// Background fetches share this channel; only pulls are shown here.
-			if (data.operation !== "pull" || data.total === 0) return;
+			if (data.total === 0) return;
+			// Background auto-fetches share this channel but carry no runId; only
+			// show fetches the user started.
+			if (data.operation === "fetch" && !data.runId) return;
 			const runId = data.runId ?? "";
 			if (activeRunId.current !== null && activeRunId.current !== runId) {
 				return;
@@ -41,6 +45,7 @@ export function GitProgressPanel() {
 			activeRunId.current = runId;
 			if (hideTimer.current) clearTimeout(hideTimer.current);
 			setProgress({
+				operation: data.operation,
 				done: data.done,
 				total: data.total,
 				current: data.current,
@@ -57,26 +62,43 @@ export function GitProgressPanel() {
 	if (!progress) return null;
 
 	const isDone = progress.done >= progress.total;
+	const isFetch = progress.operation === "fetch";
+	const Icon = isFetch ? LuRefreshCw : LuArrowDown;
 	const percent = Math.round((progress.done / progress.total) * 100);
 
 	return (
-		<div className="mx-2 mb-2 rounded-xl border border-border bg-card/60 px-3 py-2">
+		<div className="absolute inset-x-2 bottom-full z-10 mb-1 rounded-xl border border-border bg-popover px-3 py-2 shadow-md animate-in fade-in slide-in-from-bottom-2 duration-200">
 			<div className="flex items-center gap-2 text-xs">
-				<LuArrowDown
+				<Icon
 					className={cn("size-3.5 shrink-0", isDone ? "text-ok" : "text-warn")}
 				/>
 				<span className="min-w-0 flex-1 truncate">
 					{isDone ? (
-						"Pull complete"
+						isFetch ? (
+							"Fetch complete"
+						) : (
+							"Pull complete"
+						)
 					) : progress.current ? (
 						<>
-							<span className="text-muted-foreground">Pulling </span>
+							<span className="text-muted-foreground">
+								{isFetch ? "Fetching " : "Pulling "}
+							</span>
 							{progress.current.repoName}
-							<span className="text-muted-foreground"> / </span>
-							{progress.current.workspaceName}
+							{progress.current.workspaceName && (
+								<>
+									<span className="text-muted-foreground"> / </span>
+									{progress.current.workspaceName}
+								</>
+							)}
 						</>
 					) : (
-						"Pulling..."
+						<>
+							<span className="text-muted-foreground">
+								{isFetch ? "Fetching repos" : "Pulling"}
+							</span>
+							{isFetch ? "…" : "..."}
+						</>
 					)}
 				</span>
 				<span className="shrink-0 tabular-nums text-muted-foreground">

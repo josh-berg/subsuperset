@@ -319,12 +319,13 @@ export function WorkspaceSidebar({
 
 				{!isCollapsed && <PortsList />}
 
-				{!isCollapsed && <GitProgressPanel />}
-
-				<WorkspaceSidebarFooter
-					isCollapsed={isCollapsed}
-					gitWorkspaces={gitWorkspaces}
-				/>
+				<div className="relative">
+					{!isCollapsed && <GitProgressPanel />}
+					<WorkspaceSidebarFooter
+						isCollapsed={isCollapsed}
+						gitWorkspaces={gitWorkspaces}
+					/>
+				</div>
 				<MultiDragPreview />
 			</SidebarDropZone>
 		</SidebarGitDataProvider>

@@ -6,8 +6,8 @@ export interface GitBatchProgress {
 	runId?: string;
 	done: number;
 	total: number;
-	/** What is being worked on right now (pull only). */
-	current?: { repoName: string; workspaceName: string };
+	/** What is being worked on right now (workspaceName is pull only). */
+	current?: { repoName: string; workspaceName?: string };
 }
 
 /**
