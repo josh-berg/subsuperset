@@ -1,6 +1,7 @@
 import { invalidateFileSaveQueries } from "renderer/lib/invalidate-file-save-queries";
 import { confirmCloseTerminals } from "renderer/lib/terminal/confirm-close-terminals";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { confirmTabCloseInline } from "renderer/stores/inline-close-confirm";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import type { AddFileViewerPaneOptions } from "renderer/stores/tabs/types";
 import { resolveFileViewerMode } from "renderer/stores/tabs/utils";
@@ -622,12 +623,7 @@ export function requestTabClose(tabId: string): boolean {
 			useTabsStore.getState().removeTab(tabId);
 			return true;
 		}
-		void confirmCloseTerminals(terminalPaneIds, {
-			title: "Close tab?",
-			description:
-				"A process is still running in this tab. Closing it will stop the process.",
-			confirmLabel: "Close tab",
-		}).then((ok) => {
+		void confirmTabCloseInline(tabId, terminalPaneIds).then((ok) => {
 			if (ok) useTabsStore.getState().removeTab(tabId);
 		});
 		return false;

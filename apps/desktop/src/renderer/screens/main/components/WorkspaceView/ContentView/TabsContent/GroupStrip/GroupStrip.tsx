@@ -419,7 +419,21 @@ export function GroupStrip() {
 									<LuPlus className="size-3.5" />
 								</button>
 							</DropdownMenuTrigger>
-							<DropdownMenuContent align="start">
+							<DropdownMenuContent
+								align="start"
+								onCloseAutoFocus={(event) => {
+									// The menu's focus trap reclaims focus from a terminal that
+									// mounts while it is open, so focus it once the menu is gone.
+									event.preventDefault();
+									requestAnimationFrame(() => {
+										document
+											.querySelector<HTMLTextAreaElement>(
+												".mosaic-window-focused .xterm-helper-textarea",
+											)
+											?.focus();
+									});
+								}}
+							>
 								{matchedPresets.map((preset) => (
 									<DropdownMenuItem
 										key={preset.id}

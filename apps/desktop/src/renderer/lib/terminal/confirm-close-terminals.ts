@@ -1,7 +1,7 @@
 import { alert } from "@subsuperset/ui/atoms/Alert";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 
-async function isAnyRunning(paneIds: string[]): Promise<boolean> {
+export async function isAnyRunning(paneIds: string[]): Promise<boolean> {
 	try {
 		return await electronTrpcClient.terminal.hasRunningProcess.query({
 			paneIds,

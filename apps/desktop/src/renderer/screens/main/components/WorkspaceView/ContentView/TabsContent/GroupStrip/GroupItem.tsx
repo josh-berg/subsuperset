@@ -16,7 +16,7 @@ import { GitCompare, SquareTerminal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { getEmptyImage } from "react-dnd-html5-backend";
-import { HiMiniXMark } from "react-icons/hi2";
+import { HiMiniCheck, HiMiniXMark } from "react-icons/hi2";
 import { LuEyeOff, LuPencil } from "react-icons/lu";
 import type { MosaicBranch } from "react-mosaic-component";
 import { MosaicDragType } from "react-mosaic-component";
@@ -25,6 +25,7 @@ import { StatusIndicator } from "renderer/screens/main/components/StatusIndicato
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { useDragPaneStore } from "renderer/stores/drag-pane-store";
 import { requestPaneClose } from "renderer/stores/editor-state/editorCoordinator";
+import { useInlineCloseConfirmStore } from "renderer/stores/inline-close-confirm";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import type {
 	MosaicDropPosition,
@@ -100,6 +101,15 @@ export function GroupItem({
 				.filter((p) => p !== undefined),
 		[tab.layout, allPanes],
 	);
+	const isConfirmingClose = useInlineCloseConfirmStore(
+		(s) => s.pendingTabId === tab.id,
+	);
+	const settleClose = useInlineCloseConfirmStore((s) => s.settle);
+	useEffect(() => {
+		if (!isConfirmingClose) return;
+		const timer = setTimeout(() => settleClose(false), 5000);
+		return () => clearTimeout(timer);
+	}, [isConfirmingClose, settleClose]);
 	const [isEditing, setIsEditing] = useState(false);
 	const [editValue, setEditValue] = useState("");
 	const activeTabId = useTabsStore((s) =>
@@ -298,6 +308,44 @@ export function GroupItem({
 								className="text-sm w-full min-w-0 px-1 py-0.5 rounded border border-border bg-background text-foreground outline-none focus:ring-1 focus:ring-ring"
 							/>
 						</div>
+					) : isConfirmingClose ? (
+						<>
+							<div
+								role="alertdialog"
+								aria-label="Confirm close tab"
+								onKeyDown={(e) => {
+									if (e.key === "Escape") settleClose(false);
+								}}
+								className={cn(tabStyles, "pr-16 bg-destructive/10")}
+							>
+								<span className="text-sm whitespace-nowrap flex-1 text-left font-medium text-destructive">
+									Close?
+								</span>
+							</div>
+							<div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									autoFocus
+									onClick={() => settleClose(true)}
+									className="size-6 text-destructive hover:bg-destructive/20"
+									aria-label="Confirm close tab"
+								>
+									<HiMiniCheck className="size-4" />
+								</Button>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									onClick={() => settleClose(false)}
+									className="size-6 hover:bg-muted"
+									aria-label="Cancel close tab"
+								>
+									<HiMiniXMark className="size-4" />
+								</Button>
+							</div>
+						</>
 					) : (
 						<>
 							<button

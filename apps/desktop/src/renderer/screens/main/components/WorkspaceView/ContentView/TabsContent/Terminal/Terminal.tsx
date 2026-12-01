@@ -486,6 +486,16 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 		writeRef.current({ paneId, data });
 	};
 
+	// A freshly created terminal can be focused before its element is attached
+	// and visible, so re-apply focus once the instance exists and layout settled.
+	useEffect(() => {
+		if (!xtermInstance || !isFocused) return;
+		const frame = requestAnimationFrame(() => {
+			if (document.hasFocus()) xtermInstance.focus();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [xtermInstance, isFocused]);
+
 	return (
 		<div
 			role="application"

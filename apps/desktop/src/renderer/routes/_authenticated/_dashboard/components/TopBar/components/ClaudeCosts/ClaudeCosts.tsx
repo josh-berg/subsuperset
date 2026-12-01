@@ -11,8 +11,8 @@ import {
 import { useState } from "react";
 import {
 	HiOutlineArrowPath,
+	HiOutlineCurrencyDollar,
 	HiOutlineExclamationTriangle,
-	HiOutlineSparkles,
 } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
@@ -175,7 +175,7 @@ export function ClaudeCosts() {
 							className="no-drag flex shrink-0 items-center gap-2 h-7 whitespace-nowrap px-2 rounded-lg border border-border bg-card/60 hover:bg-accent/50 transition-colors focus:outline-none"
 							aria-label="Claude spend"
 						>
-							<HiOutlineSparkles
+							<HiOutlineCurrencyDollar
 								className={`h-3.5 w-3.5 shrink-0 ${spend && hasLimit ? t.text : "text-muted-foreground"}`}
 							/>
 							{pillUsed && (
