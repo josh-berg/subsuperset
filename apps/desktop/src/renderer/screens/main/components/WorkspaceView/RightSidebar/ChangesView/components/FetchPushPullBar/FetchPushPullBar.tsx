@@ -16,6 +16,7 @@ interface FetchPushPullBarProps {
 	pushCount: number;
 	hasUpstream: boolean;
 	onRefresh: () => void;
+	compact?: boolean;
 }
 
 type BarAction = "fetch" | "pull" | "push" | "sync" | "publish";
@@ -52,6 +53,7 @@ export function FetchPushPullBar({
 	pushCount,
 	hasUpstream,
 	onRefresh,
+	compact = false,
 }: FetchPushPullBarProps) {
 	const [lastFetched, setLastFetched] = useState<Date | null>(null);
 
@@ -144,6 +146,34 @@ export function FetchPushPullBar({
 	};
 
 	const { Icon, spinning, label, subtitle, handler } = configs[action];
+
+	if (compact) {
+		return (
+			<button
+				type="button"
+				title={subtitle}
+				className="flex h-6 items-center gap-1.5 rounded-md bg-secondary px-2 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary/80 disabled:cursor-not-allowed disabled:opacity-50"
+				onClick={handler}
+				disabled={isPending}
+			>
+				{spinning ? (
+					<VscLoading className="size-3.5 shrink-0 animate-spin" />
+				) : (
+					<Icon className="size-3.5 shrink-0" />
+				)}
+				<span>{label.replace(" origin", "").replace(" branch", "")}</span>
+				{action !== "fetch" && action !== "publish" && (
+					<span className="tabular-nums text-muted-foreground">
+						{action === "pull"
+							? pullCount
+							: action === "push"
+								? pushCount
+								: `↓${pullCount} ↑${pushCount}`}
+					</span>
+				)}
+			</button>
+		);
+	}
 
 	return (
 		<button

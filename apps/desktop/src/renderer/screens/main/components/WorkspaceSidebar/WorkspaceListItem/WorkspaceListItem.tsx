@@ -301,7 +301,7 @@ export function WorkspaceListItem({
 			onMouseEnter={handleMouseEnter}
 			onDoubleClick={isBranchWorkspace ? undefined : rename.startRename}
 			className={cn(
-				"flex mx-0.5 rounded-lg pl-2 pr-2 text-sm",
+				"flex mx-0.5 my-0.5 rounded-lg pl-2 pr-2 text-sm",
 				"hover:bg-muted/50 transition-colors text-left cursor-pointer",
 				"group relative",
 				hasPrBadgeRow ? "py-1.5" : "py-2 items-center",

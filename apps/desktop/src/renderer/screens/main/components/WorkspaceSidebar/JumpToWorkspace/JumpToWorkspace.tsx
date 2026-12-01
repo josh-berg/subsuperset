@@ -8,6 +8,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuSearch } from "react-icons/lu";
+import { useHotkey, useHotkeyDisplay } from "renderer/hotkeys";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useTabsStore } from "renderer/stores/tabs/store";
 
@@ -28,6 +29,9 @@ export function JumpToWorkspace({ targets }: { targets: JumpTarget[] }) {
 		(s) => s.clearWorkspaceAttentionStatus,
 	);
 
+	useHotkey("JUMP_TO_WORKSPACE_SEARCH", () => setOpen(true));
+	const shortcut = useHotkeyDisplay("JUMP_TO_WORKSPACE_SEARCH").text;
+
 	return (
 		<>
 			<button
@@ -37,6 +41,7 @@ export function JumpToWorkspace({ targets }: { targets: JumpTarget[] }) {
 			>
 				<LuSearch className="size-3.5 shrink-0" />
 				<span className="flex-1 truncate">Jump to workspace</span>
+				<span className="shrink-0 text-xs opacity-70">{shortcut}</span>
 			</button>
 			<CommandDialog open={open} onOpenChange={setOpen}>
 				<CommandInput placeholder="Jump to workspace..." />

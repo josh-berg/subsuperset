@@ -507,7 +507,7 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 				!isWorkspaceRunPane && (
 					<SessionKilledOverlay onRestart={restartTerminal} />
 				)}
-			<div className="h-full w-full p-2">
+			<div className="h-full w-full px-5 py-4">
 				<div ref={terminalRef} className="h-full w-full" />
 			</div>
 		</div>

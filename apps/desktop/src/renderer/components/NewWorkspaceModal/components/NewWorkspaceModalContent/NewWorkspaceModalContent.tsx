@@ -21,6 +21,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@subsuperset/ui/tooltip";
+import { cn } from "@subsuperset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import Fuse from "fuse.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -43,8 +44,21 @@ import { ProjectThumbnail } from "renderer/screens/main/components/WorkspaceSide
 import { sanitizeBranchNameWithMaxLength } from "shared/utils/branch";
 import { useNewWorkspaceModalDraft } from "../../NewWorkspaceModalDraftContext";
 
-const COMMAND_CLASS_NAME =
-	"[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5 flex h-full w-full flex-1 flex-col overflow-hidden rounded-none";
+const COMMAND_CLASS_NAME = [
+	"flex h-full w-full flex-1 flex-col overflow-hidden rounded-none bg-transparent",
+	// Search input becomes a raised pill, matching sidebar controls
+	"**:data-[slot=command-input-wrapper]:mx-3 **:data-[slot=command-input-wrapper]:mt-3 **:data-[slot=command-input-wrapper]:mb-1 **:data-[slot=command-input-wrapper]:h-10 **:data-[slot=command-input-wrapper]:rounded-xl **:data-[slot=command-input-wrapper]:border **:data-[slot=command-input-wrapper]:bg-card/60 **:data-[slot=command-input-wrapper]:px-3",
+	"[&_[cmdk-input]]:h-10",
+	"[&_[cmdk-input-wrapper]_svg]:size-4",
+	// Rows are rounded, roomy and use the same accent as the sidebar
+	"[&_[cmdk-group]]:px-3 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0",
+	"[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
+	"[&_[cmdk-item]]:rounded-lg [&_[cmdk-item]]:px-2.5 [&_[cmdk-item]]:py-2 [&_[cmdk-item]_svg]:size-4",
+	"[&_[cmdk-item][data-selected=true]]:bg-accent/60",
+].join(" ");
+
+const HEADER_CLASS_NAME =
+	"flex items-center gap-2.5 border-b px-4 py-3 shrink-0";
 
 type ModalStep = "project" | "branch" | "new-branch";
 
@@ -225,41 +239,51 @@ export function NewWorkspaceModalContent({
 			.map((r) => r.item);
 	}, [debouncedQuery, branchRows, branchFuse]);
 
-	const handleCreateNewBranch = useCallback(() => {
-		if (!projectId) return;
-		const sanitized = sanitizeBranchNameWithMaxLength(
-			newBranchName.trim(),
-			undefined,
-			{ preserveCase: true },
+	const trimmedQuery = branchQuery.trim();
+	const canCreateFromQuery =
+		trimmedQuery.length > 0 &&
+		!branches.some((b) =>
+			b.name.toLowerCase().includes(trimmedQuery.toLowerCase()),
 		);
-		if (!sanitized) {
-			toast.error("Invalid branch name");
-			return;
-		}
-		const promise = createWorkspace.mutateAsyncWithPendingSetup({
-			projectId,
-			branchName: sanitized,
-			compareBaseBranch: parentBranch || undefined,
-			applyPrefix: false,
-		});
-		toast.promise(promise, {
-			loading: `Creating branch "${sanitized}"...`,
-			success: "Worktree created",
-			error: (err) =>
-				err instanceof Error ? err.message : "Failed to create worktree",
-		});
-		promise
-			.then(() => closeAndResetDraft())
-			.catch(() => {
-				// Keep modal open so the user can retry
+
+	const handleCreateNewBranch = useCallback(
+		(name: string = newBranchName, parent: string = parentBranch) => {
+			if (!projectId) return;
+			const sanitized = sanitizeBranchNameWithMaxLength(
+				name.trim(),
+				undefined,
+				{ preserveCase: true },
+			);
+			if (!sanitized) {
+				toast.error("Invalid branch name");
+				return;
+			}
+			const promise = createWorkspace.mutateAsyncWithPendingSetup({
+				projectId,
+				branchName: sanitized,
+				compareBaseBranch: parent || undefined,
+				applyPrefix: false,
 			});
-	}, [
-		projectId,
-		newBranchName,
-		parentBranch,
-		createWorkspace,
-		closeAndResetDraft,
-	]);
+			toast.promise(promise, {
+				loading: `Creating branch "${sanitized}"...`,
+				success: "Worktree created",
+				error: (err) =>
+					err instanceof Error ? err.message : "Failed to create worktree",
+			});
+			promise
+				.then(() => closeAndResetDraft())
+				.catch(() => {
+					// Keep modal open so the user can retry
+				});
+		},
+		[
+			projectId,
+			newBranchName,
+			parentBranch,
+			createWorkspace,
+			closeAndResetDraft,
+		],
+	);
 
 	const handleBranchAction = useCallback(
 		(branchName: string, existingWorkspaceId: string | undefined) => {
@@ -300,8 +324,8 @@ export function NewWorkspaceModalContent({
 	if (step === "project") {
 		return (
 			<>
-				<div className="flex items-center border-b px-4 py-2.5 shrink-0">
-					<span className="text-sm font-medium">New Workspace</span>
+				<div className={HEADER_CLASS_NAME}>
+					<span className="text-base font-semibold">New Workspace</span>
 				</div>
 
 				<Command className={COMMAND_CLASS_NAME}>
@@ -336,7 +360,7 @@ export function NewWorkspaceModalContent({
 										key={project.id}
 										value={project.name}
 										onSelect={() => handleProjectSelect(project.id)}
-										className="h-12"
+										className="h-11"
 									>
 										<ProjectThumbnail
 											projectId={project.id}
@@ -365,7 +389,7 @@ export function NewWorkspaceModalContent({
 
 		return (
 			<>
-				<div className="flex items-center gap-2 border-b px-2 py-2 shrink-0">
+				<div className={cn(HEADER_CLASS_NAME, "px-3")}>
 					<button
 						type="button"
 						onClick={() => {
@@ -374,18 +398,18 @@ export function NewWorkspaceModalContent({
 							setParentBranch(defaultBranch);
 							setParentBranchQuery("");
 						}}
-						className="flex items-center justify-center size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+						className="flex items-center justify-center size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
 					>
 						<LuChevronLeft className="size-4" />
 					</button>
-					<span className="text-sm font-medium truncate">New Branch</span>
+					<span className="text-base font-semibold truncate">New Branch</span>
 				</div>
 
 				<form
 					className="flex flex-col gap-4 p-4 flex-1"
 					onSubmit={(e) => {
 						e.preventDefault();
-						handleCreateNewBranch();
+						handleCreateNewBranch(newBranchName, parentBranch);
 					}}
 				>
 					<div className="flex flex-col gap-1.5">
@@ -469,12 +493,12 @@ export function NewWorkspaceModalContent({
 
 	return (
 		<>
-			<div className="flex items-center gap-2 border-b px-2 py-2 shrink-0">
+			<div className={cn(HEADER_CLASS_NAME, "px-3")}>
 				{!(skipProjectStep && preSelectedProjectId) && (
 					<button
 						type="button"
 						onClick={() => setStep("project")}
-						className="flex items-center justify-center size-7 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+						className="flex items-center justify-center size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
 					>
 						<LuChevronLeft className="size-4" />
 					</button>
@@ -487,15 +511,33 @@ export function NewWorkspaceModalContent({
 						iconUrl={selectedProject.iconUrl}
 						iconLetter={selectedProject.iconLetter}
 						hideImage={selectedProject.hideImage ?? false}
-						className="!size-4"
 					/>
 				)}
-				<span className="text-sm font-medium truncate">
+				<span className="text-base font-semibold truncate">
 					{selectedProject?.name ?? "New Worktree"}
 				</span>
 			</div>
 
-			<Command shouldFilter={false} className={COMMAND_CLASS_NAME}>
+			<Command
+				shouldFilter={false}
+				className={cn(
+					COMMAND_CLASS_NAME,
+					"relative **:data-[slot=command-input-wrapper]:pr-28",
+				)}
+			>
+				<Button
+					type="button"
+					variant="secondary"
+					size="xs"
+					className="absolute right-[18px] top-[18px] z-10 rounded-lg"
+					onClick={() => {
+						setNewBranchName(trimmedQuery.replace(/\s+/g, "-"));
+						setStep("new-branch");
+					}}
+				>
+					<LuPlus className="size-3.5" />
+					New branch
+				</Button>
 				<CommandInput
 					value={branchQuery}
 					onValueChange={setBranchQuery}
@@ -513,20 +555,29 @@ export function NewWorkspaceModalContent({
 					) : (
 						<CommandGroup>
 							<CommandEmpty>No branches found.</CommandEmpty>
-							{!branchQuery.trim() && (
+							{canCreateFromQuery && (
 								<CommandItem
-									value="__create_new_branch__"
-									onSelect={() => setStep("new-branch")}
-									className="group h-12"
+									value="__create_from_query__"
+									onSelect={() =>
+										handleCreateNewBranch(trimmedQuery, defaultBranch)
+									}
+									className="group h-11"
 								>
 									<LuPlus className="size-4 shrink-0 text-muted-foreground" />
-									<span className="flex-1">New branch</span>
+									<span className="flex-1 truncate">
+										Create branch{" "}
+										<span className="font-medium">“{trimmedQuery}”</span>
+										<span className="text-muted-foreground">
+											{" "}
+											from {defaultBranch}
+										</span>
+									</span>
 									<Button
 										size="xs"
-										className="shrink-0 hidden group-data-[selected=true]:inline-flex"
+										className="shrink-0 hidden rounded-lg group-data-[selected=true]:inline-flex"
 										onClick={(e) => {
 											e.stopPropagation();
-											setStep("new-branch");
+											handleCreateNewBranch(trimmedQuery, defaultBranch);
 										}}
 									>
 										Create ↵
@@ -539,7 +590,7 @@ export function NewWorkspaceModalContent({
 									onSelect={() =>
 										handleBranchAction(branch.name, existingWorkspaceId)
 									}
-									className="group h-12"
+									className="group h-11"
 								>
 									{existingWorkspaceId ? (
 										<GoArrowUpRight className="size-4 shrink-0 text-muted-foreground" />
@@ -577,7 +628,7 @@ export function NewWorkspaceModalContent({
 										)}
 									<Button
 										size="xs"
-										className="shrink-0 hidden group-data-[selected=true]:inline-flex"
+										className="shrink-0 hidden rounded-lg group-data-[selected=true]:inline-flex"
 										onClick={(e) => {
 											e.stopPropagation();
 											handleBranchAction(branch.name, existingWorkspaceId);

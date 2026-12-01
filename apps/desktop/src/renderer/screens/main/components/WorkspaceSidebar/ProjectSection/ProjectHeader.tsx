@@ -393,21 +393,45 @@ export function ProjectHeader({
 				<ContextMenuTrigger asChild>
 					<div
 						className={cn(
-							"flex items-center w-full pl-3 pr-2 py-1.5 text-sm font-medium",
+							"flex items-center w-full pl-2 pr-2 py-2.5 text-sm font-medium",
 							"hover:bg-muted/50 transition-colors",
 						)}
 					>
-						{rename.isRenaming ? (
-							<div className="flex items-center gap-2 flex-1 min-w-0 py-0.5">
-								<ProjectThumbnail
-									projectId={projectId}
-									projectName={projectName}
-									projectColor={projectColor}
-									hideImage={hideImage}
-									iconUrl={iconUrl}
-									iconLetter={iconLetter}
-									isFeatureProject={isFeatureProject}
-								/>
+						<button
+							type="button"
+							onClick={onToggleCollapse}
+							onContextMenu={(e) => e.stopPropagation()}
+							aria-expanded={!isCollapsed}
+							aria-label={isCollapsed ? "Expand" : "Collapse"}
+							className="mr-1 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+						>
+							<HiChevronRight
+								className={cn(
+									"size-3.5 transition-transform duration-150",
+									!isCollapsed && "rotate-90",
+								)}
+							/>
+						</button>
+						<button
+							type="button"
+							onClick={onToggleCollapse}
+							onContextMenu={(e) => e.stopPropagation()}
+							tabIndex={-1}
+							aria-hidden
+							className="mr-2.5 flex shrink-0 cursor-pointer items-center"
+						>
+							<ProjectThumbnail
+								projectId={projectId}
+								projectName={projectName}
+								projectColor={projectColor}
+								hideImage={hideImage}
+								iconUrl={iconUrl}
+								iconLetter={iconLetter}
+								isFeatureProject={isFeatureProject}
+							/>
+						</button>
+						<div className="flex min-w-0 flex-1 flex-col gap-1">
+							{rename.isRenaming ? (
 								<RenameInput
 									value={rename.renameValue}
 									onChange={rename.setRenameValue}
@@ -415,66 +439,59 @@ export function ProjectHeader({
 									onCancel={rename.cancelRename}
 									className="h-6 px-1 py-0 text-sm -ml-1 font-medium bg-transparent border-none outline-none flex-1 min-w-0"
 								/>
-							</div>
-						) : (
-							<button
-								type="button"
-								onClick={onToggleCollapse}
-								onDoubleClick={rename.startRename}
-								className="flex items-center gap-2 flex-1 min-w-0 py-0.5 text-left cursor-pointer"
-							>
-								<ProjectThumbnail
-									projectId={projectId}
-									projectName={projectName}
-									projectColor={projectColor}
-									hideImage={hideImage}
-									iconUrl={iconUrl}
-									iconLetter={iconLetter}
-									isFeatureProject={isFeatureProject}
+							) : (
+								<button
+									type="button"
+									onClick={onToggleCollapse}
+									onDoubleClick={rename.startRename}
+									className="flex min-w-0 items-center gap-2 text-left cursor-pointer"
+								>
+									<span className="truncate">{projectName}</span>
+									{isFeatureProject && (
+										<span className="shrink-0 rounded border border-border px-1 text-[9px] font-normal uppercase leading-[14px] tracking-wider text-muted-foreground">
+											project
+										</span>
+									)}
+								</button>
+							)}
+
+							<div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-normal">
+								<RunningTabCounts
+									workspaceIds={workspaceIds}
+									workspaceCount={workspaceCount}
 								/>
-								<span className="truncate">{projectName}</span>
-								{isFeatureProject && (
-									<span className="shrink-0 rounded border border-border px-1 text-[9px] font-normal uppercase leading-[14px] tracking-wider text-muted-foreground">
-										project
-									</span>
+								{showBehindBadge && (
+									<Tooltip delayDuration={300}>
+										<TooltipTrigger asChild>
+											<button
+												type="button"
+												disabled={pullBehind.isPending}
+												onClick={() =>
+													pullBehind.mutate({
+														workspaceIds: behindWorkspaceIds,
+														runId: crypto.randomUUID(),
+													})
+												}
+												aria-label={`Pull ${reposBehind} behind`}
+												className="flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums transition-colors hover:bg-accent/50 disabled:opacity-60"
+											>
+												{pullBehind.isPending ? (
+													<LuLoader className="size-3 animate-spin" />
+												) : (
+													<LuArrowDown className="size-3" />
+												)}
+												{reposBehind}
+											</button>
+										</TooltipTrigger>
+										<TooltipContent side="bottom" sideOffset={4}>
+											{reposBehind} {isFeatureProject ? "repo" : "workspace"}
+											{reposBehind === 1 ? "" : "s"} behind remote. Click to
+											pull.
+										</TooltipContent>
+									</Tooltip>
 								)}
-								<span className="text-xs text-muted-foreground tabular-nums font-normal">
-									({workspaceCount})
-								</span>
-							</button>
-						)}
-
-						{showBehindBadge && (
-							<Tooltip delayDuration={300}>
-								<TooltipTrigger asChild>
-									<button
-										type="button"
-										disabled={pullBehind.isPending}
-										onClick={() =>
-											pullBehind.mutate({
-												workspaceIds: behindWorkspaceIds,
-												runId: crypto.randomUUID(),
-											})
-										}
-										aria-label={`Pull ${reposBehind} behind`}
-										className="ml-1 flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums transition-colors hover:bg-accent/50 disabled:opacity-60"
-									>
-										{pullBehind.isPending ? (
-											<LuLoader className="size-3 animate-spin" />
-										) : (
-											<LuArrowDown className="size-3" />
-										)}
-										{reposBehind}
-									</button>
-								</TooltipTrigger>
-								<TooltipContent side="bottom" sideOffset={4}>
-									{reposBehind} {isFeatureProject ? "repo" : "workspace"}
-									{reposBehind === 1 ? "" : "s"} behind remote. Click to pull.
-								</TooltipContent>
-							</Tooltip>
-						)}
-
-						<RunningTabCounts workspaceIds={workspaceIds} className="ml-1" />
+							</div>
+						</div>
 
 						{!isGitless && (
 							<Tooltip delayDuration={500}>
@@ -486,9 +503,10 @@ export function ProjectHeader({
 											onNewWorkspace();
 										}}
 										onContextMenu={(e) => e.stopPropagation()}
-										className="p-1 rounded hover:bg-muted transition-colors shrink-0 ml-1"
+										aria-label="New workspace"
+										className="ml-1 flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-card/60 text-foreground transition-colors hover:border-foreground/30 hover:bg-accent"
 									>
-										<HiMiniPlus className="size-4 text-muted-foreground" />
+										<HiMiniPlus className="size-4" />
 									</button>
 								</TooltipTrigger>
 								<TooltipContent side="bottom" sideOffset={4}>
@@ -496,21 +514,6 @@ export function ProjectHeader({
 								</TooltipContent>
 							</Tooltip>
 						)}
-
-						<button
-							type="button"
-							onClick={onToggleCollapse}
-							onContextMenu={(e) => e.stopPropagation()}
-							aria-expanded={!isCollapsed}
-							className="p-1 rounded hover:bg-muted transition-colors shrink-0 ml-1"
-						>
-							<HiChevronRight
-								className={cn(
-									"size-3.5 text-muted-foreground transition-transform duration-150",
-									!isCollapsed && "rotate-90",
-								)}
-							/>
-						</button>
 					</div>
 				</ContextMenuTrigger>
 				<ContextMenuContent>

@@ -44,6 +44,7 @@ export function WorkspaceLayout({
 					<ContentView
 						defaultExternalApp={defaultExternalApp}
 						onOpenInApp={onOpenInApp}
+						isGitless={isGitless}
 					/>
 				)}
 			</div>

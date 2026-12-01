@@ -36,6 +36,12 @@ export const HOTKEYS_REGISTRY = {
 	},
 
 	// Workspace switching
+	JUMP_TO_WORKSPACE_SEARCH: {
+		key: { mac: "meta+k", windows: "ctrl+shift+j", linux: "ctrl+shift+j" },
+		label: "Jump to Workspace",
+		category: "Navigation",
+		description: "Search every workspace and jump to it",
+	},
 	JUMP_TO_WORKSPACE_1: {
 		key: { mac: "meta+1", windows: "ctrl+shift+1", linux: "ctrl+shift+1" },
 		label: "Switch to Workspace 1",
@@ -274,7 +280,11 @@ export const HOTKEYS_REGISTRY = {
 		description: "Close the current tab",
 	},
 	CLEAR_TERMINAL: {
-		key: { mac: "meta+k", windows: "ctrl+shift+k", linux: "ctrl+shift+k" },
+		key: {
+			mac: "meta+shift+k",
+			windows: "ctrl+shift+k",
+			linux: "ctrl+shift+k",
+		},
 		label: "Clear Terminal",
 		category: "Terminal",
 	},
