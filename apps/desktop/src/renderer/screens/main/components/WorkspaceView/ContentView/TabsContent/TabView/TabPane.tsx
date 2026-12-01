@@ -1,10 +1,4 @@
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@subsuperset/ui/tooltip";
 import { useEffect, useRef } from "react";
-import { TbRefresh } from "react-icons/tb";
 import type { MosaicBranch } from "react-mosaic-component";
 import { StatusIndicator } from "renderer/screens/main/components/StatusIndicator";
 import { WorkspaceRunIndicator } from "renderer/screens/main/components/WorkspaceRunIndicator";
@@ -66,6 +60,10 @@ export function TabPane({
 	const paneName = useTabsStore((s) => s.panes[paneId]?.name);
 	const paneStatus = useTabsStore((s) => s.panes[paneId]?.status);
 	const workspaceRun = useTabsStore((s) => s.panes[paneId]?.workspaceRun);
+	const isGrouped = useTabsStore(
+		(s) => Object.values(s.panes).filter((p) => p.tabId === tabId).length > 1,
+	);
+	const movePaneToNewTab = useTabsStore((s) => s.movePaneToNewTab);
 	const setPaneName = useTabsStore((s) => s.setPaneName);
 	const setPaneStatus = useTabsStore((s) => s.setPaneStatus);
 	const equalizePaneSplits = useTabsStore((s) => s.equalizePaneSplits);
@@ -79,9 +77,6 @@ export function TabPane({
 		(s) => s.getGetSelectionCallback,
 	);
 	const getPasteCallback = useTerminalCallbacksStore((s) => s.getPasteCallback);
-	const getRefreshCallback = useTerminalCallbacksStore(
-		(s) => s.getRefreshCallback,
-	);
 
 	useEffect(() => {
 		const container = terminalContainerRef.current;
@@ -99,10 +94,6 @@ export function TabPane({
 
 	const handleScrollToBottom = () => {
 		getScrollToBottomCallback(paneId)?.();
-	};
-
-	const handleRefreshTerminal = () => {
-		getRefreshCallback(paneId)?.();
 	};
 
 	return (
@@ -133,26 +124,15 @@ export function TabPane({
 						)}
 					</div>
 					<PaneToolbarActions
-						splitOrientation={handlers.splitOrientation}
-						onSplitPane={handlers.onSplitPane}
-						onClosePane={handlers.onClosePane}
-						closeHotkeyId="CLOSE_TERMINAL"
-						leadingActions={
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<button
-										type="button"
-										onClick={handleRefreshTerminal}
-										className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-muted-foreground"
-									>
-										<TbRefresh className="size-3.5" />
-									</button>
-								</TooltipTrigger>
-								<TooltipContent side="bottom" showArrow={false}>
-									Refresh terminal display
-								</TooltipContent>
-							</Tooltip>
+						onClosePane={
+							isGrouped
+								? (e) => {
+										e.stopPropagation();
+										movePaneToNewTab(paneId);
+									}
+								: handlers.onClosePane
 						}
+						closeLabel={isGrouped ? "Remove from group" : "Close pane"}
 					/>
 				</div>
 			)}

@@ -28,12 +28,20 @@ import { requestTabClose } from "renderer/stores/editor-state/editorCoordinator"
 import { useTabsStore } from "renderer/stores/tabs/store";
 import { useTabsWithPresets } from "renderer/stores/tabs/useTabsWithPresets";
 import {
+	extractPaneIdsFromLayout,
 	isLastPaneInTab,
 	resolveActiveTabIdForWorkspace,
 } from "renderer/stores/tabs/utils";
 import { type ActivePaneStatus, pickHigherStatus } from "shared/tabs-types";
 import { GroupItem } from "./GroupItem";
 import { NewTabDropZone } from "./NewTabDropZone";
+
+const TAB_WIDTH = 164;
+const GROUPED_PANE_WIDTH = 140;
+
+function getTabWidth(paneCount: number): number {
+	return paneCount > 1 ? paneCount * GROUPED_PANE_WIDTH : TAB_WIDTH;
+}
 
 function isPresetPinnedToBar(pinnedToBar: boolean | undefined): boolean {
 	return pinnedToBar !== false;
@@ -383,7 +391,9 @@ export function GroupStrip() {
 							<div
 								key={tab.id}
 								className="h-full shrink-0 p-1"
-								style={{ width: "164px" }}
+								style={{
+									width: `${getTabWidth(extractPaneIdsFromLayout(tab.layout).length)}px`,
+								}}
 							>
 								<GroupItem
 									tab={tab}

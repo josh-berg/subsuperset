@@ -13,7 +13,7 @@ import {
 } from "@subsuperset/ui/tooltip";
 import { cn } from "@subsuperset/ui/utils";
 import { GitCompare, SquareTerminal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { getEmptyImage } from "react-dnd-html5-backend";
 import { HiMiniXMark } from "react-icons/hi2";
@@ -24,6 +24,7 @@ import claudeIcon from "renderer/assets/app-icons/preset-icons/claude.svg";
 import { StatusIndicator } from "renderer/screens/main/components/StatusIndicator";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { useDragPaneStore } from "renderer/stores/drag-pane-store";
+import { requestPaneClose } from "renderer/stores/editor-state/editorCoordinator";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import type {
 	MosaicDropPosition,
@@ -31,10 +32,12 @@ import type {
 	Tab,
 } from "renderer/stores/tabs/types";
 import {
+	extractPaneIdsFromLayout,
 	getTabDisplayName,
 	resolveActiveTabIdForWorkspace,
 } from "renderer/stores/tabs/utils";
 import { MOSAIC_ID } from "../TabView";
+import { GroupPanePill } from "./components/GroupPanePill";
 
 const TAB_DRAG_NO_MATCH_ID = "__tab-drag-no-match__";
 
@@ -86,6 +89,17 @@ export function GroupItem({
 		if (hasDiff) return "diff" as const;
 		return null;
 	});
+	const allPanes = useTabsStore((s) => s.panes);
+	const focusedPaneId = useTabsStore((s) => s.focusedPaneIds[tab.id]);
+	const setFocusedPane = useTabsStore((s) => s.setFocusedPane);
+	const movePaneToNewTab = useTabsStore((s) => s.movePaneToNewTab);
+	const groupPanes = useMemo(
+		() =>
+			extractPaneIdsFromLayout(tab.layout)
+				.map((id) => allPanes[id])
+				.filter((p) => p !== undefined),
+		[tab.layout, allPanes],
+	);
 	const [isEditing, setIsEditing] = useState(false);
 	const [editValue, setEditValue] = useState("");
 	const activeTabId = useTabsStore((s) =>
@@ -224,6 +238,40 @@ export function GroupItem({
 		}
 		setIsEditing(false);
 	};
+
+	if (groupPanes.length > 1) {
+		return (
+			<div
+				ref={(node) => {
+					drag(drop(node));
+				}}
+				className={cn(
+					"flex h-full w-full shrink-0 items-stretch gap-0.5 rounded-lg border p-0.5 transition-colors",
+					isActive
+						? "border-border bg-accent/30"
+						: "border-border/50 bg-accent/10",
+					isOver && canDrop && "bg-primary/5",
+					isDragging && "opacity-50",
+				)}
+				style={{ cursor: isDragging ? "grabbing" : undefined }}
+			>
+				{groupPanes.map((pane) => (
+					<GroupPanePill
+						key={pane.id}
+						pane={pane}
+						isFocused={focusedPaneId === pane.id}
+						isGroupActive={isActive}
+						onSelect={() => {
+							onSelect();
+							setFocusedPane(tab.id, pane.id);
+						}}
+						onClose={() => requestPaneClose(pane.id)}
+						onMoveToOwnTab={() => movePaneToNewTab(pane.id)}
+					/>
+				))}
+			</div>
+		);
+	}
 
 	return (
 		<ContextMenu>

@@ -16,7 +16,6 @@ import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import type { DiffViewMode } from "shared/changes-types";
 import type { FileViewerMode } from "shared/tabs-types";
 import { PaneToolbarActions } from "../../../components";
-import type { SplitOrientation } from "../../../hooks";
 
 interface FileViewerToolbarProps {
 	fileName: string;
@@ -29,13 +28,11 @@ interface FileViewerToolbarProps {
 	hasRenderedMode: boolean;
 	/** Show Changes tab (when file has diff) */
 	hasDiff: boolean;
-	splitOrientation: SplitOrientation;
 	diffViewMode: DiffViewMode;
 	hideUnchangedRegions: boolean;
 	onViewModeChange: (value: string) => void;
 	onDiffViewModeChange: (mode: DiffViewMode) => void;
 	onToggleHideUnchangedRegions: () => void;
-	onSplitPane: (e: React.MouseEvent) => void;
 	/** Pin this pane (convert from preview to permanent) */
 	onPin: () => void;
 	onClosePane: (e: React.MouseEvent) => void;
@@ -49,13 +46,11 @@ export function FileViewerToolbar({
 	isPinned,
 	hasRenderedMode,
 	hasDiff,
-	splitOrientation,
 	diffViewMode,
 	hideUnchangedRegions,
 	onViewModeChange,
 	onDiffViewModeChange,
 	onToggleHideUnchangedRegions,
-	onSplitPane,
 	onPin,
 	onClosePane,
 }: FileViewerToolbarProps) {
@@ -169,8 +164,6 @@ export function FileViewerToolbar({
 					</>
 				)}
 				<PaneToolbarActions
-					splitOrientation={splitOrientation}
-					onSplitPane={onSplitPane}
 					onClosePane={onClosePane}
 					leadingActions={
 						!isPinned ? (

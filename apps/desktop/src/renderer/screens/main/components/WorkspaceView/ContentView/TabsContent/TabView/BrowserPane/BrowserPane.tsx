@@ -90,10 +90,7 @@ export function BrowserPane({
 					<div className="flex items-center shrink-0">
 						<div className="mx-1.5 h-3.5 w-px bg-muted-foreground/60" />
 						<PaneToolbarActions
-							splitOrientation={handlers.splitOrientation}
-							onSplitPane={handlers.onSplitPane}
 							onClosePane={handlers.onClosePane}
-							closeHotkeyId="CLOSE_TERMINAL"
 							leadingActions={
 								<>
 									<Tooltip>

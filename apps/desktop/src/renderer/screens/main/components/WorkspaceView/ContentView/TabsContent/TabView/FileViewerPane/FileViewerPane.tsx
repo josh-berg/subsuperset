@@ -632,13 +632,11 @@ export function FileViewerPane({
 							isPinned={isPinned}
 							hasRenderedMode={hasRenderedMode}
 							hasDiff={hasDiff}
-							splitOrientation={handlers.splitOrientation}
 							diffViewMode={diffViewMode}
 							hideUnchangedRegions={hideUnchangedRegions}
 							onViewModeChange={handleViewModeChange}
 							onDiffViewModeChange={setDiffViewMode}
 							onToggleHideUnchangedRegions={toggleHideUnchangedRegions}
-							onSplitPane={handlers.onSplitPane}
 							onPin={handlePin}
 							onClosePane={handlers.onClosePane}
 						/>

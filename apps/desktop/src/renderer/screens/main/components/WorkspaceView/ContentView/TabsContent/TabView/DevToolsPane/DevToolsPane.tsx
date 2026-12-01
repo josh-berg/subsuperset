@@ -47,12 +47,7 @@ export function DevToolsPane({
 					<div className="flex h-full items-center px-2">
 						<span className="text-xs text-muted-foreground">DevTools</span>
 					</div>
-					<PaneToolbarActions
-						splitOrientation={handlers.splitOrientation}
-						onSplitPane={handlers.onSplitPane}
-						onClosePane={handlers.onClosePane}
-						closeHotkeyId="CLOSE_TERMINAL"
-					/>
+					<PaneToolbarActions onClosePane={handlers.onClosePane} />
 				</div>
 			)}
 		>

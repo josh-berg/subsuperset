@@ -26,13 +26,14 @@
 :is(.mosaic-theme-dark, .mosaic-theme-light)
 	.mosaic-window
 	.mosaic-window-toolbar {
-	background: var(--color-tertiary);
-	height: 28px;
-	padding: 0 8px;
+	background: transparent;
+	height: 32px;
+	padding: 0 4px;
 	display: flex;
 	align-items: center;
 	transition: background-color 0.15s ease;
 	border-radius: 0;
+	border-bottom: 1px solid var(--color-border);
 	box-shadow: none;
 }
 :is(.mosaic-theme-dark, .mosaic-theme-light)
@@ -62,7 +63,7 @@
 :is(.mosaic-theme-dark, .mosaic-theme-light)
 	.mosaic-window-focused
 	.mosaic-window-toolbar {
-	background: var(--color-secondary);
+	background: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 :is(.mosaic-theme-dark, .mosaic-theme-light)
 	.mosaic-window
