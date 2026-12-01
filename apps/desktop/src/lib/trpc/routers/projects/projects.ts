@@ -1541,7 +1541,7 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 						workspaceBaseBranch: z.string().nullable().optional(),
 						worktreeBaseDir: z.string().nullable().optional(),
 						hideImage: z.boolean().optional(),
-						iconLetter: z.string().max(3).nullable().optional(),
+						iconLetter: z.string().max(64).nullable().optional(),
 						defaultApp: z.enum(EXTERNAL_APPS).nullable().optional(),
 					}),
 				}),

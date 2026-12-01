@@ -3,6 +3,10 @@ import { useState } from "react";
 import { LuNetwork } from "react-icons/lu";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
 import { hexToRgba, isCustomColor } from "../utils/projectColor";
+import {
+	parseProjectIcon,
+	useProjectIconComponent,
+} from "../utils/projectIcon";
 
 interface ProjectThumbnailProps {
 	projectId: string;
@@ -26,9 +30,13 @@ export function ProjectThumbnail({
 }: ProjectThumbnailProps) {
 	const [iconError, setIconError] = useState(false);
 
-	const displayLetter = iconLetter?.trim()
-		? iconLetter.trim().toUpperCase().slice(0, 3)
-		: projectName.charAt(0).toUpperCase();
+	const iconName = parseProjectIcon(iconLetter);
+	const PickedIcon = useProjectIconComponent(iconName);
+
+	const displayLetter =
+		iconLetter?.trim() && !iconName
+			? iconLetter.trim().toUpperCase().slice(0, 3)
+			: projectName.charAt(0).toUpperCase();
 	// Shrink the letters as the abbreviation grows so they always fit the box
 	// The box grows horizontally (min-w-6, px-1) so two and three character
 	// abbreviations are legible instead of being squeezed into a square.
@@ -96,6 +104,8 @@ export function ProjectThumbnail({
 		>
 			{isFeatureProject ? (
 				<LuNetwork className="size-3.5" strokeWidth={1.75} />
+			) : iconName ? (
+				PickedIcon && <PickedIcon className="size-3.5" />
 			) : (
 				displayLetter
 			)}

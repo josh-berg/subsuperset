@@ -252,7 +252,7 @@ export function ProjectHeader({
 	const abbreviationMenuItem = (
 		<ContextMenuItem onSelect={() => setIsAbbreviationDialogOpen(true)}>
 			<LuCaseSensitive className="size-4 mr-2" strokeWidth={STROKE_WIDTH} />
-			Set Abbreviation
+			Set Icon…
 		</ContextMenuItem>
 	);
 
@@ -415,7 +415,6 @@ export function ProjectHeader({
 						<button
 							type="button"
 							onClick={onToggleCollapse}
-							onContextMenu={(e) => e.stopPropagation()}
 							tabIndex={-1}
 							aria-hidden
 							className="mr-2.5 flex shrink-0 cursor-pointer items-center"

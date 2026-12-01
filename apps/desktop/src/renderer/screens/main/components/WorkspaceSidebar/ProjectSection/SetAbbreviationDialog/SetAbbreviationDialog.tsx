@@ -8,7 +8,10 @@ import {
 } from "@subsuperset/ui/dialog";
 import { Input } from "@subsuperset/ui/input";
 import { Label } from "@subsuperset/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@subsuperset/ui/tabs";
 import { useEffect, useState } from "react";
+import { formatProjectIcon, parseProjectIcon } from "../utils/projectIcon";
+import { IconPicker } from "./components/IconPicker";
 
 interface SetAbbreviationDialogProps {
 	open: boolean;
@@ -23,17 +26,25 @@ export function SetAbbreviationDialog({
 	currentAbbreviation,
 	onSetAbbreviation,
 }: SetAbbreviationDialogProps) {
-	const [value, setValue] = useState(currentAbbreviation ?? "");
+	const currentIcon = parseProjectIcon(currentAbbreviation);
+	const [tab, setTab] = useState<"abbreviation" | "icon">("abbreviation");
+	const [value, setValue] = useState("");
+	const [iconName, setIconName] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (open) {
-			setValue(currentAbbreviation ?? "");
+			setTab(currentIcon ? "icon" : "abbreviation");
+			setValue(currentIcon ? "" : (currentAbbreviation ?? ""));
+			setIconName(currentIcon);
 		}
-	}, [open, currentAbbreviation]);
+	}, [open, currentAbbreviation, currentIcon]);
 
 	const handleSave = () => {
-		const trimmed = value.trim().toUpperCase() || null;
-		onSetAbbreviation(trimmed);
+		if (tab === "icon") {
+			onSetAbbreviation(iconName ? formatProjectIcon(iconName) : null);
+		} else {
+			onSetAbbreviation(value.trim().toUpperCase() || null);
+		}
 		onOpenChange(false);
 	};
 
@@ -44,27 +55,36 @@ export function SetAbbreviationDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange} modal={true}>
-			<DialogContent className="max-w-sm">
+			<DialogContent className="max-w-md">
 				<DialogHeader>
-					<DialogTitle>Set Abbreviation</DialogTitle>
+					<DialogTitle>Set Project Icon</DialogTitle>
 				</DialogHeader>
-				<div className="space-y-2">
-					<Label htmlFor="abbreviation-input">
-						Abbreviation (1–3 characters)
-					</Label>
-					<Input
-						id="abbreviation-input"
-						value={value}
-						onChange={(e) => setValue(e.target.value.slice(0, 3))}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") handleSave();
-						}}
-						placeholder="e.g. VID"
-						className="uppercase text-center"
-						maxLength={3}
-						autoFocus
-					/>
-				</div>
+				<Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+					<TabsList className="grid w-full grid-cols-2">
+						<TabsTrigger value="abbreviation">Abbreviation</TabsTrigger>
+						<TabsTrigger value="icon">Icon</TabsTrigger>
+					</TabsList>
+					<TabsContent value="abbreviation" className="space-y-2 pt-2">
+						<Label htmlFor="abbreviation-input">
+							Abbreviation (1–3 characters)
+						</Label>
+						<Input
+							id="abbreviation-input"
+							value={value}
+							onChange={(e) => setValue(e.target.value.slice(0, 3))}
+							onKeyDown={(e) => {
+								if (e.key === "Enter") handleSave();
+							}}
+							placeholder="e.g. VID"
+							className="uppercase text-center"
+							maxLength={3}
+							autoFocus
+						/>
+					</TabsContent>
+					<TabsContent value="icon" className="pt-2">
+						<IconPicker selected={iconName} onSelect={setIconName} />
+					</TabsContent>
+				</Tabs>
 				<DialogFooter>
 					<Button variant="ghost" onClick={handleClear} className="mr-auto">
 						Clear

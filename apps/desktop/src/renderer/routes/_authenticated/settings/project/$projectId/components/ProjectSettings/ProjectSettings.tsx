@@ -116,7 +116,7 @@ export function ProjectSettings({
 		string | null
 	>(null);
 	const [iconLetterInput, setIconLetterInput] = useState(
-		project?.iconLetter ?? "",
+		project?.iconLetter?.startsWith("icon:") ? "" : (project?.iconLetter ?? ""),
 	);
 
 	useEffect(() => {
@@ -124,7 +124,11 @@ export function ProjectSettings({
 	}, [project?.branchPrefixCustom]);
 
 	useEffect(() => {
-		setIconLetterInput(project?.iconLetter ?? "");
+		setIconLetterInput(
+			project?.iconLetter?.startsWith("icon:")
+				? ""
+				: (project?.iconLetter ?? ""),
+		);
 	}, [project?.iconLetter]);
 
 	const updateProject = electronTrpc.projects.update.useMutation({
@@ -627,6 +631,7 @@ export function ProjectSettings({
 							}}
 							onBlur={() => {
 								const trimmed = iconLetterInput.trim() || null;
+								if (!trimmed && project.iconLetter?.startsWith("icon:")) return;
 								updateProject.mutate({
 									id: projectId,
 									patch: { iconLetter: trimmed },
