@@ -271,7 +271,7 @@ async function assertRealpathWithinRoot(
 function getPathLockDirectory(absolutePath: string): string {
 	return path.join(
 		os.tmpdir(),
-		"superset-workspace-fs-locks",
+		"subsuperset-workspace-fs-locks",
 		createHash("sha256")
 			.update(normalizeAbsolutePath(absolutePath))
 			.digest("hex"),
@@ -359,7 +359,7 @@ async function writeAtomically({
 	encoding?: string;
 }): Promise<void> {
 	const targetPath = await resolveWriteTarget(absolutePath);
-	const tempPath = `${targetPath}.superset-tmp-${randomUUID()}`;
+	const tempPath = `${targetPath}.subsuperset-tmp-${randomUUID()}`;
 	await assertParentWithinRoot(rootPath, tempPath);
 
 	let sourceMode: number | undefined;

@@ -1,6 +1,6 @@
 import { Virtualizer } from "@pierre/diffs";
 import { MultiFileDiff, VirtualizerContext } from "@pierre/diffs/react";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@subsuperset/ui/utils";
 import {
 	type CSSProperties,
 	type RefObject,

@@ -1,8 +1,8 @@
 import type {
 	ClientMessage,
 	ServerMessage,
-} from "@superset/host-service/events";
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+} from "@subsuperset/host-service/events";
+import type { FsWatchEvent } from "@subsuperset/workspace-fs/host";
 
 type EventType = "fs:events" | "git:changed";
 

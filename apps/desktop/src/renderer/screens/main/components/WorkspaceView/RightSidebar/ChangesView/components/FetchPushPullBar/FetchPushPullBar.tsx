@@ -1,5 +1,5 @@
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+import { toast } from "@subsuperset/ui/sonner";
+import { cn } from "@subsuperset/ui/utils";
 import { useState } from "react";
 import {
 	VscArrowDown,

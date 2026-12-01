@@ -1,4 +1,4 @@
-import type { GitHubStatus } from "@superset/local-db";
+import type { GitHubStatus } from "@subsuperset/local-db";
 import type { ChangedFile, GitChangesStatus } from "shared/changes-types";
 
 /**

@@ -1,6 +1,5 @@
-import { projects, worktrees } from "@superset/local-db";
+import { projects, worktrees } from "@subsuperset/local-db";
 import { eq } from "drizzle-orm";
-import { track } from "main/lib/analytics";
 import { localDb } from "main/lib/local-db";
 import { workspaceInitManager } from "main/lib/workspace-init-manager";
 import type { WorkspaceInitStep } from "shared/types/workspace-init";
@@ -17,7 +16,7 @@ import {
 	removeWorktree,
 	sanitizeGitError,
 } from "./git";
-import { copySupersetConfigToWorktree } from "./setup";
+import { copySubsupersetConfigToWorktree } from "./setup";
 
 export interface WorkspaceInitParams {
 	workspaceId: string;
@@ -125,7 +124,7 @@ export async function initializeWorkspaceWorktree({
 				"copying_config",
 				"Copying configuration...",
 			);
-			copySupersetConfigToWorktree(mainRepoPath, worktreePath);
+			copySubsupersetConfigToWorktree(mainRepoPath, worktreePath);
 
 			if (manager.isCancellationRequested(workspaceId)) {
 				try {
@@ -155,14 +154,6 @@ export async function initializeWorkspaceWorktree({
 				.run();
 
 			await completeReadyState();
-
-			track("workspace_initialized", {
-				workspace_id: workspaceId,
-				project_id: projectId,
-				branch,
-				base_branch: effectiveCompareBaseBranch,
-				use_existing_branch: true,
-			});
 
 			return;
 		}
@@ -470,7 +461,7 @@ export async function initializeWorkspaceWorktree({
 			"copying_config",
 			"Copying configuration...",
 		);
-		copySupersetConfigToWorktree(mainRepoPath, worktreePath);
+		copySubsupersetConfigToWorktree(mainRepoPath, worktreePath);
 
 		if (manager.isCancellationRequested(workspaceId)) {
 			try {
@@ -501,13 +492,6 @@ export async function initializeWorkspaceWorktree({
 			.run();
 
 		await completeReadyState();
-
-		track("workspace_initialized", {
-			workspace_id: workspaceId,
-			project_id: projectId,
-			branch,
-			base_branch: effectiveCompareBaseBranch,
-		});
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error);
 		console.error(

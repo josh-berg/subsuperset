@@ -1,5 +1,9 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
+import { cn } from "@subsuperset/ui/utils";
 import { SquareTerminal } from "lucide-react";
 import claudeIcon from "renderer/assets/app-icons/preset-icons/claude.svg";
 import { getStatusTooltip } from "renderer/screens/main/components/StatusIndicator";

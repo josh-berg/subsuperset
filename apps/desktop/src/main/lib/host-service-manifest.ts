@@ -7,7 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { SUPERSET_HOME_DIR } from "./app-environment";
+import { SUBSUPERSET_HOME_DIR } from "./app-environment";
 
 /** Protocol version for the IPC contract between manager and host-service.
  *  Bump when the ready message shape, env contract, or health API
@@ -25,7 +25,7 @@ export interface HostServiceManifest {
 }
 
 export function manifestDir(organizationId: string): string {
-	return join(SUPERSET_HOME_DIR, "host", organizationId);
+	return join(SUBSUPERSET_HOME_DIR, "host", organizationId);
 }
 
 function manifestPath(organizationId: string): string {
@@ -77,7 +77,7 @@ export function readManifest(
 
 /** Scan the host directory for all valid manifests on disk. */
 export function listManifests(): HostServiceManifest[] {
-	const hostDir = join(SUPERSET_HOME_DIR, "host");
+	const hostDir = join(SUBSUPERSET_HOME_DIR, "host");
 	if (!existsSync(hostDir)) return [];
 
 	const manifests: HostServiceManifest[] = [];

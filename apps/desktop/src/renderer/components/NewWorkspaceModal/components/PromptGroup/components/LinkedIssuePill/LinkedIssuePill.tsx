@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import { XIcon } from "lucide-react";
 import { LinearIcon } from "renderer/components/icons/LinearIcon";
 

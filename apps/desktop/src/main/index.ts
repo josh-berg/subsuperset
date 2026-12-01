@@ -1,6 +1,6 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { settings } from "@superset/local-db";
+import { settings } from "@subsuperset/local-db";
 import {
 	app,
 	BrowserWindow,
@@ -26,7 +26,6 @@ import { loadWebviewBrowserExtension } from "./lib/extensions";
 import { getHostServiceManager } from "./lib/host-service-manager";
 import { localDb } from "./lib/local-db";
 import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
-import { initSentry } from "./lib/sentry";
 import { sweepOrphanedWorktreeDeletes } from "./lib/sweep-orphaned-worktree-deletes";
 import {
 	prewarmTerminalRuntime,
@@ -47,7 +46,7 @@ void applyShellEnvToProcess().catch((error) => {
 if (IS_DEV) {
 	const workspaceName = resolveDevWorkspaceName();
 	if (workspaceName) {
-		app.setName(`Superset (${workspaceName})`);
+		app.setName(`Subsuperset (${workspaceName})`);
 	}
 }
 
@@ -66,7 +65,7 @@ async function processDeepLink(url: string): Promise<void> {
 	console.log("[main] Processing deep link:", url);
 
 	// Extract path and navigate in renderer
-	// e.g. superset://tasks/my-slug -> /tasks/my-slug
+	// e.g. subsuperset://tasks/my-slug -> /tasks/my-slug
 	const path = `/${url.split("://")[1]}`;
 	focusMainWindow();
 
@@ -188,7 +187,7 @@ app.on("before-quit", async (event) => {
 				buttons: ["Quit", "Cancel"],
 				defaultId: 0,
 				cancelId: 1,
-				title: "Quit Superset",
+				title: "Quit Subsuperset",
 				message: "Are you sure you want to quit?",
 			});
 
@@ -281,7 +280,7 @@ if (process.env.NODE_ENV === "development") {
 
 protocol.registerSchemesAsPrivileged([
 	{
-		scheme: "superset-icon",
+		scheme: "subsuperset-icon",
 		privileges: {
 			standard: true,
 			secure: true,
@@ -290,7 +289,7 @@ protocol.registerSchemesAsPrivileged([
 		},
 	},
 	{
-		scheme: "superset-font",
+		scheme: "subsuperset-font",
 		privileges: {
 			standard: true,
 			secure: true,
@@ -329,10 +328,10 @@ if (!gotTheLock) {
 			}
 			return net.fetch(pathToFileURL(iconPath).toString());
 		};
-		protocol.handle("superset-icon", iconProtocolHandler);
+		protocol.handle("subsuperset-icon", iconProtocolHandler);
 		session
-			.fromPartition("persist:superset")
-			.protocol.handle("superset-icon", iconProtocolHandler);
+			.fromPartition("persist:subsuperset")
+			.protocol.handle("subsuperset-icon", iconProtocolHandler);
 
 		// Serve system fonts (e.g. SF Mono on macOS) via custom protocol
 		// so the renderer can use @font-face with font-src 'self' CSP
@@ -358,30 +357,29 @@ if (!gotTheLock) {
 				}
 				return new Response("Not found", { status: 404 });
 			};
-			protocol.handle("superset-font", fontProtocolHandler);
+			protocol.handle("subsuperset-font", fontProtocolHandler);
 			session
-				.fromPartition("persist:superset")
-				.protocol.handle("superset-font", fontProtocolHandler);
+				.fromPartition("persist:subsuperset")
+				.protocol.handle("subsuperset-font", fontProtocolHandler);
 		}
 
 		// Clear Chromium's HTTP+code cache on startup and every 24 h to prevent
 		// unbounded growth (observed reaching 1.6 GB after several days of use).
-		const clearSupersetCache = () =>
+		const clearSubsupersetCache = () =>
 			session
-				.fromPartition("persist:superset")
+				.fromPartition("persist:subsuperset")
 				.clearCache()
 				.catch((err) => console.warn("[main] Cache clear failed:", err));
 
-		clearSupersetCache();
+		clearSubsupersetCache();
 		const cacheClearInterval = setInterval(
-			clearSupersetCache,
+			clearSubsupersetCache,
 			24 * 60 * 60 * 1000,
 		);
 		cacheClearInterval.unref();
 
 		ensureProjectIconsDir();
 		setWorkspaceDockIcon();
-		initSentry();
 		await initAppState();
 
 		await loadWebviewBrowserExtension();

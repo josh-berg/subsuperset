@@ -1,0 +1,1 @@
+export { SubsupersetLogo } from "./SubsupersetLogo";

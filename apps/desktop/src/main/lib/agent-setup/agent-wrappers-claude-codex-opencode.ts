@@ -4,15 +4,15 @@ import path from "node:path";
 import {
 	buildWrapperScript,
 	createWrapper,
-	isSupersetManagedHookCommand,
+	isSubsupersetManagedHookCommand,
 	writeFileIfChanged,
 } from "./agent-wrappers-common";
 import { getNotifyScriptPath, NOTIFY_SCRIPT_NAME } from "./notify-hook";
 import { OPENCODE_CONFIG_DIR, OPENCODE_PLUGIN_DIR } from "./paths";
 
-export const OPENCODE_PLUGIN_FILE = "superset-notify.js";
+export const OPENCODE_PLUGIN_FILE = "subsuperset-notify.js";
 
-const OPENCODE_PLUGIN_SIGNATURE = "// Superset opencode plugin";
+const OPENCODE_PLUGIN_SIGNATURE = "// Subsuperset opencode plugin";
 const OPENCODE_PLUGIN_VERSION = "v8";
 export const OPENCODE_PLUGIN_MARKER = `${OPENCODE_PLUGIN_SIGNATURE} ${OPENCODE_PLUGIN_VERSION}`;
 
@@ -28,7 +28,7 @@ const CODEX_WRAPPER_EXEC_TEMPLATE_PATH = path.join(
 );
 
 /**
- * Returns the environment-scoped OpenCode plugin path under Superset home.
+ * Returns the environment-scoped OpenCode plugin path under Subsuperset home.
  */
 export function getOpenCodePluginPath(): string {
 	return path.join(OPENCODE_PLUGIN_DIR, OPENCODE_PLUGIN_FILE);
@@ -66,7 +66,7 @@ interface ClaudeSettingsJson {
 }
 
 const CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH = `hooks/${NOTIFY_SCRIPT_NAME}`;
-const CLAUDE_DYNAMIC_NOTIFY_PATH_MARKER = `$SUPERSET_HOME_DIR/${CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH}`;
+const CLAUDE_DYNAMIC_NOTIFY_PATH_MARKER = `$SUBSUPERSET_HOME_DIR/${CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH}`;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -74,11 +74,11 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Returns the shell command written into Claude's global hook config.
- * The notify path is resolved at runtime from SUPERSET_HOME_DIR so one
+ * The notify path is resolved at runtime from SUBSUPERSET_HOME_DIR so one
  * shared ~/.claude/settings.json works for both dev and prod installs.
  */
 export function getClaudeManagedHookCommand(): string {
-	return `[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/${CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH}" ] && "$SUPERSET_HOME_DIR/${CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH}" || true`;
+	return `[ -n "$SUBSUPERSET_HOME_DIR" ] && [ -x "$SUBSUPERSET_HOME_DIR/${CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH}" ] && "$SUBSUPERSET_HOME_DIR/${CLAUDE_DYNAMIC_NOTIFY_RELATIVE_PATH}" || true`;
 }
 
 function isManagedClaudeHookCommand(
@@ -88,7 +88,7 @@ function isManagedClaudeHookCommand(
 	return (
 		command?.includes(notifyScriptPath) ||
 		command?.includes(CLAUDE_DYNAMIC_NOTIFY_PATH_MARKER) ||
-		isSupersetManagedHookCommand(command, NOTIFY_SCRIPT_NAME)
+		isSubsupersetManagedHookCommand(command, NOTIFY_SCRIPT_NAME)
 	);
 }
 
@@ -234,7 +234,7 @@ export function getClaudeGlobalSettingsJsonContent(
 }
 
 /**
- * Writes Superset hook definitions directly into ~/.claude/settings.json.
+ * Writes Subsuperset hook definitions directly into ~/.claude/settings.json.
  * This ensures hooks work regardless of whether the binary wrapper is in PATH,
  * matching the approach used for Cursor, Gemini, Droid, and Mastra.
  */
@@ -263,19 +263,19 @@ export function getOpenCodePluginContent(notifyPath: string): string {
 }
 
 /**
- * Creates the Claude wrapper that forwards SUPERSET_* env vars into the agent.
+ * Creates the Claude wrapper that forwards SUBSUPERSET_* env vars into the agent.
  */
 export function createClaudeWrapper(): void {
 	// Hooks are now written directly to ~/.claude/settings.json via
 	// createClaudeSettingsJson(), so the wrapper is a plain pass-through.
-	// We still create the wrapper so SUPERSET_* env vars flow through
-	// and the notify script can identify the Superset terminal context.
+	// We still create the wrapper so SUBSUPERSET_* env vars flow through
+	// and the notify script can identify the Subsuperset terminal context.
 	const script = buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`);
 	createWrapper("claude", script);
 }
 
 /**
- * Creates the Codex wrapper that injects Superset's notify/session-log logic.
+ * Creates the Codex wrapper that injects Subsuperset's notify/session-log logic.
  */
 export function createCodexWrapper(): void {
 	const notifyPath = getNotifyScriptPath();
@@ -300,7 +300,7 @@ function isManagedCodexHookCommand(
 ): boolean {
 	return (
 		command?.includes(notifyScriptPath) ||
-		isSupersetManagedHookCommand(command, NOTIFY_SCRIPT_NAME)
+		isSubsupersetManagedHookCommand(command, NOTIFY_SCRIPT_NAME)
 	);
 }
 
@@ -348,7 +348,7 @@ export function getCodexGlobalHooksJsonPath(): string {
  * Codex hooks.json uses the same nested structure as Claude/Droid:
  *   { hooks: { EventName: [{ matcher?, hooks: [{ type, command }] }] } }
  *
- * Superset uses native Codex hooks as the durable lifecycle integration path.
+ * Subsuperset uses native Codex hooks as the durable lifecycle integration path.
  * Recent Codex builds no longer emit the older session-log shapes our wrapper
  * watcher depended on, so we register prompt/tool lifecycle hooks directly in
  * ~/.codex/hooks.json and treat the wrapper session-log watcher as best-effort
@@ -365,7 +365,7 @@ export function getCodexGlobalHooksJsonContent(
 		existing.hooks = {};
 	}
 
-	// Remove all stale Superset-managed Codex hook commands, including events we
+	// Remove all stale Subsuperset-managed Codex hook commands, including events we
 	// no longer manage natively (for example UserPromptSubmit from older builds).
 	for (const [eventName, current] of Object.entries(existing.hooks)) {
 		if (!Array.isArray(current)) continue;
@@ -422,10 +422,10 @@ export function getCodexGlobalHooksJsonContent(
 }
 
 /**
- * Writes Superset hook definitions directly into ~/.codex/hooks.json.
+ * Writes Subsuperset hook definitions directly into ~/.codex/hooks.json.
  * This provides a fallback notification path that works even when the
  * binary wrapper is not in PATH (e.g. user runs codex from outside
- * a Superset terminal).
+ * a Subsuperset terminal).
  *
  * The wrapper still injects Codex's native notify callback and keeps the
  * session-log watcher as a best-effort bridge for older releases, but the

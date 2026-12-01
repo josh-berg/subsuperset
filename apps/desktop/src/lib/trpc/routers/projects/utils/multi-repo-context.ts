@@ -29,7 +29,7 @@ export function buildFeatureProjectContextMarkdown(
 ): string {
 	return `# Multi-repo project: ${featureProjectName}
 
-This folder is the root of a multi-repo project managed with Superset. It does
+This folder is the root of a multi-repo project managed with Subsuperset. It does
 not contain its own git repository; instead, each repo below is cloned as a
 sibling folder directly inside this directory:
 
@@ -56,7 +56,7 @@ export function buildChildRepoContextMarkdown(
 
 This repository ("${currentRepo.name}") is one of ${siblings.length + 1} repos
 that make up the "${featureProjectName}" multi-repo project, managed with
-Superset. All repos are cloned as sibling folders inside:
+Subsuperset. All repos are cloned as sibling folders inside:
 
   ${featureProjectPath}
 

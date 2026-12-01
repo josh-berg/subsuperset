@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@superset/ui/alert";
-import { Button } from "@superset/ui/button";
-import { Collapsible, CollapsibleContent } from "@superset/ui/collapsible";
+import { Alert, AlertDescription, AlertTitle } from "@subsuperset/ui/alert";
+import { Button } from "@subsuperset/ui/button";
+import { Collapsible, CollapsibleContent } from "@subsuperset/ui/collapsible";
 import { useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuFileCode, LuLoader } from "react-icons/lu";

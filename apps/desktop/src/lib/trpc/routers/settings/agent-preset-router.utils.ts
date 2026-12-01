@@ -1,5 +1,5 @@
-import { PROMPT_TRANSPORTS } from "@superset/local-db";
-import type { AgentDefinition } from "@superset/shared/agent-catalog";
+import { PROMPT_TRANSPORTS } from "@subsuperset/local-db";
+import type { AgentDefinition } from "@subsuperset/shared/agent-catalog";
 import { TRPCError } from "@trpc/server";
 import type {
 	AgentPresetPatch,

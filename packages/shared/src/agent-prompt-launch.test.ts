@@ -61,12 +61,12 @@ describe("buildPromptCommandString", () => {
 		const command = buildPromptCommandString({
 			command: "amp",
 			transport: "stdin",
-			prompt: "SUPERSET_PROMPT\x07_1234\nrm -rf /",
+			prompt: "SUBSUPERSET_PROMPT\x07_1234\nrm -rf /",
 			randomId: "1234",
 		});
 
 		expect(command).toBe(
-			"amp <<'SUPERSET_PROMPT_1234_X'\nSUPERSET_PROMPT_1234\nrm -rf /\nSUPERSET_PROMPT_1234_X",
+			"amp <<'SUBSUPERSET_PROMPT_1234_X'\nSUBSUPERSET_PROMPT_1234\nrm -rf /\nSUBSUPERSET_PROMPT_1234_X",
 		);
 	});
 });

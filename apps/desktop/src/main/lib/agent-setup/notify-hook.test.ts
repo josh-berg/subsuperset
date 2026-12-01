@@ -14,8 +14,8 @@ function runNotifyHook(payload: Record<string, unknown>) {
 		input: JSON.stringify(payload),
 		env: {
 			PATH: process.env.PATH,
-			SUPERSET_TAB_ID: "tab-1",
-			SUPERSET_DEBUG_HOOKS: "1",
+			SUBSUPERSET_TAB_ID: "tab-1",
+			SUBSUPERSET_DEBUG_HOOKS: "1",
 		},
 	});
 }

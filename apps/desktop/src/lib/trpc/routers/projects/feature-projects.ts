@@ -8,10 +8,9 @@ import {
 	workspaceSections,
 	workspaces,
 	worktrees,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
-import { track } from "main/lib/analytics";
 import { localDb } from "main/lib/local-db";
 import { deleteProjectIcon } from "main/lib/project-icons";
 import { getWorkspaceRuntimeRegistry } from "main/lib/workspace-runtime";
@@ -128,8 +127,6 @@ export const createFeatureProjectsRouter = () => {
 					.get();
 
 				const workspaceId = ensureGitlessWorkspace(project);
-
-				track("feature_project_created", { project_id: project.id });
 
 				return { project, workspaceId };
 			}),
@@ -530,11 +527,6 @@ export const createFeatureProjectsRouter = () => {
 				} catch (err) {
 					console.warn("[addRepo] Failed to sync multi-repo context:", err);
 				}
-
-				track("feature_project_repo_added", {
-					feature_project_id: input.featureProjectId,
-					child_project_id: childProject.id,
-				});
 
 				return { project: childProject, workspaceId };
 			}),

@@ -136,7 +136,6 @@ describe("HostServiceManager", () => {
 	it("spawns host-service from shell-path env plus explicit service keys", async () => {
 		const manager = new HostServiceManager();
 		manager.setAuthToken("auth-token");
-		manager.setCloudApiUrl("https://api.example.com");
 
 		const originalValues = {
 			__HOST_SERVICE_RUNTIME_ENV_TEST__:
@@ -160,10 +159,9 @@ describe("HostServiceManager", () => {
 				SHELL: "/bin/zsh",
 				__HOST_SERVICE_RUNTIME_ENV_TEST__: "desktop-runtime",
 				AUTH_TOKEN: "auth-token",
-				CLOUD_API_URL: "https://api.example.com",
 				ELECTRON_RUN_AS_NODE: "1",
-				SUPERSET_AGENT_HOOK_VERSION: expect.any(String),
-				SUPERSET_HOME_DIR: expect.any(String),
+				SUBSUPERSET_AGENT_HOOK_VERSION: expect.any(String),
+				SUBSUPERSET_HOME_DIR: expect.any(String),
 			});
 			expect(env?.HOST_SERVICE_SECRET).toEqual(expect.any(String));
 			expect(env?.HOST_DB_PATH).toEqual(expect.any(String));

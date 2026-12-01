@@ -1,7 +1,6 @@
-import type { SelectWorktree } from "@superset/local-db";
-import { projects, workspaces, worktrees } from "@superset/local-db";
+import type { SelectWorktree } from "@subsuperset/local-db";
+import { projects, workspaces, worktrees } from "@subsuperset/local-db";
 import { and, eq, isNull } from "drizzle-orm";
-import { track } from "main/lib/analytics";
 import { localDb } from "main/lib/local-db";
 import { resolveWorkspaceBaseBranch } from "./base-branch";
 import { setBranchBaseConfig } from "./base-branch-config";
@@ -14,7 +13,7 @@ import {
 } from "./db-helpers";
 import { listExternalWorktrees, worktreeExists } from "./git";
 import { resolveWorktreePath } from "./resolve-worktree-path";
-import { copySupersetConfigToWorktree, loadSetupConfig } from "./setup";
+import { copySubsupersetConfigToWorktree, loadSetupConfig } from "./setup";
 
 interface CreateWorkspaceFromWorktreeParams {
 	projectId: string;
@@ -88,7 +87,7 @@ export interface CreateWorkspaceFromExternalWorktreeResult {
  * 1. Searches for external worktrees matching the branch
  * 2. Filters out invalid candidates (main repo, bare, detached)
  * 3. Selects the best match (exact path match or single candidate)
- * 4. Imports the worktree into the database with createdBySuperset=false
+ * 4. Imports the worktree into the database with createdBySubsuperset=false
  * 5. Creates a workspace and configures it
  * 6. Implements transaction rollback on failure
  */
@@ -177,7 +176,7 @@ export async function createWorkspaceFromExternalWorktree({
 					branch,
 					baseBranch: compareBaseBranch,
 					gitStatus: null, // Will be populated by refresh pipeline
-					createdBySuperset: false, // Mark as external
+					createdBySubsuperset: false, // Mark as external
 				})
 				.returning()
 				.get();
@@ -195,7 +194,7 @@ export async function createWorkspaceFromExternalWorktree({
 
 		activateProject(project);
 
-		copySupersetConfigToWorktree(project.mainRepoPath, externalMatch.path);
+		copySubsupersetConfigToWorktree(project.mainRepoPath, externalMatch.path);
 
 		await setBranchBaseConfig({
 			repoPath: project.mainRepoPath,
@@ -208,14 +207,6 @@ export async function createWorkspaceFromExternalWorktree({
 			mainRepoPath: project.mainRepoPath,
 			worktreePath: externalMatch.path,
 			projectId: project.id,
-		});
-
-		track("workspace_created", {
-			workspace_id: workspace.id,
-			project_id: project.id,
-			branch,
-			base_branch: compareBaseBranch,
-			source: "external_import_auto",
 		});
 
 		return {
@@ -360,18 +351,14 @@ export async function openExternalWorktree({
 		setLastActiveWorkspace(workspace.id);
 		activateProject(project);
 
-		copySupersetConfigToWorktree(project.mainRepoPath, existingWorktree.path);
+		copySubsupersetConfigToWorktree(
+			project.mainRepoPath,
+			existingWorktree.path,
+		);
 		const setupConfig = loadSetupConfig({
 			mainRepoPath: project.mainRepoPath,
 			worktreePath: existingWorktree.path,
 			projectId: project.id,
-		});
-
-		track("workspace_opened", {
-			workspace_id: workspace.id,
-			project_id: project.id,
-			type: "worktree",
-			source: "external_import",
 		});
 
 		return {
@@ -404,7 +391,7 @@ export async function openExternalWorktree({
 				behind: 0,
 				lastRefreshed: Date.now(),
 			},
-			createdBySuperset: false, // External worktree
+			createdBySubsuperset: false, // External worktree
 		})
 		.returning()
 		.get();
@@ -426,19 +413,11 @@ export async function openExternalWorktree({
 	setLastActiveWorkspace(workspace.id);
 	activateProject(project);
 
-	copySupersetConfigToWorktree(project.mainRepoPath, worktreePath);
+	copySubsupersetConfigToWorktree(project.mainRepoPath, worktreePath);
 	const setupConfig = loadSetupConfig({
 		mainRepoPath: project.mainRepoPath,
 		worktreePath,
 		projectId: project.id,
-	});
-
-	track("workspace_created", {
-		workspace_id: workspace.id,
-		project_id: project.id,
-		branch,
-		base_branch: compareBaseBranch,
-		source: "external_import",
 	});
 
 	await setBranchBaseConfig({

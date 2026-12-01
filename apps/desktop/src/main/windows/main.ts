@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { projects, workspaces, worktrees } from "@superset/local-db";
+import { projects, workspaces, worktrees } from "@subsuperset/local-db";
 import { eq } from "drizzle-orm";
 import type { BrowserWindow } from "electron";
 import { app, Notification, nativeTheme } from "electron";
@@ -138,7 +138,7 @@ export async function MainWindow() {
 			webviewTag: true,
 			// Isolate Electron session from system browser cookies
 			// This ensures desktop uses bearer token auth, not web cookies
-			partition: "persist:superset",
+			partition: "persist:subsuperset",
 		},
 	});
 
@@ -347,7 +347,7 @@ export async function MainWindow() {
 		});
 		persistedZoomLevel = zoomLevel;
 
-		// macOS: hide instead of destroy so "Open Superset" can reshow instantly.
+		// macOS: hide instead of destroy so "Open Subsuperset" can reshow instantly.
 		// The quit flow uses app.exit(0) which bypasses close events entirely,
 		// so this hide path only runs for Cmd+W / red-X.
 		if (PLATFORM.IS_MAC) {

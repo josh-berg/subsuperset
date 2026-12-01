@@ -1,14 +1,18 @@
-import type { ExternalApp } from "@superset/local-db";
-import { Checkbox } from "@superset/ui/checkbox";
+import type { ExternalApp } from "@subsuperset/local-db";
+import { Checkbox } from "@subsuperset/ui/checkbox";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuSeparator,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@subsuperset/ui/context-menu";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
+import { cn } from "@subsuperset/ui/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	VscAdd,

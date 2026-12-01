@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -6,7 +6,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from "@superset/ui/dialog";
+} from "@subsuperset/ui/dialog";
 import { useState } from "react";
 import { HiOutlineVariable } from "react-icons/hi2";
 
@@ -18,61 +18,61 @@ interface EnvVar {
 
 const WORKSPACE_VARS: EnvVar[] = [
 	{
-		name: "SUPERSET_WORKSPACE_NAME",
+		name: "SUBSUPERSET_WORKSPACE_NAME",
 		description: "Human-readable workspace name",
 		example: "feature/my-branch",
 	},
 	{
-		name: "SUPERSET_BRANCH_NAME",
+		name: "SUBSUPERSET_BRANCH_NAME",
 		description: "Git branch name of this workspace",
 		example: "feature/my-branch",
 	},
 	{
-		name: "SUPERSET_REPO_NAME",
+		name: "SUBSUPERSET_REPO_NAME",
 		description: "Repository folder name",
 		example: "my-repo",
 	},
 	{
-		name: "SUPERSET_FEATURE_PROJECT_NAME",
+		name: "SUBSUPERSET_FEATURE_PROJECT_NAME",
 		description: "Feature project name (multi-repo container), if set",
 		example: "My Feature",
 	},
 	{
-		name: "SUPERSET_PROJECT_NAME",
+		name: "SUBSUPERSET_PROJECT_NAME",
 		description: "Single-repo project name",
 		example: "my-repo",
 	},
 	{
-		name: "SUPERSET_WORKSPACE_PATH",
+		name: "SUBSUPERSET_WORKSPACE_PATH",
 		description: "Absolute path to the workspace directory",
 		example: "/Users/me/repos/my-repo",
 	},
 	{
-		name: "SUPERSET_ROOT_PATH",
+		name: "SUBSUPERSET_ROOT_PATH",
 		description: "Absolute path to the repository root",
 		example: "/Users/me/repos/my-repo",
 	},
 	{
-		name: "SUPERSET_WORKSPACE_ID",
+		name: "SUBSUPERSET_WORKSPACE_ID",
 		description: "Unique workspace identifier",
 	},
 ];
 
 const TERMINAL_VARS: EnvVar[] = [
 	{
-		name: "SUPERSET_PANE_ID",
+		name: "SUBSUPERSET_PANE_ID",
 		description: "Terminal pane identifier",
 	},
 	{
-		name: "SUPERSET_TAB_ID",
+		name: "SUBSUPERSET_TAB_ID",
 		description: "Terminal tab identifier",
 	},
 	{
-		name: "SUPERSET_PORT",
-		description: "Superset runtime notification port",
+		name: "SUBSUPERSET_PORT",
+		description: "Subsuperset runtime notification port",
 	},
 	{
-		name: "SUPERSET_ENV",
+		name: "SUBSUPERSET_ENV",
 		description: 'Environment mode ("development" or "production")',
 	},
 ];

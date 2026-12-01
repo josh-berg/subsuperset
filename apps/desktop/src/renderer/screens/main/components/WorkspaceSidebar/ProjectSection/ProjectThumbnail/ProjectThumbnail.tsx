@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@subsuperset/ui/utils";
 import { useState } from "react";
 import { LuNetwork } from "react-icons/lu";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";

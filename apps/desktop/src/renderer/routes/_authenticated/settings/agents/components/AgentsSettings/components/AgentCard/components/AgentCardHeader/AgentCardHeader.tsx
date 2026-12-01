@@ -1,5 +1,5 @@
-import { CardDescription, CardHeader, CardTitle } from "@superset/ui/card";
-import { Switch } from "@superset/ui/switch";
+import { CardDescription, CardHeader, CardTitle } from "@subsuperset/ui/card";
+import { Switch } from "@subsuperset/ui/switch";
 import {
 	getPresetIcon,
 	useIsDarkTheme,

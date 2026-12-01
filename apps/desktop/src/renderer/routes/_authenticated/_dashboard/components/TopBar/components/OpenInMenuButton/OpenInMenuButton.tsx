@@ -1,13 +1,17 @@
-import type { ExternalApp } from "@superset/local-db";
+import type { ExternalApp } from "@subsuperset/local-db";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@subsuperset/ui/dropdown-menu";
+import { toast } from "@subsuperset/ui/sonner";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
+import { cn } from "@subsuperset/ui/utils";
 import { memo, useCallback, useMemo } from "react";
 import { HiChevronDown } from "react-icons/hi2";
 import {

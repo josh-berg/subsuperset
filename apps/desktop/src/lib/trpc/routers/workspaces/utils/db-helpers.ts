@@ -8,7 +8,7 @@ import {
 	workspaceSections,
 	workspaces,
 	worktrees,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import { and, desc, eq, isNotNull, isNull, notInArray } from "drizzle-orm";
 
 import { localDb } from "main/lib/local-db";

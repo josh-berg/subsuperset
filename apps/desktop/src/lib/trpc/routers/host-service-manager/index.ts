@@ -1,5 +1,4 @@
 import { observable } from "@trpc/server/observable";
-import { env } from "main/env.main";
 import {
 	getHostServiceManager,
 	type HostServiceStatusEvent,
@@ -18,7 +17,6 @@ export const createHostServiceManagerRouter = () => {
 			)
 			.query(async ({ input }) => {
 				const manager = getHostServiceManager();
-				manager.setCloudApiUrl(env.NEXT_PUBLIC_API_URL);
 				if (input.organizationName) {
 					manager.setOrganizationName(
 						input.organizationId,
@@ -49,7 +47,6 @@ export const createHostServiceManagerRouter = () => {
 			.input(z.object({ organizationId: z.string() }))
 			.mutation(async ({ input }) => {
 				const manager = getHostServiceManager();
-				manager.setCloudApiUrl(env.NEXT_PUBLIC_API_URL);
 				const port = await manager.restart(input.organizationId);
 				const secret = manager.getSecret(input.organizationId);
 				return { port, secret };

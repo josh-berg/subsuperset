@@ -1,5 +1,9 @@
-import { Button } from "@superset/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Button } from "@subsuperset/ui/button";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
 import { VscListFlat, VscListTree } from "react-icons/vsc";
 import type { ChangesViewMode } from "../../types";
 

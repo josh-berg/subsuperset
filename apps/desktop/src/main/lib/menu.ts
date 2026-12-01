@@ -1,5 +1,4 @@
-import { COMPANY } from "@superset/shared/constants";
-import { app, BrowserWindow, Menu, shell } from "electron";
+import { app, BrowserWindow, Menu } from "electron";
 import { env } from "main/env.main";
 import { resetTerminalStateDev } from "main/lib/terminal/dev-reset";
 import { menuEmitter } from "./menu-events";
@@ -61,32 +60,6 @@ export function createApplicationMenu() {
 		{
 			label: "Help",
 			submenu: [
-				{
-					label: "Documentation",
-					click: () => {
-						shell.openExternal(COMPANY.DOCS_URL);
-					},
-				},
-				{ type: "separator" },
-				{
-					label: "Contact Us",
-					click: () => {
-						shell.openExternal(COMPANY.MAIL_TO);
-					},
-				},
-				{
-					label: "Report Issue",
-					click: () => {
-						shell.openExternal(COMPANY.REPORT_ISSUE_URL);
-					},
-				},
-				{
-					label: "Join Discord",
-					click: () => {
-						shell.openExternal(COMPANY.DISCORD_URL);
-					},
-				},
-				{ type: "separator" },
 				{
 					label: "Keyboard Shortcuts",
 					click: () => {

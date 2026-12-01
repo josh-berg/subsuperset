@@ -10,9 +10,9 @@ describe("findOrphanedDeleteDirs", () => {
 
 	it("finds only leftover delete temp dirs and tolerates missing parents", async () => {
 		root = mkdtempSync(join(tmpdir(), "sweep-"));
-		mkdirSync(join(root, ".superset-delete-abc"));
+		mkdirSync(join(root, ".subsuperset-delete-abc"));
 		mkdirSync(join(root, "real-worktree"));
-		writeFileSync(join(root, ".superset-delete-file"), "");
+		writeFileSync(join(root, ".subsuperset-delete-file"), "");
 
 		const found = await findOrphanedDeleteDirs([
 			root,
@@ -20,6 +20,6 @@ describe("findOrphanedDeleteDirs", () => {
 			join(root, "missing"),
 		]);
 
-		expect(found).toEqual([join(root, ".superset-delete-abc")]);
+		expect(found).toEqual([join(root, ".subsuperset-delete-abc")]);
 	});
 });

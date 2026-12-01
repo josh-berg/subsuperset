@@ -1,5 +1,9 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
+import { cn } from "@subsuperset/ui/utils";
 import { LuChevronsDownUp, LuChevronsUpDown } from "react-icons/lu";
 
 interface SectionHeaderProps {

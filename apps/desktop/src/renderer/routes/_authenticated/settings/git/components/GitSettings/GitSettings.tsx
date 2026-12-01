@@ -1,14 +1,14 @@
-import type { BranchPrefixMode } from "@superset/local-db";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+import type { BranchPrefixMode } from "@subsuperset/local-db";
+import { Input } from "@subsuperset/ui/input";
+import { Label } from "@subsuperset/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { Switch } from "@superset/ui/switch";
+} from "@subsuperset/ui/select";
+import { Switch } from "@subsuperset/ui/switch";
 import { useEffect, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { resolveBranchPrefix, sanitizeSegment } from "shared/utils/branch";

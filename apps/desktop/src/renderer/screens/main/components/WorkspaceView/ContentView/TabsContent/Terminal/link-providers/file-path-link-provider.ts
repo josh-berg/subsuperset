@@ -6,7 +6,7 @@ import {
 	type IFallbackLink,
 	type IParsedLink,
 	removeLinkSuffix,
-} from "@superset/shared/terminal-link-parsing";
+} from "@subsuperset/shared/terminal-link-parsing";
 import type { IBufferLine, ILink, ILinkProvider, Terminal } from "@xterm/xterm";
 
 // A line this close to full width counts as filled to the edge.

@@ -1,9 +1,8 @@
 import type {
 	AgentLaunchRequest,
 	AgentLaunchResult,
-} from "@superset/shared/agent-launch";
-import { normalizeAgentLaunchRequest } from "@superset/shared/agent-launch";
-import { posthog } from "renderer/lib/posthog";
+} from "@subsuperset/shared/agent-launch";
+import { normalizeAgentLaunchRequest } from "@subsuperset/shared/agent-launch";
 import { useWorkspaceInitStore } from "renderer/stores/workspace-init";
 import { launchTerminalAdapter } from "./adapters/terminal-adapter";
 import type {
@@ -56,19 +55,7 @@ function captureLaunchEvent({
 	latencyMs: number;
 	error?: string;
 }) {
-	const capture =
-		context.captureEvent ??
-		(({
-			event,
-			properties,
-		}: {
-			event: "agent_session_launch";
-			properties: Record<string, unknown>;
-		}) => {
-			posthog.capture(event, properties);
-		});
-
-	capture({
+	context.captureEvent?.({
 		event: "agent_session_launch",
 		properties: {
 			launch_source: request.source ?? context.source ?? "unknown",

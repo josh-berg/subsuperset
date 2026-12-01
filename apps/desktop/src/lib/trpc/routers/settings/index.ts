@@ -9,12 +9,12 @@ import {
 	settings,
 	TERMINAL_LINK_BEHAVIORS,
 	type TerminalPreset,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import {
 	AGENT_PRESET_COMMANDS,
 	AGENT_PRESET_DESCRIPTIONS,
 	DEFAULT_TERMINAL_PRESET_AGENT_TYPES,
-} from "@superset/shared/agent-command";
+} from "@subsuperset/shared/agent-command";
 import { TRPCError } from "@trpc/server";
 import { app } from "electron";
 import { exitImmediately } from "main/index";
@@ -942,17 +942,6 @@ export const createSettingsRouter = () => {
 					})
 					.run();
 
-				return { success: true };
-			}),
-
-		// TODO: remove telemetry procedures once telemetry_enabled column is dropped
-		getTelemetryEnabled: publicProcedure.query(() => {
-			return true;
-		}),
-
-		setTelemetryEnabled: publicProcedure
-			.input(z.object({ enabled: z.boolean() }))
-			.mutation(() => {
 				return { success: true };
 			}),
 	});

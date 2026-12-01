@@ -1,9 +1,8 @@
 import { existsSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
-import type { SelectWorktree } from "@superset/local-db";
-import { worktrees } from "@superset/local-db";
+import type { SelectWorktree } from "@subsuperset/local-db";
+import { worktrees } from "@subsuperset/local-db";
 import { eq } from "drizzle-orm";
-import { track } from "main/lib/analytics";
 import { localDb } from "main/lib/local-db";
 import { workspaceInitManager } from "main/lib/workspace-init-manager";
 import { getWorkspaceRuntimeRegistry } from "main/lib/workspace-runtime";
@@ -290,12 +289,6 @@ export const createDeleteProcedures = () => {
 							console.warn(
 								`[workspace/delete] Worktree at ${worktree.path} exists in git but not tracked in database - preserving as safety measure`,
 							);
-							track("worktree_delete_safety_trigger", {
-								workspace_id: input.id,
-								worktree_id: worktree.id,
-								worktree_path: worktree.path,
-								reason: "untracked_worktree_detected",
-							});
 						} else {
 							const removeResult = await removeWorktreeFromDisk({
 								mainRepoPath: project.mainRepoPath,
@@ -340,8 +333,6 @@ export const createDeleteProcedures = () => {
 						? `${terminalResult.failed} terminal process(es) may still be running`
 						: undefined;
 
-				track("workspace_deleted", { workspace_id: input.id });
-
 				workspaceInitManager.clearJob(input.id);
 
 				return { success: true, terminalWarning };
@@ -368,8 +359,6 @@ export const createDeleteProcedures = () => {
 					terminalResult.failed > 0
 						? `${terminalResult.failed} terminal process(es) may still be running`
 						: undefined;
-
-				track("workspace_closed", { workspace_id: input.id });
 
 				return { success: true, terminalWarning };
 			}),
@@ -512,11 +501,6 @@ export const createDeleteProcedures = () => {
 						console.warn(
 							`[worktree/delete] Worktree at ${worktree.path} exists in git but not tracked in database - preserving as safety measure`,
 						);
-						track("worktree_delete_safety_trigger", {
-							worktree_id: input.worktreeId,
-							worktree_path: worktree.path,
-							reason: "untracked_worktree_detected",
-						});
 					} else {
 						if (exists) {
 							const teardownResult = await runTeardown({
@@ -561,8 +545,6 @@ export const createDeleteProcedures = () => {
 
 				deleteWorktreeRecord(input.worktreeId);
 				hideProjectIfNoWorkspaces(worktree.projectId);
-
-				track("worktree_deleted", { worktree_id: input.worktreeId });
 
 				return { success: true };
 			}),

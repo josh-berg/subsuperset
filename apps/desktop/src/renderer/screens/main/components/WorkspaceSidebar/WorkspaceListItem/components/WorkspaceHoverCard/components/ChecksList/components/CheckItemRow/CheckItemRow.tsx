@@ -1,5 +1,5 @@
-import type { CheckItem } from "@superset/local-db";
-import { toast } from "@superset/ui/sonner";
+import type { CheckItem } from "@subsuperset/local-db";
+import { toast } from "@subsuperset/ui/sonner";
 import { useState } from "react";
 import {
 	LuCheck,

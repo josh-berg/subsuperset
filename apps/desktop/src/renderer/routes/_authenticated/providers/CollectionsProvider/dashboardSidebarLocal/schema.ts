@@ -1,4 +1,4 @@
-import type { WorkspaceState } from "@superset/panes";
+import type { WorkspaceState } from "@subsuperset/panes";
 import { z } from "zod";
 
 const persistedDateSchema = z

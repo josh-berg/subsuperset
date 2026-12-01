@@ -20,10 +20,10 @@ export const FIRST_RENDER_RESTORE_FALLBACK_MS = 250;
 export const MODE_RESYNC_IDLE_THRESHOLD_MS = 45_000;
 
 // Debug logging for terminal lifecycle (enable via localStorage)
-// Run in DevTools console: localStorage.setItem('SUPERSET_TERMINAL_DEBUG', '1')
+// Run in DevTools console: localStorage.setItem('SUBSUPERSET_TERMINAL_DEBUG', '1')
 export const DEBUG_TERMINAL =
 	typeof localStorage !== "undefined" &&
-	localStorage.getItem("SUPERSET_TERMINAL_DEBUG") === "1";
+	localStorage.getItem("SUBSUPERSET_TERMINAL_DEBUG") === "1";
 
 // Shared terminal font defaults are serialized as a valid CSS font-family value.
 export const DEFAULT_TERMINAL_FONT_FAMILY = SHARED_DEFAULT_TERMINAL_FONT_FAMILY;

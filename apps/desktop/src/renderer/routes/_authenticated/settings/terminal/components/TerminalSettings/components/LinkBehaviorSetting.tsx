@@ -1,12 +1,12 @@
-import type { TerminalLinkBehavior } from "@superset/local-db";
-import { Label } from "@superset/ui/label";
+import type { TerminalLinkBehavior } from "@subsuperset/local-db";
+import { Label } from "@subsuperset/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@subsuperset/ui/select";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 export function LinkBehaviorSetting() {

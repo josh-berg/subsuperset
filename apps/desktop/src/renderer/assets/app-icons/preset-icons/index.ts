@@ -1,8 +1,11 @@
-import { getPresetIcon, PRESET_ICONS } from "@superset/ui/icons/preset-icons";
+import {
+	getPresetIcon,
+	PRESET_ICONS,
+} from "@subsuperset/ui/icons/preset-icons";
 import { useThemeStore } from "renderer/stores/theme/store";
 
 export { PRESET_ICONS, getPresetIcon };
-export type { PresetIconSet } from "@superset/ui/icons/preset-icons";
+export type { PresetIconSet } from "@subsuperset/ui/icons/preset-icons";
 
 export function usePresetIcon(presetName: string): string | undefined {
 	const activeTheme = useThemeStore((state) => state.activeTheme);

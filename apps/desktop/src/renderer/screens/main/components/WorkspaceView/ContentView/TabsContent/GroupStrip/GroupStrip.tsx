@@ -1,11 +1,11 @@
-import type { TerminalPreset } from "@superset/local-db";
+import type { TerminalPreset } from "@subsuperset/local-db";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@subsuperset/ui/dropdown-menu";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { SquareTerminal } from "lucide-react";
 import {

@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -7,12 +7,20 @@ import {
 	CommandItem,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@subsuperset/ui/command";
+import { Input } from "@subsuperset/ui/input";
+import { Label } from "@subsuperset/ui/label";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@subsuperset/ui/popover";
+import { toast } from "@subsuperset/ui/sonner";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import Fuse from "fuse.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

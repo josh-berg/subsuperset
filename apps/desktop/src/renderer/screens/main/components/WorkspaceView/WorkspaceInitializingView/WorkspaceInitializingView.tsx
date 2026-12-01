@@ -5,9 +5,9 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+} from "@subsuperset/ui/alert-dialog";
+import { Button } from "@subsuperset/ui/button";
+import { cn } from "@subsuperset/ui/utils";
 import { useEffect, useState } from "react";
 import { HiExclamationTriangle } from "react-icons/hi2";
 import { LuCheck, LuCircle, LuGitBranch, LuLoader } from "react-icons/lu";

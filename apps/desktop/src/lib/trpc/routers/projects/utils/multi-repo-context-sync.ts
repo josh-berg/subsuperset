@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { projects } from "@superset/local-db";
+import { projects } from "@subsuperset/local-db";
 import { eq } from "drizzle-orm";
 import { localDb } from "main/lib/local-db";
 import { ensureGitExcludeEntry } from "./git-exclude";

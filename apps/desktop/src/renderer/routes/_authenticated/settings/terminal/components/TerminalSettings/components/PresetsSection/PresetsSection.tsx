@@ -2,9 +2,9 @@ import {
 	type ExecutionMode,
 	normalizeExecutionMode,
 	type TerminalPreset,
-} from "@superset/local-db";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
+} from "@subsuperset/local-db";
+import { Button } from "@subsuperset/ui/button";
+import { Label } from "@subsuperset/ui/label";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";

@@ -6,7 +6,7 @@ import path from "node:path";
 import { app } from "electron";
 import { env as sharedEnv } from "shared/env.shared";
 import { getProcessEnvWithShellPath } from "../../lib/trpc/routers/workspaces/utils/shell-env";
-import { SUPERSET_HOME_DIR } from "./app-environment";
+import { SUBSUPERSET_HOME_DIR } from "./app-environment";
 import { getDeviceName, getHashedDeviceId } from "./device-info";
 import {
 	HOST_SERVICE_PROTOCOL_VERSION,
@@ -143,9 +143,9 @@ async function buildHostServiceEnv(
 			? path.join(process.resourcesPath, "resources/host-migrations")
 			: path.join(app.getAppPath(), "../../packages/host-service/drizzle"),
 		DESKTOP_VITE_PORT: String(sharedEnv.DESKTOP_VITE_PORT),
-		SUPERSET_HOME_DIR: SUPERSET_HOME_DIR,
-		SUPERSET_AGENT_HOOK_PORT: String(sharedEnv.DESKTOP_NOTIFICATIONS_PORT),
-		SUPERSET_AGENT_HOOK_VERSION: HOOK_PROTOCOL_VERSION,
+		SUBSUPERSET_HOME_DIR: SUBSUPERSET_HOME_DIR,
+		SUBSUPERSET_AGENT_HOOK_PORT: String(sharedEnv.DESKTOP_NOTIFICATIONS_PORT),
+		SUBSUPERSET_AGENT_HOOK_VERSION: HOOK_PROTOCOL_VERSION,
 	});
 }
 
@@ -160,14 +160,9 @@ export class HostServiceManager extends EventEmitter {
 	private organizationNames = new Map<string, string>();
 	private scriptPath = path.join(__dirname, "host-service.js");
 	private authToken: string | null = null;
-	private cloudApiUrl: string | null = null;
 
 	setAuthToken(token: string | null): void {
 		this.authToken = token;
-	}
-
-	setCloudApiUrl(url: string | null): void {
-		this.cloudApiUrl = url;
 	}
 
 	setOrganizationName(organizationId: string, name: string): void {
@@ -558,9 +553,6 @@ export class HostServiceManager extends EventEmitter {
 			const env = await buildHostServiceEnv(organizationId, secret);
 			if (this.authToken) {
 				env.AUTH_TOKEN = this.authToken;
-			}
-			if (this.cloudApiUrl) {
-				env.CLOUD_API_URL = this.cloudApiUrl;
 			}
 
 			if (

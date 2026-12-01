@@ -1,5 +1,5 @@
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@subsuperset/ui/button";
+import { cn } from "@subsuperset/ui/utils";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { HiArrowLeft } from "react-icons/hi2";

@@ -1,4 +1,4 @@
-import type { TerminalPreset } from "@superset/local-db";
+import type { TerminalPreset } from "@subsuperset/local-db";
 
 export type { TerminalPreset };
 

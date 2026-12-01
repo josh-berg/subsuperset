@@ -1,4 +1,4 @@
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+import type { FsWatchEvent } from "@subsuperset/workspace-fs/host";
 
 // ── Server → Client ────────────────────────────────────────────────
 

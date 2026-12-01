@@ -4,7 +4,7 @@ import {
 	type SelectWorkspace,
 	workspaces,
 	worktrees,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import { eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { localDb } from "main/lib/local-db";

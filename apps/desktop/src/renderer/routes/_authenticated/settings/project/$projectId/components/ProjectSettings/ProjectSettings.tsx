@@ -1,4 +1,4 @@
-import type { BranchPrefixMode } from "@superset/local-db";
+import type { BranchPrefixMode } from "@subsuperset/local-db";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,20 +9,20 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+} from "@subsuperset/ui/alert-dialog";
+import { Button } from "@subsuperset/ui/button";
+import { Input } from "@subsuperset/ui/input";
+import { Label } from "@subsuperset/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
+} from "@subsuperset/ui/select";
+import { toast } from "@subsuperset/ui/sonner";
+import { Switch } from "@subsuperset/ui/switch";
+import { cn } from "@subsuperset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -515,9 +515,9 @@ export function ProjectSettings({
 														This will import {externalWorktrees.length} external
 														worktree
 														{externalWorktrees.length === 1 ? "" : "s"} into
-														Superset as workspaces. Each worktree on disk will
-														be tracked and appear in your sidebar. No files will
-														be modified.
+														Subsuperset as workspaces. Each worktree on disk
+														will be tracked and appear in your sidebar. No files
+														will be modified.
 													</AlertDialogDescription>
 												</AlertDialogHeader>
 												<AlertDialogFooter>

@@ -1,4 +1,8 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
 import { useEffect, useRef } from "react";
 import { TbRefresh } from "react-icons/tb";
 import type { MosaicBranch } from "react-mosaic-component";

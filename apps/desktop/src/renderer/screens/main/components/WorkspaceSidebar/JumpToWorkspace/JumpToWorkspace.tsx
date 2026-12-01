@@ -4,7 +4,7 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
+} from "@subsuperset/ui/command";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuSearch } from "react-icons/lu";

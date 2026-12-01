@@ -10,7 +10,7 @@ export type { ShellBootstrapParams, ShellLaunchParams } from "./shell-launch";
 export {
 	getShellBootstrapEnv,
 	getShellLaunchArgs,
-	getSupersetShellPaths,
+	getSubsupersetShellPaths,
 	resolveLaunchShell,
 } from "./shell-launch";
 
@@ -101,7 +101,7 @@ export function normalizeUtf8Locale(baseEnv: Record<string, string>): string {
 interface BuildV2TerminalEnvParams {
 	baseEnv: Record<string, string>;
 	shell: string;
-	supersetHomeDir: string;
+	subsupersetHomeDir: string;
 	themeType?: "dark" | "light";
 	cwd: string;
 	terminalId: string;
@@ -109,7 +109,7 @@ interface BuildV2TerminalEnvParams {
 	workspacePath: string;
 	rootPath: string;
 	hostServiceVersion: string;
-	supersetEnv: "development" | "production";
+	subsupersetEnv: "development" | "production";
 	agentHookPort: string;
 	agentHookVersion: string;
 }
@@ -124,7 +124,7 @@ export function buildV2TerminalEnv(
 	const {
 		baseEnv,
 		shell,
-		supersetHomeDir,
+		subsupersetHomeDir,
 		themeType,
 		cwd,
 		terminalId,
@@ -132,7 +132,7 @@ export function buildV2TerminalEnv(
 		workspacePath,
 		rootPath,
 		hostServiceVersion,
-		supersetEnv,
+		subsupersetEnv,
 		agentHookPort,
 		agentHookVersion,
 	} = params;
@@ -141,26 +141,29 @@ export function buildV2TerminalEnv(
 	// to guarantee no runtime keys reach PTYs regardless of call site
 	const env = stripTerminalRuntimeEnv(baseEnv);
 
-	Object.assign(env, getShellBootstrapEnv({ shell, baseEnv, supersetHomeDir }));
+	Object.assign(
+		env,
+		getShellBootstrapEnv({ shell, baseEnv, subsupersetHomeDir }),
+	);
 
 	env.TERM = "xterm-256color";
-	env.TERM_PROGRAM = "Superset";
+	env.TERM_PROGRAM = "Subsuperset";
 	env.TERM_PROGRAM_VERSION = hostServiceVersion;
 	env.COLORTERM = "truecolor";
 	env.COLORFGBG = themeType === "light" ? "0;15" : "15;0";
 	env.LANG = normalizeUtf8Locale(baseEnv);
 	env.PWD = cwd;
 
-	env.SUPERSET_TERMINAL_ID = terminalId;
-	env.SUPERSET_WORKSPACE_ID = workspaceId;
-	env.SUPERSET_WORKSPACE_PATH = workspacePath;
-	env.SUPERSET_ROOT_PATH = rootPath;
-	env.SUPERSET_ENV = supersetEnv;
-	env.SUPERSET_AGENT_HOOK_PORT = agentHookPort;
-	env.SUPERSET_AGENT_HOOK_VERSION = agentHookVersion;
+	env.SUBSUPERSET_TERMINAL_ID = terminalId;
+	env.SUBSUPERSET_WORKSPACE_ID = workspaceId;
+	env.SUBSUPERSET_WORKSPACE_PATH = workspacePath;
+	env.SUBSUPERSET_ROOT_PATH = rootPath;
+	env.SUBSUPERSET_ENV = subsupersetEnv;
+	env.SUBSUPERSET_AGENT_HOOK_PORT = agentHookPort;
+	env.SUBSUPERSET_AGENT_HOOK_VERSION = agentHookVersion;
 
-	if (supersetHomeDir) {
-		env.SUPERSET_HOME_DIR = supersetHomeDir;
+	if (subsupersetHomeDir) {
+		env.SUBSUPERSET_HOME_DIR = subsupersetHomeDir;
 	}
 
 	// Electron child processes can't access macOS Keychain for TLS cert verification,

@@ -4,8 +4,8 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import {
-	SUPERSET_HOME_DIR,
-	SUPERSET_SENSITIVE_FILE_MODE,
+	SUBSUPERSET_HOME_DIR,
+	SUBSUPERSET_SENSITIVE_FILE_MODE,
 } from "../app-environment";
 
 const execFileAsync = promisify(execFile);
@@ -13,7 +13,7 @@ const execFileAsync = promisify(execFile);
 const USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
 const KEYCHAIN_SERVICE = "Claude Code-credentials";
 const CREDENTIALS_PATH = join(homedir(), ".claude", ".credentials.json");
-const CACHE_PATH = join(SUPERSET_HOME_DIR, "claude-usage-cache.json");
+const CACHE_PATH = join(SUBSUPERSET_HOME_DIR, "claude-usage-cache.json");
 
 // 3-5 minutes keeps us under the strict per-token rate limit.
 const CACHE_TTL_MS = 240_000;
@@ -126,7 +126,7 @@ async function writeDiskCache(cache: CacheFile): Promise<void> {
 	try {
 		await mkdir(dirname(CACHE_PATH), { recursive: true });
 		await writeFile(CACHE_PATH, JSON.stringify(cache), {
-			mode: SUPERSET_SENSITIVE_FILE_MODE,
+			mode: SUBSUPERSET_SENSITIVE_FILE_MODE,
 		});
 	} catch (err) {
 		console.warn("[claude-usage] failed to write cache:", err);

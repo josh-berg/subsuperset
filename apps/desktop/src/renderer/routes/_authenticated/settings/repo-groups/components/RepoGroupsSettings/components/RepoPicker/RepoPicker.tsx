@@ -1,4 +1,4 @@
-import { Input } from "@superset/ui/input";
+import { Input } from "@subsuperset/ui/input";
 import { useState } from "react";
 import {
 	LuCheck,

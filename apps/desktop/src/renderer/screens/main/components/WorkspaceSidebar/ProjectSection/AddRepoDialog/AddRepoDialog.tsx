@@ -1,14 +1,18 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@subsuperset/ui/dialog";
+import { Input } from "@subsuperset/ui/input";
+import { toast } from "@subsuperset/ui/sonner";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@subsuperset/ui/tooltip";
 import { useState } from "react";
 import { LuCheck, LuCloud, LuHardDrive, LuLoader } from "react-icons/lu";
 import type { RepoSelection } from "renderer/components/RepoPicker";

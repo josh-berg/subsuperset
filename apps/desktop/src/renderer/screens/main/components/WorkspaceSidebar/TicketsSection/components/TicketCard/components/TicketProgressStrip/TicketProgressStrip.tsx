@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@subsuperset/ui/utils";
 import type { TicketPrState } from "../../../../../utils/summarizeTicketProgress";
 
 const SEGMENT_CLASS: Record<TicketPrState, string> = {

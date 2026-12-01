@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import { useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useOpenMainRepoWorkspace } from "renderer/react-query/workspaces/useOpenMainRepoWorkspace";

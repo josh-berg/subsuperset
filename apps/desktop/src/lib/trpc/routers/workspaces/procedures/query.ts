@@ -3,7 +3,7 @@ import {
 	workspaceSections,
 	workspaces,
 	worktrees,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { localDb } from "main/lib/local-db";
@@ -90,7 +90,7 @@ export const createQueryProcedures = () => {
 								branch: worktree.branch,
 								// Normalize to null to ensure consistent "incomplete init" detection in UI
 								gitStatus: worktree.gitStatus ?? null,
-								createdBySuperset: worktree.createdBySuperset,
+								createdBySubsuperset: worktree.createdBySubsuperset,
 							}
 						: null,
 				};
@@ -123,7 +123,7 @@ export const createQueryProcedures = () => {
 				isUnread: boolean;
 				isUnnamed: boolean;
 				isGitless: boolean;
-				createdBySuperset: boolean | null;
+				createdBySubsuperset: boolean | null;
 			};
 
 			type SectionItem = {
@@ -160,8 +160,8 @@ export const createQueryProcedures = () => {
 			const worktreePathMap: WorktreePathMap = new Map(
 				allWorktrees.map((wt) => [wt.id, wt.path]),
 			);
-			const worktreeCreatedBySupersetMap = new Map(
-				allWorktrees.map((wt) => [wt.id, wt.createdBySuperset]),
+			const worktreeCreatedBySubsupersetMap = new Map(
+				allWorktrees.map((wt) => [wt.id, wt.createdBySubsuperset]),
 			);
 
 			const allSections = localDb.select().from(workspaceSections).all();
@@ -251,8 +251,9 @@ export const createQueryProcedures = () => {
 						isUnread: workspace.isUnread ?? false,
 						isUnnamed: workspace.isUnnamed ?? false,
 						isGitless: group.project.isGitless,
-						createdBySuperset: workspace.worktreeId
-							? (worktreeCreatedBySupersetMap.get(workspace.worktreeId) ?? null)
+						createdBySubsuperset: workspace.worktreeId
+							? (worktreeCreatedBySubsupersetMap.get(workspace.worktreeId) ??
+								null)
 							: null,
 					};
 

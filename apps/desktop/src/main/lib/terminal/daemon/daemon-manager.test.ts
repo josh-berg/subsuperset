@@ -171,10 +171,6 @@ mock.module("../../terminal-host/client", () => ({
 	disposeTerminalHostClient: () => {},
 }));
 
-mock.module("main/lib/analytics", () => ({
-	track: () => {},
-}));
-
 mock.module("../env", () => ({
 	buildTerminalEnv: () => ({}),
 	getDefaultShell: () => "/bin/zsh",
@@ -195,7 +191,7 @@ mock.module("main/lib/local-db", () => ({
 	},
 }));
 
-mock.module("@superset/local-db", () => ({
+mock.module("@subsuperset/local-db", () => ({
 	workspaces: { id: "id" },
 }));
 

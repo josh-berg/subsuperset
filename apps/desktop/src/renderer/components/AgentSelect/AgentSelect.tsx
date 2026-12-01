@@ -5,7 +5,7 @@ import {
 	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@subsuperset/ui/select";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	getPresetIcon,

@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { HiArrowLeft } from "react-icons/hi2";

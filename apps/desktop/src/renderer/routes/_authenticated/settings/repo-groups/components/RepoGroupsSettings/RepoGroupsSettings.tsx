@@ -1,4 +1,4 @@
-import type { SelectRepoGroup } from "@superset/local-db";
+import type { SelectRepoGroup } from "@subsuperset/local-db";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -8,9 +8,9 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+} from "@subsuperset/ui/alert-dialog";
+import { Button } from "@subsuperset/ui/button";
+import { Input } from "@subsuperset/ui/input";
 import { useState } from "react";
 import { LuLayers, LuPencil, LuPlus, LuTrash2, LuX } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";

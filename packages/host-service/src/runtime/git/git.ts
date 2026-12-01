@@ -1,4 +1,4 @@
-import { USER_GIT_ENV_SIMPLE_GIT_OPTIONS } from "@superset/shared/simple-git-options";
+import { USER_GIT_ENV_SIMPLE_GIT_OPTIONS } from "@subsuperset/shared/simple-git-options";
 import simpleGit from "simple-git";
 
 import type { GitCredentialProvider, GitFactory } from "./types";

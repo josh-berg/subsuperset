@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import type { ErrorInfo, ReactNode } from "react";
 import { Component } from "react";
 

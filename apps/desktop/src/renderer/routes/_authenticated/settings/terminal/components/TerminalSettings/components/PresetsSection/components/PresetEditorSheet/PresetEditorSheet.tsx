@@ -1,17 +1,17 @@
-import type { ExecutionMode, TerminalPreset } from "@superset/local-db";
-import { Alert, AlertDescription } from "@superset/ui/alert";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
+import type { ExecutionMode, TerminalPreset } from "@subsuperset/local-db";
+import { Alert, AlertDescription } from "@subsuperset/ui/alert";
+import { Button } from "@subsuperset/ui/button";
+import { Checkbox } from "@subsuperset/ui/checkbox";
+import { Input } from "@subsuperset/ui/input";
+import { Label } from "@subsuperset/ui/label";
+import { RadioGroup, RadioGroupItem } from "@subsuperset/ui/radio-group";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@subsuperset/ui/select";
 import {
 	Sheet,
 	SheetContent,
@@ -19,7 +19,7 @@ import {
 	SheetFooter,
 	SheetHeader,
 	SheetTitle,
-} from "@superset/ui/sheet";
+} from "@subsuperset/ui/sheet";
 import { useMemo } from "react";
 import { HiExclamationTriangle, HiOutlineFolderOpen } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";

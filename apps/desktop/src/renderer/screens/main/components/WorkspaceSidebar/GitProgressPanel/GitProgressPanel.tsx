@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@subsuperset/ui/utils";
 import { useEffect, useRef, useState } from "react";
 import { LuArrowDown } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";

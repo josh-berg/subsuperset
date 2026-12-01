@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@subsuperset/ui/utils";
 import type { SidebarTab } from "renderer/stores/workspace-sidebar-state";
 
 interface SidebarTabsProps {

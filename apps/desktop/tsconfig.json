@@ -1,5 +1,5 @@
 {
-	"extends": "@superset/typescript/electron.json",
+	"extends": "@subsuperset/typescript/electron.json",
 	"compilerOptions": {
 		"types": ["bun"],
 		"baseUrl": ".",

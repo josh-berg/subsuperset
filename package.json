@@ -1,5 +1,5 @@
 {
-	"name": "@superset/repo",
+	"name": "@subsuperset/repo",
 	"version": "0.0.0",
 	"repository": {
 		"type": "git"
@@ -10,18 +10,17 @@
 		"sherif": "^1.10.0",
 		"turbo": "2.8.7"
 	},
-	"description": "Superset Monorepo",
-	"homepage": "https://superset.sh",
+	"description": "Subsuperset Monorepo",
 	"license": "Elastic-2.0",
 	"packageManager": "bun@1.3.11",
 	"private": true,
 	"scripts": {
-		"dev": "turbo run dev --filter=@superset/desktop",
+		"dev": "turbo run dev --filter=@subsuperset/desktop",
 		"dev:all": "turbo dev",
 		"dev:caddy": "dotenv -- caddy run --config Caddyfile",
-		"dev:docs": "turbo dev --filter=@superset/docs",
-		"dev:marketing": "turbo dev --filter=@superset/marketing --filter=@superset/docs",
-		"build": "turbo build --filter=@superset/desktop",
+		"dev:docs": "turbo dev --filter=@subsuperset/docs",
+		"dev:marketing": "turbo dev --filter=@subsuperset/marketing --filter=@subsuperset/docs",
+		"build": "turbo build --filter=@subsuperset/desktop",
 		"test": "turbo test",
 		"lint": "./scripts/lint.sh",
 		"check:desktop-git-env": "./scripts/check-desktop-git-env.sh",

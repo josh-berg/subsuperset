@@ -1,24 +1,12 @@
-import { COMPANY } from "@superset/shared/constants";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuSeparator,
 	DropdownMenuShortcut,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@subsuperset/ui/dropdown-menu";
 import { useNavigate } from "@tanstack/react-router";
-import { FaDiscord, FaGithub, FaXTwitter } from "react-icons/fa6";
-import {
-	HiOutlineBookOpen,
-	HiOutlineChatBubbleLeftRight,
-	HiOutlineCog6Tooth,
-	HiOutlineEnvelope,
-} from "react-icons/hi2";
-import { IoBugOutline } from "react-icons/io5";
+import { HiOutlineCog6Tooth } from "react-icons/hi2";
 import { LuKeyboard } from "react-icons/lu";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 
@@ -31,7 +19,7 @@ export function OrganizationDropdown({
 	const settingsHotkey = useHotkeyDisplay("OPEN_SETTINGS").text;
 	const shortcutsHotkey = useHotkeyDisplay("SHOW_HOTKEYS").text;
 
-	function openExternal(url: string): void {
+	function _openExternal(url: string): void {
 		window.open(url, "_blank");
 	}
 
@@ -88,42 +76,6 @@ export function OrganizationDropdown({
 						<DropdownMenuShortcut>{shortcutsHotkey}</DropdownMenuShortcut>
 					)}
 				</DropdownMenuItem>
-
-				<DropdownMenuSeparator />
-
-				<DropdownMenuItem onClick={() => openExternal(COMPANY.DOCS_URL)}>
-					<HiOutlineBookOpen className="h-4 w-4" />
-					Documentation
-				</DropdownMenuItem>
-				<DropdownMenuItem
-					onClick={() => openExternal(COMPANY.REPORT_ISSUE_URL)}
-				>
-					<IoBugOutline className="h-4 w-4" />
-					Report Issue
-				</DropdownMenuItem>
-				<DropdownMenuSub>
-					<DropdownMenuSubTrigger>
-						<HiOutlineChatBubbleLeftRight className="h-4 w-4" />
-						Contact Us
-					</DropdownMenuSubTrigger>
-					<DropdownMenuSubContent sideOffset={8} className="w-56">
-						<DropdownMenuItem onClick={() => openExternal(COMPANY.GITHUB_URL)}>
-							<FaGithub className="h-4 w-4" />
-							GitHub
-						</DropdownMenuItem>
-						<DropdownMenuItem onClick={() => openExternal(COMPANY.DISCORD_URL)}>
-							<FaDiscord className="h-4 w-4" />
-							Discord
-						</DropdownMenuItem>
-						<DropdownMenuItem onClick={() => openExternal(COMPANY.X_URL)}>
-							<FaXTwitter className="h-4 w-4" />X
-						</DropdownMenuItem>
-						<DropdownMenuItem onClick={() => openExternal(COMPANY.MAIL_TO)}>
-							<HiOutlineEnvelope className="h-4 w-4" />
-							Email
-						</DropdownMenuItem>
-					</DropdownMenuSubContent>
-				</DropdownMenuSub>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

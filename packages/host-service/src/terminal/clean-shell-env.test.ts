@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { parseEnvOutput } from "./clean-shell-env";
 
-const DELIMITER = "__SUPERSET_SHELL_ENV__";
+const DELIMITER = "__SUBSUPERSET_SHELL_ENV__";
 
 function withDelimiters(body: string): string {
 	return `${DELIMITER}\n${body}\n${DELIMITER}`;

@@ -5,26 +5,26 @@ import {
 	type AgentPresetOverrideEnvelope,
 	agentCustomDefinitionSchema,
 	agentPresetOverrideEnvelopeSchema,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import {
 	type AgentDefinition,
 	type AgentDefinitionId,
 	BUILTIN_AGENT_DEFINITIONS,
 	type TerminalAgentDefinition,
-} from "@superset/shared/agent-catalog";
-import type { TaskInput } from "@superset/shared/agent-command";
-import { createTerminalAgentDefinition } from "@superset/shared/agent-definition";
+} from "@subsuperset/shared/agent-catalog";
+import type { TaskInput } from "@subsuperset/shared/agent-command";
+import { createTerminalAgentDefinition } from "@subsuperset/shared/agent-definition";
 import {
 	buildPromptCommandString,
 	buildPromptFileCommandString,
 	type PromptTransport,
-} from "@superset/shared/agent-prompt-launch";
+} from "@subsuperset/shared/agent-prompt-launch";
 import {
 	DEFAULT_TERMINAL_TASK_PROMPT_TEMPLATE,
 	getSupportedTaskPromptVariables,
 	renderTaskPromptTemplate,
 	validateTaskPromptTemplate,
-} from "@superset/shared/agent-prompt-template";
+} from "@subsuperset/shared/agent-prompt-template";
 
 const TERMINAL_OVERRIDE_FIELDS = [
 	"enabled",
@@ -514,4 +514,4 @@ export function resetAgentPresetOverride({
 export function resetAllAgentPresetOverrides(): AgentPresetOverrideEnvelope {
 	return EMPTY_AGENT_PRESET_OVERRIDE_ENVELOPE;
 }
-export type { AgentDefinitionId } from "@superset/shared/agent-catalog";
+export type { AgentDefinitionId } from "@subsuperset/shared/agent-catalog";

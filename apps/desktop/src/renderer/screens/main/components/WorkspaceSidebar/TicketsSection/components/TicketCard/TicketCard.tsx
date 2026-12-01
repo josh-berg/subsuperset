@@ -4,8 +4,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@subsuperset/ui/dropdown-menu";
+import { cn } from "@subsuperset/ui/utils";
 import { useContext, useEffect, useRef, useState } from "react";
 import { LuChevronRight, LuEllipsis, LuPlus } from "react-icons/lu";
 import { useTicketActions } from "renderer/react-query/workspaces";

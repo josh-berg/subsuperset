@@ -1,5 +1,5 @@
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
+import { Button } from "@subsuperset/ui/button";
+import { Label } from "@subsuperset/ui/label";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 interface WorktreeLocationPickerProps {
@@ -14,7 +14,9 @@ interface WorktreeLocationPickerProps {
 
 export function useDefaultWorktreePath() {
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
-	return homeDir ? `${homeDir}/.superset/worktrees` : "~/.superset/worktrees";
+	return homeDir
+		? `${homeDir}/.subsuperset/worktrees`
+		: "~/.subsuperset/worktrees";
 }
 
 export function WorktreeLocationPicker({

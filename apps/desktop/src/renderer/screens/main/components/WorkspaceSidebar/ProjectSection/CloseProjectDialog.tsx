@@ -6,10 +6,10 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
-import { Label } from "@superset/ui/label";
+} from "@subsuperset/ui/alert-dialog";
+import { Button } from "@subsuperset/ui/button";
+import { Checkbox } from "@subsuperset/ui/checkbox";
+import { Label } from "@subsuperset/ui/label";
 import { useState } from "react";
 import { LuGitBranch, LuTriangleAlert } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";

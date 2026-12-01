@@ -4,8 +4,8 @@ import {
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { cn } from "@superset/ui/utils";
+} from "@subsuperset/ui/select";
+import { cn } from "@subsuperset/ui/utils";
 import { HiCheck } from "react-icons/hi2";
 import { getTerminalColors, type Theme } from "shared/themes";
 

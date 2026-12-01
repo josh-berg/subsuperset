@@ -1,5 +1,5 @@
-import { workspaceTrpc } from "@superset/workspace-client";
-import type { FsEntry, FsEntryKind } from "@superset/workspace-fs/client";
+import { workspaceTrpc } from "@subsuperset/workspace-client";
+import type { FsEntry, FsEntryKind } from "@subsuperset/workspace-fs/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWorkspaceEvent } from "../useWorkspaceEvent";
 

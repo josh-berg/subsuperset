@@ -1,8 +1,8 @@
-import type { TaskInput } from "@superset/shared/agent-command";
+import type { TaskInput } from "@subsuperset/shared/agent-command";
 import type {
 	AgentLaunchRequest,
 	AgentLaunchSource,
-} from "@superset/shared/agent-launch";
+} from "@subsuperset/shared/agent-launch";
 import {
 	type AgentDefinitionId,
 	buildFileCommandFromAgentConfig,
@@ -108,7 +108,7 @@ export function buildPromptAgentLaunchRequest({
 				}
 
 				usedFilenames.add(filename);
-				return `- .superset/attachments/${filename}`;
+				return `- .subsuperset/attachments/${filename}`;
 			})
 			.join("\n");
 		// If prompt exists, prepend it; otherwise just use file list
@@ -166,7 +166,7 @@ export function buildTaskAgentLaunchRequest({
 	);
 	const taskPromptFileName = `task-${task.slug}.md`;
 	const command = buildFileCommandFromAgentConfig({
-		filePath: `.superset/${taskPromptFileName}`,
+		filePath: `.subsuperset/${taskPromptFileName}`,
 		config: terminalConfig,
 	});
 

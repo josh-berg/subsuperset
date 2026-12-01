@@ -16,11 +16,11 @@ import {
 	JwtApiAuthProvider,
 	LocalGitCredentialProvider,
 	PskHostAuthProvider,
-} from "@superset/host-service";
+} from "@subsuperset/host-service";
 import {
 	initTerminalBaseEnv,
 	resolveTerminalBaseEnv,
-} from "@superset/host-service/terminal-env";
+} from "@subsuperset/host-service/terminal-env";
 import {
 	HOST_SERVICE_PROTOCOL_VERSION,
 	removeManifest,

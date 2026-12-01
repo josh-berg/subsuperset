@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // Matches the temp name `removeWorktree` renames a worktree to before the
 // background `rm -rf`. If the app quits mid-delete the directory is orphaned.
-export const DELETE_TEMP_PREFIX = ".superset-delete-";
+export const DELETE_TEMP_PREFIX = ".subsuperset-delete-";
 
 export async function findOrphanedDeleteDirs(
 	parentDirs: Iterable<string>,

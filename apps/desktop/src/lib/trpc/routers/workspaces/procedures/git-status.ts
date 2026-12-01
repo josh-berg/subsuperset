@@ -3,8 +3,8 @@ import type {
 	GitHubStatus,
 	SelectProject,
 	SelectWorkspace,
-} from "@superset/local-db";
-import { projects, workspaces, worktrees } from "@superset/local-db";
+} from "@subsuperset/local-db";
+import { projects, workspaces, worktrees } from "@subsuperset/local-db";
 import { observable } from "@trpc/server/observable";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import {

@@ -22,7 +22,7 @@ import {
 	keymap,
 	lineNumbers,
 } from "@codemirror/view";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@subsuperset/ui/utils";
 import { type MutableRefObject, useEffect, useRef } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { replaceEditorDocument } from "renderer/lib/replaceEditorDocument";

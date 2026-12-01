@@ -1,13 +1,13 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+} from "@subsuperset/ui/dialog";
+import { Input } from "@subsuperset/ui/input";
+import { Label } from "@subsuperset/ui/label";
 import { useEffect, useState } from "react";
 
 interface SetAbbreviationDialogProps {

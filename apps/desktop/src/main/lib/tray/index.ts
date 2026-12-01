@@ -220,7 +220,7 @@ function updateTrayMenu(): void {
 		},
 		{ type: "separator" },
 		{
-			label: "Open Superset",
+			label: "Open Subsuperset",
 			click: focusMainWindow,
 		},
 		{
@@ -269,7 +269,7 @@ export function initTray(): void {
 		}
 
 		tray = new Tray(icon);
-		tray.setToolTip("Superset");
+		tray.setToolTip("Subsuperset");
 
 		updateTrayMenu();
 

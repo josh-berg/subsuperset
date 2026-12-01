@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { chmodSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import * as schema from "@superset/local-db";
+import * as schema from "@subsuperset/local-db";
 
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -9,15 +9,15 @@ import { app } from "electron";
 import { validate as uuidValidate, version as uuidVersion } from "uuid";
 import { env } from "../../env.main";
 import {
-	ensureSupersetHomeDirExists,
-	SUPERSET_HOME_DIR,
-	SUPERSET_SENSITIVE_FILE_MODE,
+	ensureSubsupersetHomeDirExists,
+	SUBSUPERSET_HOME_DIR,
+	SUBSUPERSET_SENSITIVE_FILE_MODE,
 } from "../app-environment";
 import { runMigrations } from "./runMigrations";
 
-const DB_PATH = join(SUPERSET_HOME_DIR, "local.db");
+const DB_PATH = join(SUBSUPERSET_HOME_DIR, "local.db");
 
-ensureSupersetHomeDirExists();
+ensureSubsupersetHomeDirExists();
 
 /**
  * Gets the migrations directory path.
@@ -77,7 +77,7 @@ const migrationsFolder = getMigrationsDirectory();
 
 const sqlite = new Database(DB_PATH);
 try {
-	chmodSync(DB_PATH, SUPERSET_SENSITIVE_FILE_MODE);
+	chmodSync(DB_PATH, SUBSUPERSET_SENSITIVE_FILE_MODE);
 } catch {
 	// Best-effort; directory permissions should still protect the DB.
 }

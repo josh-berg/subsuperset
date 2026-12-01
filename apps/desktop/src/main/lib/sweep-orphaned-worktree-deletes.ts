@@ -1,9 +1,9 @@
 import { dirname } from "node:path";
-import { worktrees } from "@superset/local-db";
+import { worktrees } from "@subsuperset/local-db";
 import { sweepOrphanedDeletes } from "lib/trpc/routers/workspaces/utils/sweep-orphaned-deletes";
 import { localDb } from "./local-db";
 
-/** Remove `.superset-delete-*` dirs left beside tracked worktrees by an interrupted delete. */
+/** Remove `.subsuperset-delete-*` dirs left beside tracked worktrees by an interrupted delete. */
 export async function sweepOrphanedWorktreeDeletes(): Promise<void> {
 	try {
 		const parents = localDb

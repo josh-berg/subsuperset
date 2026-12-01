@@ -1,12 +1,7 @@
-import { COMPANY } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
+import { Button } from "@subsuperset/ui/button";
+import { toast } from "@subsuperset/ui/sonner";
 import { type ChangeEvent, useRef, useState } from "react";
-import {
-	HiOutlineArrowDownTray,
-	HiOutlineArrowTopRightOnSquare,
-	HiOutlineArrowUpTray,
-} from "react-icons/hi2";
+import { HiOutlineArrowDownTray, HiOutlineArrowUpTray } from "react-icons/hi2";
 import {
 	SYSTEM_THEME_ID,
 	useSetSystemThemePreference,
@@ -125,7 +120,7 @@ export function ThemeSection() {
 			name: "My Custom Theme",
 			type: baseTheme.type,
 			author: "You",
-			description: "Custom Superset theme",
+			description: "Custom Subsuperset theme",
 			ui: baseTheme.ui,
 			terminal: getTerminalColors(baseTheme),
 		};
@@ -136,7 +131,7 @@ export function ThemeSection() {
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
-		link.download = "superset-theme-base.json";
+		link.download = "subsuperset-theme-base.json";
 		link.click();
 		URL.revokeObjectURL(url);
 	};
@@ -146,26 +141,6 @@ export function ThemeSection() {
 			<div className="mb-4 flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<h3 className="text-sm font-medium">Theme</h3>
-					<div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-						<a
-							href={`${COMPANY.MARKETING_URL}/marketplace/themes`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1 hover:text-foreground hover:underline"
-						>
-							Marketplace
-							<HiOutlineArrowTopRightOnSquare className="h-3 w-3" />
-						</a>
-						<a
-							href={`${COMPANY.DOCS_URL}/custom-themes`}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1 hover:text-foreground hover:underline"
-						>
-							Docs
-							<HiOutlineArrowTopRightOnSquare className="h-3 w-3" />
-						</a>
-					</div>
 				</div>
 				<div className="flex flex-wrap items-center gap-2 justify-end">
 					<input

@@ -1,4 +1,4 @@
-import { alert } from "@superset/ui/atoms/Alert";
+import { alert } from "@subsuperset/ui/atoms/Alert";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 
 async function isAnyRunning(paneIds: string[]): Promise<boolean> {

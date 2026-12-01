@@ -1,6 +1,5 @@
-import { projects, workspaces, worktrees } from "@superset/local-db";
+import { projects, workspaces, worktrees } from "@subsuperset/local-db";
 import { and, eq, isNull, not } from "drizzle-orm";
-import { track } from "main/lib/analytics";
 import { localDb } from "main/lib/local-db";
 import { workspaceInitManager } from "main/lib/workspace-init-manager";
 import { z } from "zod";
@@ -36,7 +35,10 @@ import {
 	worktreeExists,
 } from "../utils/git";
 import { resolveWorktreePath } from "../utils/resolve-worktree-path";
-import { copySupersetConfigToWorktree, loadSetupConfig } from "../utils/setup";
+import {
+	copySubsupersetConfigToWorktree,
+	loadSetupConfig,
+} from "../utils/setup";
 import {
 	createWorkspaceFromExternalWorktree,
 	createWorkspaceFromWorktree,
@@ -107,14 +109,6 @@ function handleExistingWorktree({
 	});
 
 	activateProject(project);
-
-	track("workspace_opened", {
-		workspace_id: workspace.id,
-		project_id: project.id,
-		type: "worktree",
-		source: "pr",
-		pr_number: prInfo.number,
-	});
 
 	const setupConfig = loadSetupConfig({
 		mainRepoPath: project.mainRepoPath,
@@ -195,7 +189,7 @@ async function handleNewWorktree({
 			branch: localBranchName,
 			baseBranch: compareBaseBranch,
 			gitStatus: null,
-			createdBySuperset: true,
+			createdBySubsuperset: true,
 		})
 		.returning()
 		.get();
@@ -208,16 +202,6 @@ async function handleNewWorktree({
 	});
 
 	activateProject(project);
-
-	track("workspace_created", {
-		workspace_id: workspace.id,
-		project_id: project.id,
-		branch: localBranchName,
-		base_branch: compareBaseBranch,
-		source: "pr",
-		pr_number: prInfo.number,
-		is_fork: prInfo.isCrossRepository,
-	});
 
 	await setBranchBaseConfig({
 		repoPath: project.mainRepoPath,
@@ -455,7 +439,7 @@ export const createCreateProcedures = () => {
 						branch,
 						baseBranch: compareBaseBranch,
 						gitStatus: null,
-						createdBySuperset: true,
+						createdBySubsuperset: true,
 					})
 					.returning()
 					.get();
@@ -478,14 +462,6 @@ export const createCreateProcedures = () => {
 
 				setLastActiveWorkspace(workspace.id);
 				activateProject(project);
-
-				track("workspace_created", {
-					workspace_id: workspace.id,
-					project_id: project.id,
-					branch: branch,
-					base_branch: compareBaseBranch,
-					use_existing_branch: input.useExistingBranch ?? false,
-				});
 
 				await setBranchBaseConfig({
 					repoPath: project.mainRepoPath,
@@ -622,13 +598,6 @@ export const createCreateProcedures = () => {
 
 				if (!wasExisting) {
 					activateProject(project);
-
-					track("workspace_opened", {
-						workspace_id: workspace.id,
-						project_id: project.id,
-						type: "branch",
-						was_existing: false,
-					});
 				}
 
 				return {
@@ -702,12 +671,6 @@ export const createCreateProcedures = () => {
 					mainRepoPath: project.mainRepoPath,
 					worktreePath: worktree.path,
 					projectId: project.id,
-				});
-
-				track("workspace_opened", {
-					workspace_id: workspace.id,
-					project_id: project.id,
-					type: "worktree",
 				});
 
 				return {
@@ -881,7 +844,7 @@ export const createCreateProcedures = () => {
 								behind: 0,
 								lastRefreshed: Date.now(),
 							},
-							createdBySuperset: false, // External worktree
+							createdBySubsuperset: false, // External worktree
 						})
 						.returning()
 						.get();
@@ -906,16 +869,12 @@ export const createCreateProcedures = () => {
 						isExplicit: false,
 					});
 
-					copySupersetConfigToWorktree(project.mainRepoPath, ext.path);
+					copySubsupersetConfigToWorktree(project.mainRepoPath, ext.path);
 					imported++;
 				}
 
 				if (imported > 0) {
 					activateProject(project);
-					track("workspaces_bulk_imported", {
-						project_id: project.id,
-						imported_count: imported,
-					});
 				}
 
 				return { imported };

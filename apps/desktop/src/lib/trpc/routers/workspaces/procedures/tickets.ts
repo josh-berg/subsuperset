@@ -1,4 +1,4 @@
-import { tickets, workspaces } from "@superset/local-db";
+import { tickets, workspaces } from "@subsuperset/local-db";
 import { asc, eq, inArray } from "drizzle-orm";
 import { localDb } from "main/lib/local-db";
 import { z } from "zod";

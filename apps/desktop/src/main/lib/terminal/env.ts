@@ -364,7 +364,7 @@ const ALLOWED_ENV_VARS = new Set([
  * These are checked after exact matches fail.
  */
 const ALLOWED_PREFIXES = [
-	"SUPERSET_", // Our own metadata vars
+	"SUBSUPERSET_", // Our own metadata vars
 	"LC_", // Locale settings
 ];
 
@@ -394,7 +394,7 @@ function hasAllowedPrefix(key: string, isWindows: boolean): boolean {
 
 /**
  * Build a safe environment by only including allowlisted variables.
- * This prevents Superset app secrets and build-time config from leaking to terminals.
+ * This prevents Subsuperset app secrets and build-time config from leaking to terminals.
  *
  * Threat model: Prevent app secrets (DATABASE_URL, API keys from .env) from leaking.
  * User shell config vars (proxy, tool paths) are intentionally allowed so terminals
@@ -488,28 +488,29 @@ export function buildTerminalEnv(params: {
 	const terminalEnv: Record<string, string> = {
 		...baseEnv,
 		...shellEnv,
-		TERM_PROGRAM: "Superset",
+		TERM_PROGRAM: "Subsuperset",
 		TERM_PROGRAM_VERSION: process.env.npm_package_version || "1.0.0",
 		COLORTERM: "truecolor",
 		COLORFGBG: colorFgBg,
 		LANG: locale,
-		SUPERSET_PANE_ID: paneId,
-		SUPERSET_TAB_ID: tabId,
-		SUPERSET_WORKSPACE_ID: workspaceId,
-		SUPERSET_WORKSPACE_NAME: workspaceName || "",
-		SUPERSET_WORKSPACE_PATH: workspacePath || "",
-		SUPERSET_ROOT_PATH: rootPath || "",
-		SUPERSET_BRANCH_NAME: branchName || "",
-		SUPERSET_REPO_NAME: repoName || "",
-		SUPERSET_PROJECT_NAME: projectName || "",
-		SUPERSET_FEATURE_PROJECT_NAME: featureProjectName || "",
+		SUBSUPERSET_PANE_ID: paneId,
+		SUBSUPERSET_TAB_ID: tabId,
+		SUBSUPERSET_WORKSPACE_ID: workspaceId,
+		SUBSUPERSET_WORKSPACE_NAME: workspaceName || "",
+		SUBSUPERSET_WORKSPACE_PATH: workspacePath || "",
+		SUBSUPERSET_ROOT_PATH: rootPath || "",
+		SUBSUPERSET_BRANCH_NAME: branchName || "",
+		SUBSUPERSET_REPO_NAME: repoName || "",
+		SUBSUPERSET_PROJECT_NAME: projectName || "",
+		SUBSUPERSET_FEATURE_PROJECT_NAME: featureProjectName || "",
 		// Use the actual bound port so hooks reach the server even after a
 		// startup port-fallback (see runtimeNotificationPort).
-		SUPERSET_PORT: String(runtimeNotificationPort),
+		SUBSUPERSET_PORT: String(runtimeNotificationPort),
 		// Environment identifier for dev/prod separation
-		SUPERSET_ENV: env.NODE_ENV === "development" ? "development" : "production",
+		SUBSUPERSET_ENV:
+			env.NODE_ENV === "development" ? "development" : "production",
 		// Hook protocol version for forward compatibility
-		SUPERSET_HOOK_VERSION: HOOK_PROTOCOL_VERSION,
+		SUBSUPERSET_HOOK_VERSION: HOOK_PROTOCOL_VERSION,
 	};
 
 	delete terminalEnv.GOOGLE_API_KEY;

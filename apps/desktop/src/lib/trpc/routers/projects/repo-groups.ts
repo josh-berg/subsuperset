@@ -1,4 +1,4 @@
-import { repoGroups } from "@superset/local-db";
+import { repoGroups } from "@subsuperset/local-db";
 import { TRPCError } from "@trpc/server";
 import { desc, eq } from "drizzle-orm";
 import { localDb } from "main/lib/local-db";

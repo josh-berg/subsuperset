@@ -11,7 +11,6 @@ export const SETTING_ITEM_ID = {
 
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
 	BEHAVIOR_CONFIRM_QUIT: "behavior-confirm-quit",
-	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 	BEHAVIOR_FILE_OPEN_MODE: "behavior-file-open-mode",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_OPEN_LINKS_IN_APP: "behavior-open-links-in-app",
@@ -238,24 +237,6 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"username",
 			"feat",
 			"custom",
-		],
-	},
-	{
-		id: SETTING_ITEM_ID.BEHAVIOR_TELEMETRY,
-		section: "behavior",
-		title: "Send anonymous usage data",
-		description: "Help improve Superset by sending anonymous usage data",
-		keywords: [
-			"telemetry",
-			"analytics",
-			"tracking",
-			"privacy",
-			"data",
-			"usage",
-			"anonymous",
-			"metrics",
-			"opt out",
-			"disable",
 		],
 	},
 	{
@@ -562,7 +543,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.PROJECT_IMPORT_WORKTREES,
 		section: "project",
 		title: "Import Worktrees",
-		description: "Import existing worktrees from disk into Superset",
+		description: "Import existing worktrees from disk into Subsuperset",
 		keywords: [
 			"project",
 			"import",

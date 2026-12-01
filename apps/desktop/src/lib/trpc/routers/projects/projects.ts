@@ -10,12 +10,11 @@ import {
 	workspaceSections,
 	workspaces,
 	worktrees,
-} from "@superset/local-db";
+} from "@subsuperset/local-db";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, inArray, isNotNull, isNull, not } from "drizzle-orm";
 import type { BrowserWindow } from "electron";
 import { dialog } from "electron";
-import { track } from "main/lib/analytics";
 import { localDb } from "main/lib/local-db";
 import {
 	deleteProjectIcon,
@@ -254,14 +253,6 @@ async function ensureMainWorkspace(project: Project): Promise<void> {
 
 	if (!wasExisting) {
 		activateProject(project);
-
-		track("workspace_opened", {
-			workspace_id: workspace.id,
-			project_id: project.id,
-			type: "branch",
-			was_existing: false,
-			auto_created: true,
-		});
 	}
 }
 
@@ -1160,11 +1151,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 					const project = upsertProject(mainRepoPath, defaultBranch);
 					await ensureMainWorkspace(project);
 
-					track("project_opened", {
-						project_id: project.id,
-						method: "open",
-					});
-
 					outcomes.push({ status: "success", project });
 				} catch (gitError) {
 					if (gitError instanceof NotGitRepoError) {
@@ -1232,11 +1218,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 				const project = upsertProject(mainRepoPath, defaultBranch);
 				await ensureMainWorkspace(project);
 
-				track("project_opened", {
-					project_id: project.id,
-					method: "drop",
-				});
-
 				return {
 					canceled: false,
 					project,
@@ -1250,11 +1231,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 
 				const project = upsertProject(input.path, defaultBranch);
 				await ensureMainWorkspace(project);
-
-				track("project_opened", {
-					project_id: project.id,
-					method: "init",
-				});
 
 				return { project };
 			}),
@@ -1328,8 +1304,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 					.get();
 
 				await ensureGitlessWorkspace(project);
-
-				track("project_opened", { project_id: project.id, method: "gitless" });
 
 				return { canceled: false as const, project };
 			}),
@@ -1420,11 +1394,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 								lastOpenedAt: Date.now(),
 							});
 
-							track("project_opened", {
-								project_id: existingProject.id,
-								method: "clone",
-							});
-
 							return {
 								canceled: false as const,
 								success: true as const,
@@ -1446,11 +1415,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 							const defaultBranch = await getDefaultBranch(clonePath);
 							const project = upsertProject(clonePath, defaultBranch);
 							await ensureMainWorkspace(project);
-
-							track("project_opened", {
-								project_id: project.id,
-								method: "clone",
-							});
 
 							return {
 								canceled: false as const,
@@ -1486,11 +1450,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 
 					// Auto-create main workspace if it doesn't exist
 					await ensureMainWorkspace(project);
-
-					track("project_opened", {
-						project_id: project.id,
-						method: "clone",
-					});
 
 					return {
 						canceled: false as const,
@@ -1547,11 +1506,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 					}
 					const project = upsertProject(repoPath, defaultBranch);
 					await ensureMainWorkspace(project);
-
-					track("project_opened", {
-						project_id: project.id,
-						method: "create_empty",
-					});
 
 					return {
 						canceled: false as const,
@@ -1935,8 +1889,6 @@ export const createProjectsRouter = (getWindow: () => BrowserWindow | null) => {
 					totalFailed > 0
 						? `${totalFailed} terminal process(es) may still be running`
 						: undefined;
-
-				track("project_closed", { project_id: input.id });
 
 				// Delete files from disk if requested
 				if (input.deleteFromDisk && project.isFeatureProject) {

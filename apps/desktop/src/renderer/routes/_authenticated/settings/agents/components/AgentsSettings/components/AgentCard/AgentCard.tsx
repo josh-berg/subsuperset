@@ -1,6 +1,6 @@
-import { Card, CardContent } from "@superset/ui/card";
-import { Collapsible, CollapsibleContent } from "@superset/ui/collapsible";
-import { toast } from "@superset/ui/sonner";
+import { Card, CardContent } from "@subsuperset/ui/card";
+import { Collapsible, CollapsibleContent } from "@subsuperset/ui/collapsible";
+import { toast } from "@subsuperset/ui/sonner";
 import { useMemo, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import type {

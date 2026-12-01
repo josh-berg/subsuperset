@@ -8,7 +8,7 @@
  * DO NOT spread ...process.env here - that only works in main process.
  *
  * For main-process-only env vars (API URLs, etc.), use src/main/env.main.ts
- * For renderer-only env vars (PostHog, etc.), use src/renderer/env.renderer.ts
+ * For renderer-only env vars (build-time values), use src/renderer/env.renderer.ts
  */
 import { z } from "zod/v4";
 
@@ -20,7 +20,7 @@ const envSchema = z.object({
 	DESKTOP_VITE_PORT: z.coerce.number().default(5173),
 	DESKTOP_NOTIFICATIONS_PORT: z.coerce.number().default(51741),
 	// Workspace name for instance isolation
-	SUPERSET_WORKSPACE_NAME: z.string().default("superset"),
+	SUBSUPERSET_WORKSPACE_NAME: z.string().default("subsuperset"),
 });
 
 /**
@@ -34,12 +34,12 @@ export const env = envSchema.parse({
 	NODE_ENV: process.env.NODE_ENV,
 	DESKTOP_VITE_PORT: process.env.DESKTOP_VITE_PORT,
 	DESKTOP_NOTIFICATIONS_PORT: process.env.DESKTOP_NOTIFICATIONS_PORT,
-	SUPERSET_WORKSPACE_NAME: process.env.SUPERSET_WORKSPACE_NAME,
+	SUBSUPERSET_WORKSPACE_NAME: process.env.SUBSUPERSET_WORKSPACE_NAME,
 });
 
 export function getWorkspaceName(): string | undefined {
-	const name = env.SUPERSET_WORKSPACE_NAME;
-	if (name === "superset") return undefined;
+	const name = env.SUBSUPERSET_WORKSPACE_NAME;
+	if (name === "subsuperset") return undefined;
 	return name
 		.toLowerCase()
 		.replace(/[^a-z0-9-]/g, "-")

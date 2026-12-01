@@ -1,4 +1,4 @@
-import { type SelectProject, workspaces } from "@superset/local-db";
+import { type SelectProject, workspaces } from "@subsuperset/local-db";
 import { localDb } from "main/lib/local-db";
 import {
 	activateProject,

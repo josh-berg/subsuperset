@@ -28,7 +28,7 @@ export function getPreviewNoPromptCommand(preset: ResolvedAgentConfig): string {
 export function getPreviewTaskCommand(preset: ResolvedAgentConfig): string {
 	return (
 		buildFileCommandFromAgentConfig({
-			filePath: `.superset/task-${SAMPLE_TASK.slug}.md`,
+			filePath: `.subsuperset/task-${SAMPLE_TASK.slug}.md`,
 			config: preset,
 		}) ?? "No prompt-capable command configured."
 	);

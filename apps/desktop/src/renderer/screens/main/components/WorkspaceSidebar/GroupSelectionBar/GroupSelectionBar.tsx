@@ -1,4 +1,4 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@subsuperset/ui/button";
 import { LuTicket } from "react-icons/lu";
 import { useTicketActions } from "renderer/react-query/workspaces";
 import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection";

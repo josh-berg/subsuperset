@@ -44,10 +44,12 @@ const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 		asarUnpackGlobs: ["**/node_modules/node-pty/**/*"],
 	},
 	{
-		specifier: "@superset/macos-process-metrics",
-		materialize: ["@superset/macos-process-metrics"],
-		packagedCopies: [copyWholeModule("@superset/macos-process-metrics")],
-		asarUnpackGlobs: ["**/node_modules/@superset/macos-process-metrics/**/*"],
+		specifier: "@subsuperset/macos-process-metrics",
+		materialize: ["@subsuperset/macos-process-metrics"],
+		packagedCopies: [copyWholeModule("@subsuperset/macos-process-metrics")],
+		asarUnpackGlobs: [
+			"**/node_modules/@subsuperset/macos-process-metrics/**/*",
+		],
 	},
 	{
 		specifier: "@ast-grep/napi",

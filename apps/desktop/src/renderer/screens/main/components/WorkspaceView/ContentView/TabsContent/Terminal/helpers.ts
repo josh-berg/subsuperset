@@ -1,5 +1,5 @@
-import { KITTY_KEYBOARD_DISARM_SEQUENCE } from "@superset/shared/leaked-input-mode-reclaim";
-import { toast } from "@superset/ui/sonner";
+import { KITTY_KEYBOARD_DISARM_SEQUENCE } from "@subsuperset/shared/leaked-input-mode-reclaim";
+import { toast } from "@subsuperset/ui/sonner";
 import { ClipboardAddon } from "@xterm/addon-clipboard";
 import { FitAddon } from "@xterm/addon-fit";
 import { ImageAddon } from "@xterm/addon-image";

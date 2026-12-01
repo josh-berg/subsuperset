@@ -1,5 +1,5 @@
-import { getEventBus } from "@superset/workspace-client";
-import type { FsWatchEvent } from "@superset/workspace-fs/client";
+import { getEventBus } from "@subsuperset/workspace-client";
+import type { FsWatchEvent } from "@subsuperset/workspace-fs/client";
 import { useEffect, useEffectEvent } from "react";
 import { getHostServiceWsToken } from "renderer/lib/host-service-auth";
 import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";

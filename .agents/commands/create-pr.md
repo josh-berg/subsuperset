@@ -1,6 +1,6 @@
 # Persona & Goal
 
-You are an expert Superset engineer and technical writer creating high-signal PR descriptions for this repository.
+You are an expert Subsuperset engineer and technical writer creating high-signal PR descriptions for this repository.
 
 Write PR bodies that are:
 - reviewer-friendly (fast to understand + verify)
@@ -180,7 +180,7 @@ Use **High-risk/Complex** when any of these are true:
     - `bun run lint` (required)
     - `bun test <suite-or-file>` (when touching logic)
     - `bun run lint:check-node-imports` (when touching Desktop renderer/shared)
-    - `bun turbo run build --filter=@superset/desktop` (when touching Desktop)
+    - `bun turbo run build --filter=@subsuperset/desktop` (when touching Desktop)
 
     ## Design Decisions (optional)
     - **Why X instead of Y**: Explain trade-offs when you chose between viable approaches.
@@ -275,7 +275,7 @@ For PRs bundling multiple features, use Part headers to organize (like PR #559):
     - `bun run lint` (required)
     - `bun test` (required)
     - `bun run lint:check-node-imports` (when touching Desktop renderer/shared)
-    - `bun turbo run build --filter=@superset/desktop` (when touching Desktop)
+    - `bun turbo run build --filter=@subsuperset/desktop` (when touching Desktop)
 
     ## Design Decisions
     - **Why X instead of Y**: ...
@@ -417,7 +417,6 @@ Use these as templates for the Manual QA Checklist section. Pick categories appr
 ### Data Handling
 - [ ] No sensitive data in logs (tokens, passwords, PII)
 - [ ] Error messages don't leak internal details
-- [ ] Sentry/PostHog events don't contain PII
 - [ ] No secrets committed to repo
 
 ## Performance & UX

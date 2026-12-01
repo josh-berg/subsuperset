@@ -10,7 +10,7 @@ else
 fi
 
 # Extract Mastra identifiers when available (mastracode hooks)
-# `resourceId` / `resource_id` is the Superset chat session id we assign via
+# `resourceId` / `resource_id` is the Subsuperset chat session id we assign via
 # harness.setResourceId(...). `session_id` is Mastra's internal runtime id.
 HOOK_SESSION_ID=$(echo "$INPUT" | grep -oE '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | grep -oE '"[^"]*"$' | tr -d '"')
 RESOURCE_ID=$(echo "$INPUT" | grep -oE '"resourceId"[[:space:]]*:[[:space:]]*"[^"]*"' | grep -oE '"[^"]*"$' | tr -d '"')
@@ -19,8 +19,8 @@ if [ -z "$RESOURCE_ID" ]; then
 fi
 SESSION_ID=${RESOURCE_ID:-$HOOK_SESSION_ID}
 
-# Skip if this isn't a Superset terminal hook and no Mastra session context exists
-[ -z "$SUPERSET_TAB_ID" ] && [ -z "$SESSION_ID" ] && exit 0
+# Skip if this isn't a Subsuperset terminal hook and no Mastra session context exists
+[ -z "$SUBSUPERSET_TAB_ID" ] && [ -z "$SESSION_ID" ] && exit 0
 
 # Claude Code sets agent_id only when the hook fires inside a subagent (Task
 # tool). Subagent activity must not drive terminal-level agent status or
@@ -55,8 +55,8 @@ fi
 # skip Stop and PermissionRequest notifications from sub-agents that have a
 # different session ID. UserPromptSubmit only fires for the user-invoked (main)
 # agent, not sub-agents.
-if [ -n "$SUPERSET_PANE_ID" ]; then
-  _MAIN_SESSION_FILE="/tmp/.superset-main-session-${SUPERSET_PANE_ID}"
+if [ -n "$SUBSUPERSET_PANE_ID" ]; then
+  _MAIN_SESSION_FILE="/tmp/.subsuperset-main-session-${SUBSUPERSET_PANE_ID}"
   if [ "$EVENT_TYPE" = "UserPromptSubmit" ] && [ -n "$HOOK_SESSION_ID" ]; then
     echo "$HOOK_SESSION_ID" > "$_MAIN_SESSION_FILE"
   elif { [ "$EVENT_TYPE" = "Stop" ] || [ "$EVENT_TYPE" = "PermissionRequest" ]; } && [ -n "$HOOK_SESSION_ID" ] && [ -f "$_MAIN_SESSION_FILE" ]; then
@@ -76,8 +76,8 @@ fi
 [ -z "$EVENT_TYPE" ] && exit 0
 
 DEBUG_HOOKS_ENABLED="0"
-if [ -n "$SUPERSET_DEBUG_HOOKS" ]; then
-  case "$SUPERSET_DEBUG_HOOKS" in
+if [ -n "$SUBSUPERSET_DEBUG_HOOKS" ]; then
+  case "$SUBSUPERSET_DEBUG_HOOKS" in
     1|true|TRUE|True|yes|YES|on|ON)
       DEBUG_HOOKS_ENABLED="1"
       ;;
@@ -85,41 +85,41 @@ if [ -n "$SUPERSET_DEBUG_HOOKS" ]; then
       DEBUG_HOOKS_ENABLED="0"
       ;;
   esac
-elif [ "$SUPERSET_ENV" = "development" ] || [ "$NODE_ENV" = "development" ]; then
+elif [ "$SUBSUPERSET_ENV" = "development" ] || [ "$NODE_ENV" = "development" ]; then
   DEBUG_HOOKS_ENABLED="1"
 fi
 
 if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
-  echo "[notify-hook] event=$EVENT_TYPE sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID" >&2
+  echo "[notify-hook] event=$EVENT_TYPE sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUBSUPERSET_PANE_ID tabId=$SUBSUPERSET_TAB_ID workspaceId=$SUBSUPERSET_WORKSPACE_ID" >&2
 fi
 
 # Timeouts prevent blocking agent completion if notification server is unresponsive
 if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
-  STATUS_CODE=$(curl -sG "http://127.0.0.1:${SUPERSET_PORT:-{{DEFAULT_PORT}}}/hook/complete" \
+  STATUS_CODE=$(curl -sG "http://127.0.0.1:${SUBSUPERSET_PORT:-{{DEFAULT_PORT}}}/hook/complete" \
     --connect-timeout 1 --max-time 2 \
-    --data-urlencode "paneId=$SUPERSET_PANE_ID" \
-    --data-urlencode "tabId=$SUPERSET_TAB_ID" \
-    --data-urlencode "workspaceId=$SUPERSET_WORKSPACE_ID" \
+    --data-urlencode "paneId=$SUBSUPERSET_PANE_ID" \
+    --data-urlencode "tabId=$SUBSUPERSET_TAB_ID" \
+    --data-urlencode "workspaceId=$SUBSUPERSET_WORKSPACE_ID" \
     --data-urlencode "sessionId=$SESSION_ID" \
     --data-urlencode "hookSessionId=$HOOK_SESSION_ID" \
     --data-urlencode "resourceId=$RESOURCE_ID" \
     --data-urlencode "eventType=$EVENT_TYPE" \
-    --data-urlencode "env=$SUPERSET_ENV" \
-    --data-urlencode "version=$SUPERSET_HOOK_VERSION" \
+    --data-urlencode "env=$SUBSUPERSET_ENV" \
+    --data-urlencode "version=$SUBSUPERSET_HOOK_VERSION" \
     -o /dev/null -w "%{http_code}" 2>/dev/null)
   echo "[notify-hook] dispatched status=$STATUS_CODE" >&2
 else
-  curl -sG "http://127.0.0.1:${SUPERSET_PORT:-{{DEFAULT_PORT}}}/hook/complete" \
+  curl -sG "http://127.0.0.1:${SUBSUPERSET_PORT:-{{DEFAULT_PORT}}}/hook/complete" \
     --connect-timeout 1 --max-time 2 \
-    --data-urlencode "paneId=$SUPERSET_PANE_ID" \
-    --data-urlencode "tabId=$SUPERSET_TAB_ID" \
-    --data-urlencode "workspaceId=$SUPERSET_WORKSPACE_ID" \
+    --data-urlencode "paneId=$SUBSUPERSET_PANE_ID" \
+    --data-urlencode "tabId=$SUBSUPERSET_TAB_ID" \
+    --data-urlencode "workspaceId=$SUBSUPERSET_WORKSPACE_ID" \
     --data-urlencode "sessionId=$SESSION_ID" \
     --data-urlencode "hookSessionId=$HOOK_SESSION_ID" \
     --data-urlencode "resourceId=$RESOURCE_ID" \
     --data-urlencode "eventType=$EVENT_TYPE" \
-    --data-urlencode "env=$SUPERSET_ENV" \
-    --data-urlencode "version=$SUPERSET_HOOK_VERSION" \
+    --data-urlencode "env=$SUBSUPERSET_ENV" \
+    --data-urlencode "version=$SUBSUPERSET_HOOK_VERSION" \
     > /dev/null 2>&1
 fi
 

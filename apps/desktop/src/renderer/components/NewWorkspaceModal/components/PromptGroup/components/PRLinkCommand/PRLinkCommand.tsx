@@ -5,8 +5,12 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
+} from "@subsuperset/ui/command";
+import {
+	Popover,
+	PopoverAnchor,
+	PopoverContent,
+} from "@subsuperset/ui/popover";
 import type React from "react";
 import type { RefObject } from "react";
 import { useMemo, useState } from "react";

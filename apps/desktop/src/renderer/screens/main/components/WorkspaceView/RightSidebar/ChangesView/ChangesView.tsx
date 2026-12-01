@@ -1,7 +1,7 @@
-import { Checkbox } from "@superset/ui/checkbox";
-import { toast } from "@superset/ui/sonner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@superset/ui/tabs";
-import { cn } from "@superset/ui/utils";
+import { Checkbox } from "@subsuperset/ui/checkbox";
+import { toast } from "@subsuperset/ui/sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@subsuperset/ui/tabs";
+import { cn } from "@subsuperset/ui/utils";
 import { useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";

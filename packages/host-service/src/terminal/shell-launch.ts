@@ -19,15 +19,15 @@ export function resolveLaunchShell(baseEnv: Record<string, string>): string {
 	return baseEnv.SHELL || "/bin/sh";
 }
 
-export function getSupersetShellPaths(supersetHomeDir: string): {
+export function getSubsupersetShellPaths(subsupersetHomeDir: string): {
 	BIN_DIR: string;
 	ZSH_DIR: string;
 	BASH_DIR: string;
 } {
 	return {
-		BIN_DIR: path.join(supersetHomeDir, "bin"),
-		ZSH_DIR: path.join(supersetHomeDir, "zsh"),
-		BASH_DIR: path.join(supersetHomeDir, "bash"),
+		BIN_DIR: path.join(subsupersetHomeDir, "bin"),
+		ZSH_DIR: path.join(subsupersetHomeDir, "zsh"),
+		BASH_DIR: path.join(subsupersetHomeDir, "bash"),
 	};
 }
 
@@ -42,12 +42,12 @@ function buildFishInitCommand(binDir: string): string {
 		.replaceAll('"', '\\"')
 		.replaceAll("$", "\\$");
 	return [
-		`set -l _superset_bin "${escaped}"`,
-		`contains -- "$_superset_bin" $PATH`,
-		`or set -gx PATH "$_superset_bin" $PATH`,
-		`function _superset_shell_ready --on-event fish_prompt`,
-		`printf '\\033]777;superset-shell-ready\\007'`,
-		`functions -e _superset_shell_ready`,
+		`set -l _subsuperset_bin "${escaped}"`,
+		`contains -- "$_subsuperset_bin" $PATH`,
+		`or set -gx PATH "$_subsuperset_bin" $PATH`,
+		`function _subsuperset_shell_ready --on-event fish_prompt`,
+		`printf '\\033]777;subsuperset-shell-ready\\007'`,
+		`functions -e _subsuperset_shell_ready`,
 		`end`,
 	].join("; ");
 }
@@ -55,7 +55,7 @@ function buildFishInitCommand(binDir: string): string {
 export interface ShellBootstrapParams {
 	shell: string;
 	baseEnv: Record<string, string>;
-	supersetHomeDir: string;
+	subsupersetHomeDir: string;
 }
 
 /**
@@ -65,15 +65,15 @@ export interface ShellBootstrapParams {
 export function getShellBootstrapEnv(
 	params: ShellBootstrapParams,
 ): Record<string, string> {
-	const { shell, baseEnv, supersetHomeDir } = params;
+	const { shell, baseEnv, subsupersetHomeDir } = params;
 	const shellName = getShellName(shell);
-	const paths = getSupersetShellPaths(supersetHomeDir);
+	const paths = getSubsupersetShellPaths(subsupersetHomeDir);
 
 	if (shellName === "zsh") {
 		const zshrc = path.join(paths.ZSH_DIR, ".zshrc");
 		if (existsSync(zshrc)) {
 			return {
-				SUPERSET_ORIG_ZDOTDIR: baseEnv.ZDOTDIR || baseEnv.HOME || homedir(),
+				SUBSUPERSET_ORIG_ZDOTDIR: baseEnv.ZDOTDIR || baseEnv.HOME || homedir(),
 				ZDOTDIR: paths.ZSH_DIR,
 			};
 		}
@@ -84,13 +84,13 @@ export function getShellBootstrapEnv(
 
 export interface ShellLaunchParams {
 	shell: string;
-	supersetHomeDir: string;
+	subsupersetHomeDir: string;
 }
 
 export function getShellLaunchArgs(params: ShellLaunchParams): string[] {
-	const { shell, supersetHomeDir } = params;
+	const { shell, subsupersetHomeDir } = params;
 	const shellName = getShellName(shell);
-	const paths = getSupersetShellPaths(supersetHomeDir);
+	const paths = getSubsupersetShellPaths(subsupersetHomeDir);
 
 	if (shellName === "zsh") {
 		return ["-l"];

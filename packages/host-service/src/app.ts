@@ -38,7 +38,7 @@ export interface CreateAppResult {
 export function createApp(options?: CreateAppOptions): CreateAppResult {
 	const credentials = options?.credentials ?? new LocalGitCredentialProvider();
 
-	const dbPath = options?.dbPath ?? join(homedir(), ".superset", "host.db");
+	const dbPath = options?.dbPath ?? join(homedir(), ".subsuperset", "host.db");
 	const db = createDb(dbPath);
 	const git = createGitFactory(credentials);
 	const github = async () => {

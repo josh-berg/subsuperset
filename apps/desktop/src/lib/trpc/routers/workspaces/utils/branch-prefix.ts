@@ -1,5 +1,5 @@
-import type { projects } from "@superset/local-db";
-import { settings } from "@superset/local-db";
+import type { projects } from "@subsuperset/local-db";
+import { settings } from "@subsuperset/local-db";
 import { localDb } from "main/lib/local-db";
 import { getBranchPrefix, sanitizeAuthorPrefix } from "./git";
 

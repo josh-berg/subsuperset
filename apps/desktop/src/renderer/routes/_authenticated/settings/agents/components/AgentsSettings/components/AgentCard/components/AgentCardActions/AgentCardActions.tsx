@@ -1,5 +1,5 @@
-import { Button } from "@superset/ui/button";
-import { CardFooter } from "@superset/ui/card";
+import { Button } from "@subsuperset/ui/button";
+import { CardFooter } from "@subsuperset/ui/card";
 
 interface AgentCardActionsProps {
 	isResetting: boolean;
