@@ -69,7 +69,6 @@ export function useFileTreeActions({
 						return;
 					}
 
-					toast.success(`Created ${name}`);
 					void onRefresh(parentAbsolutePath);
 				})
 				.catch((error: Error) => {
@@ -102,7 +101,6 @@ export function useFileTreeActions({
 					recursive: true,
 				})
 				.then(() => {
-					toast.success(`Created ${name}`);
 					void onRefresh(parentAbsolutePath);
 				})
 				.catch((error: Error) => {
@@ -129,7 +127,6 @@ export function useFileTreeActions({
 					destinationAbsolutePath,
 				})
 				.then(() => {
-					toast.success(`Renamed to ${newName}`);
 					void onRefresh(getParentPath(absolutePath) || worktreePath || "");
 				})
 				.catch((error: Error) => {
@@ -158,18 +155,6 @@ export function useFileTreeActions({
 					(result) => result.status === "fulfilled",
 				).length;
 				const errorCount = results.length - deletedCount;
-
-				if (deletedCount > 0) {
-					toast.success(
-						deletedCount === 1
-							? permanent
-								? "Deleted"
-								: "Moved to trash"
-							: permanent
-								? `Deleted ${deletedCount} items`
-								: `Moved ${deletedCount} items to trash`,
-					);
-				}
 
 				if (errorCount > 0) {
 					toast.error(`Failed to delete ${errorCount} items`);
@@ -205,12 +190,6 @@ export function useFileTreeActions({
 				).length;
 				const errorCount = results.length - movedCount;
 
-				if (movedCount > 0) {
-					toast.success(
-						movedCount === 1 ? "Moved item" : `Moved ${movedCount} items`,
-					);
-				}
-
 				if (errorCount > 0) {
 					toast.error(`Failed to move ${errorCount} items`);
 				}
@@ -243,12 +222,6 @@ export function useFileTreeActions({
 					(result) => result.status === "fulfilled",
 				).length;
 				const errorCount = results.length - copiedCount;
-
-				if (copiedCount > 0) {
-					toast.success(
-						copiedCount === 1 ? "Copied item" : `Copied ${copiedCount} items`,
-					);
-				}
 
 				if (errorCount > 0) {
 					toast.error(`Failed to copy ${errorCount} items`);

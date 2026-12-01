@@ -522,6 +522,7 @@ export function ProjectSection({
 						isGitless={isGitless}
 						isFeatureProject={isFeatureProject}
 						isCollapsed={isCollapsed}
+						showRailConnector={isRepoGroup}
 						isSidebarCollapsed={isSidebarCollapsed}
 						onToggleCollapse={() => toggleProjectCollapsed(projectId)}
 						workspaceCount={totalWorkspaceCount}
@@ -544,11 +545,14 @@ export function ProjectSection({
 							<div
 								className={cn(
 									!isRepoGroup && "pb-1",
-									isRepoGroup && "ml-[10px] border-l-2 pl-0.5",
+									isRepoGroup && "repo-rail ml-[17px] border-l-2 pl-0.5",
 								)}
 								style={
 									isRepoGroup
-										? { borderLeftColor: getRepoRailColor(projectColor) }
+										? ({
+												borderLeftColor: getRepoRailColor(projectColor),
+												"--rail-color": getRepoRailColor(projectColor),
+											} as React.CSSProperties)
 										: undefined
 								}
 							>

@@ -189,7 +189,7 @@ export function PullAllButton({
 		progress !== null &&
 		progress.operation === activeOperation &&
 		progress.total > 0;
-	const progressText = showProgress
+	const _progressText = showProgress
 		? `${activeOperation === "pull" ? "Pulling" : "Fetching"} ${progress?.done}/${progress?.total}`
 		: null;
 
@@ -239,39 +239,6 @@ export function PullAllButton({
 		</TooltipContent>
 	);
 
-	const label =
-		progressText ??
-		(mode === "pull" ? `Pull All (${needsPullCount})` : "Fetch All");
-
-	if (isCollapsed) {
-		return (
-			<Tooltip delayDuration={300}>
-				<TooltipTrigger asChild>
-					<button
-						type="button"
-						onClick={handleClick}
-						disabled={isPending}
-						className="group relative flex items-center justify-center size-9 rounded-xl border border-border bg-card/60 hover:bg-accent/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-					>
-						<Icon
-							className={cn(
-								"size-4 text-foreground/70",
-								isPending && "animate-spin",
-							)}
-							strokeWidth={STROKE_WIDTH}
-						/>
-						{mode === "pull" && (
-							<span className="absolute -top-1 -right-1 flex items-center justify-center min-w-3.5 h-3.5 px-0.5 rounded-full bg-amber-400 text-background text-[9px] font-semibold leading-none tabular-nums">
-								{needsPullCount}
-							</span>
-						)}
-					</button>
-				</TooltipTrigger>
-				{tooltipContent}
-			</Tooltip>
-		);
-	}
-
 	return (
 		<Tooltip delayDuration={300}>
 			<TooltipTrigger asChild>
@@ -279,20 +246,17 @@ export function PullAllButton({
 					type="button"
 					onClick={handleClick}
 					disabled={isPending}
-					className={cn(
-						"group relative flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card/60 px-3 text-sm font-medium transition-colors",
-						"text-muted-foreground hover:text-foreground hover:bg-accent/50",
-						"disabled:opacity-50 disabled:cursor-not-allowed",
-						"@max-[260px]:flex-none @max-[260px]:size-9 @max-[260px]:px-0",
-					)}
+					className="group relative flex items-center justify-center size-9 rounded-xl border border-border bg-card/60 hover:bg-accent/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
 				>
 					<Icon
-						className={cn("size-4 shrink-0", isPending && "animate-spin")}
+						className={cn(
+							"size-4 text-foreground/70",
+							isPending && "animate-spin",
+						)}
 						strokeWidth={STROKE_WIDTH}
 					/>
-					<span className="truncate @max-[260px]:hidden">{label}</span>
 					{mode === "pull" && (
-						<span className="absolute -top-1 -right-1 hidden items-center justify-center min-w-3.5 h-3.5 px-0.5 rounded-full bg-amber-400 text-background text-[9px] font-semibold leading-none tabular-nums @max-[260px]:flex">
+						<span className="absolute -top-1 -right-1 flex items-center justify-center min-w-3.5 h-3.5 px-0.5 rounded-full bg-amber-400 text-background text-[9px] font-semibold leading-none tabular-nums">
 							{needsPullCount}
 						</span>
 					)}

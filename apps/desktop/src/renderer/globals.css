@@ -312,6 +312,25 @@
 		background-color: var(--highlight-active);
 	}
 
+	/* Repo rail: each workspace row gets a node on the rail; the active one is filled */
+	.repo-rail [data-workspace-row]::before {
+		content: "";
+		position: absolute;
+		left: -9px;
+		top: 13px;
+		width: 8px;
+		height: 8px;
+		box-sizing: border-box;
+		border-radius: 9999px;
+		border: 2px solid var(--rail-color);
+		background: var(--canvas);
+		transition: background-color 150ms;
+	}
+
+	.repo-rail [data-workspace-row][data-active]::before {
+		background: var(--rail-color);
+	}
+
 	/* Disable sonner toast hover animation for update toast only */
 	[data-sonner-toast]:has(.update-toast) {
 		transform: translateY(0);

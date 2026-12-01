@@ -2,6 +2,8 @@ import { Button } from "@subsuperset/ui/button";
 import { toast } from "@subsuperset/ui/sonner";
 import { type ChangeEvent, useRef, useState } from "react";
 import { HiOutlineArrowDownTray, HiOutlineArrowUpTray } from "react-icons/hi2";
+import { ActionStatusIcon } from "renderer/components/ActionStatusIcon";
+import { useSuccessFlash } from "renderer/hooks/useSuccessFlash";
 import {
 	SYSTEM_THEME_ID,
 	useSetSystemThemePreference,
@@ -26,6 +28,8 @@ const MAX_THEME_FILE_SIZE = 256 * 1024; // 256 KB
 export function ThemeSection() {
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const [isImporting, setIsImporting] = useState(false);
+	const [importedCount, setImportedCount] = useState(0);
+	const { isSuccess: isImported, flash: flashImported } = useSuccessFlash();
 	const activeThemeId = useThemeId();
 	const setTheme = useSetTheme();
 	const activeTheme = useThemeStore((state) => state.activeTheme);
@@ -84,17 +88,8 @@ export function ThemeSection() {
 				return;
 			}
 
-			toast.success(
-				totalImported === 1
-					? "Imported 1 custom theme"
-					: `Imported ${totalImported} custom themes`,
-				{
-					description:
-						summary.updated > 0
-							? `${summary.updated} existing theme${summary.updated === 1 ? "" : "s"} updated`
-							: undefined,
-				},
-			);
+			setImportedCount(totalImported);
+			flashImported();
 
 			if (parsed.issues.length > 0) {
 				toast.warning("Some themes were skipped", {
@@ -157,8 +152,17 @@ export function ThemeSection() {
 						onClick={() => fileInputRef.current?.click()}
 						disabled={isImporting}
 					>
-						<HiOutlineArrowUpTray className="mr-1.5 h-4 w-4" />
-						{isImporting ? "Importing..." : "Import Theme"}
+						<ActionStatusIcon
+							Icon={HiOutlineArrowUpTray}
+							isPending={isImporting}
+							isSuccess={isImported}
+							className="mr-1.5 h-4 w-4"
+						/>
+						{isImporting
+							? "Importing..."
+							: isImported
+								? `Imported ${importedCount}`
+								: "Import Theme"}
 					</Button>
 					<Button
 						type="button"

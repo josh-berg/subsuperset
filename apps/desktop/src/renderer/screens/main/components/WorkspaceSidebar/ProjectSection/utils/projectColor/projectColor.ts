@@ -19,11 +19,12 @@ export function isCustomColor(color: string): boolean {
 
 /**
  * Color of the vertical rail drawn beside a repo's worktrees. Custom project
- * colors are used at reduced opacity; projects on the default color fall back
- * to the neutral border token so the rail still reads in every theme.
+ * colors are softened by mixing into the canvas (opaque, so overlapping rail
+ * segments never darken); projects on the default color fall back to the
+ * neutral border token so the rail still reads in every theme.
  */
 export function getRepoRailColor(projectColor: string): string {
 	return isCustomColor(projectColor)
-		? hexToRgba(projectColor, 0.55)
+		? `color-mix(in srgb, ${projectColor} 55%, var(--canvas))`
 		: "var(--border)";
 }

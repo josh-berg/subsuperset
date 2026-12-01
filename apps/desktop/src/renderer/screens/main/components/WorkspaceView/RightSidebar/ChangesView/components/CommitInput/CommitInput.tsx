@@ -22,6 +22,8 @@ import {
 	VscChevronDown,
 	VscLinkExternal,
 } from "react-icons/vsc";
+import { ActionStatusIcon } from "renderer/components/ActionStatusIcon";
+import { useSuccessFlash } from "renderer/hooks/useSuccessFlash";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCreateOrOpenPR } from "renderer/screens/main/hooks";
 
@@ -52,10 +54,17 @@ export function CommitInput({
 }: CommitInputProps) {
 	const [commitMessage, setCommitMessage] = useState("");
 	const [isOpen, setIsOpen] = useState(false);
+	const [successLabel, setSuccessLabel] = useState("");
+	const { isSuccess, flash } = useSuccessFlash();
+
+	const markSuccess = (label: string) => {
+		setSuccessLabel(label);
+		flash();
+	};
 
 	const commitMutation = electronTrpc.changes.commit.useMutation({
 		onSuccess: () => {
-			toast.success("Committed");
+			markSuccess("Committed");
 			setCommitMessage("");
 			onRefresh();
 		},
@@ -67,7 +76,7 @@ export function CommitInput({
 
 	const pushMutation = electronTrpc.changes.push.useMutation({
 		onSuccess: () => {
-			toast.success("Pushed");
+			markSuccess("Pushed");
 			onRefresh();
 		},
 		onError: (error) => toast.error(`Push failed: ${error.message}`),
@@ -85,6 +94,22 @@ export function CommitInput({
 		unstageFilesMutation.isPending ||
 		pushMutation.isPending ||
 		isCreateOrOpenPRPending;
+
+	const isCommitting =
+		commitMutation.isPending ||
+		stageFilesMutation.isPending ||
+		unstageFilesMutation.isPending;
+	const isPushing = pushMutation.isPending;
+	const showSuccess = isSuccess && !isPending;
+	const commitButtonLabel = isCommitting
+		? "Committing…"
+		: isPushing
+			? "Pushing…"
+			: isCreateOrOpenPRPending
+				? "Creating PR…"
+				: showSuccess
+					? successLabel
+					: "Commit";
 
 	const canCommit = hasChangesToCommit && commitMessage.trim();
 	const hasExistingPR = Boolean(pullRequest);
@@ -198,8 +223,13 @@ export function CommitInput({
 							onClick={handleCommit}
 							disabled={!canCommit || isPending}
 						>
-							<VscCheck className="size-4" />
-							<span>Commit</span>
+							<ActionStatusIcon
+								Icon={VscCheck}
+								isPending={isPending}
+								isSuccess={showSuccess}
+								className="size-4"
+							/>
+							<span>{commitButtonLabel}</span>
 						</Button>
 					</TooltipTrigger>
 					<TooltipContent side="bottom">{commitTooltip}</TooltipContent>

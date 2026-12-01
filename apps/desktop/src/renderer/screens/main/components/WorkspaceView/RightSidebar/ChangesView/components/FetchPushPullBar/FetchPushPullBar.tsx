@@ -5,9 +5,10 @@ import {
 	VscArrowDown,
 	VscArrowUp,
 	VscCloudUpload,
-	VscLoading,
 	VscSync,
 } from "react-icons/vsc";
+import { ActionStatusIcon } from "renderer/components/ActionStatusIcon";
+import { useSuccessFlash } from "renderer/hooks/useSuccessFlash";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 interface FetchPushPullBarProps {
@@ -56,7 +57,14 @@ export function FetchPushPullBar({
 	compact = false,
 }: FetchPushPullBarProps) {
 	const [lastFetched, setLastFetched] = useState<Date | null>(null);
+	const [successLabel, setSuccessLabel] = useState("");
+	const { isSuccess, flash } = useSuccessFlash();
 	const utils = electronTrpc.useUtils();
+
+	const markSuccess = (label: string) => {
+		setSuccessLabel(label);
+		flash();
+	};
 
 	const refreshAll = () => {
 		utils.workspaces.getSidebarStatusBatch.invalidate();
@@ -66,6 +74,7 @@ export function FetchPushPullBar({
 	const fetchMutation = electronTrpc.changes.fetch.useMutation({
 		onSuccess: () => {
 			setLastFetched(new Date());
+			markSuccess("Fetched");
 			refreshAll();
 		},
 		onError: (error) => toast.error(`Fetch failed: ${error.message}`),
@@ -73,7 +82,7 @@ export function FetchPushPullBar({
 
 	const pullMutation = electronTrpc.changes.pull.useMutation({
 		onSuccess: () => {
-			toast.success("Pulled");
+			markSuccess("Pulled");
 			refreshAll();
 		},
 		onError: (error) => toast.error(`Pull failed: ${error.message}`),
@@ -81,7 +90,7 @@ export function FetchPushPullBar({
 
 	const pushMutation = electronTrpc.changes.push.useMutation({
 		onSuccess: () => {
-			toast.success("Pushed");
+			markSuccess("Pushed");
 			refreshAll();
 		},
 		onError: (error) => toast.error(`Push failed: ${error.message}`),
@@ -89,7 +98,7 @@ export function FetchPushPullBar({
 
 	const syncMutation = electronTrpc.changes.sync.useMutation({
 		onSuccess: () => {
-			toast.success("Synced");
+			markSuccess("Synced");
 			refreshAll();
 		},
 		onError: (error) => toast.error(`Sync failed: ${error.message}`),
@@ -152,6 +161,7 @@ export function FetchPushPullBar({
 	};
 
 	const { Icon, spinning, label, subtitle, handler } = configs[action];
+	const showSuccess = isSuccess && !isPending;
 
 	if (compact) {
 		return (
@@ -162,13 +172,18 @@ export function FetchPushPullBar({
 				onClick={handler}
 				disabled={isPending}
 			>
-				{spinning ? (
-					<VscLoading className="size-3.5 shrink-0 animate-spin" />
-				) : (
-					<Icon className="size-3.5 shrink-0" />
-				)}
-				<span>{label.replace(" origin", "").replace(" branch", "")}</span>
-				{action !== "fetch" && action !== "publish" && (
+				<ActionStatusIcon
+					Icon={Icon}
+					isPending={spinning}
+					isSuccess={showSuccess}
+					className="size-3.5 shrink-0"
+				/>
+				<span>
+					{showSuccess
+						? successLabel
+						: label.replace(" origin", "").replace(" branch", "")}
+				</span>
+				{!showSuccess && action !== "fetch" && action !== "publish" && (
 					<span className="tabular-nums text-muted-foreground">
 						{action === "pull"
 							? pullCount
@@ -193,13 +208,16 @@ export function FetchPushPullBar({
 			onClick={handler}
 			disabled={isPending}
 		>
-			{spinning ? (
-				<VscLoading className="size-[18px] shrink-0 text-foreground/70 animate-spin" />
-			) : (
-				<Icon className="size-[18px] shrink-0 text-foreground/70" />
-			)}
+			<ActionStatusIcon
+				Icon={Icon}
+				isPending={spinning}
+				isSuccess={showSuccess}
+				className="size-[18px] shrink-0 text-foreground/70"
+			/>
 			<span className="flex flex-col min-w-0">
-				<span className="text-sm font-semibold leading-tight">{label}</span>
+				<span className="text-sm font-semibold leading-tight">
+					{showSuccess ? successLabel : label}
+				</span>
 				<span className="text-xs text-muted-foreground leading-snug mt-0.5">
 					{subtitle}
 				</span>

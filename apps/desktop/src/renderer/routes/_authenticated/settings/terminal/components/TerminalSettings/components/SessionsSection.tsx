@@ -10,6 +10,8 @@ import { Button } from "@subsuperset/ui/button";
 import { Label } from "@subsuperset/ui/label";
 import { toast } from "@subsuperset/ui/sonner";
 import { useMemo, useState } from "react";
+import { ActionStatusIcon } from "renderer/components/ActionStatusIcon";
+import { useSuccessFlash } from "renderer/hooks/useSuccessFlash";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 export function SessionsSection() {
@@ -43,6 +45,10 @@ export function SessionsSection() {
 		workspaceId: string;
 	} | null>(null);
 
+	const killAllFlash = useSuccessFlash();
+	const clearHistoryFlash = useSuccessFlash();
+	const restartDaemonFlash = useSuccessFlash();
+
 	const killAllDaemonSessions =
 		electronTrpc.terminal.killAllDaemonSessions.useMutation({
 			onMutate: async () => {
@@ -59,9 +65,7 @@ export function SessionsSection() {
 						description: `${result.killedCount} terminated, ${result.remainingCount} remaining`,
 					});
 				} else {
-					toast.success("Killed all terminal sessions", {
-						description: `${result.killedCount} sessions terminated`,
-					});
+					killAllFlash.flash();
 				}
 			},
 			onError: (error, _vars, context) => {
@@ -85,7 +89,7 @@ export function SessionsSection() {
 	const clearTerminalHistory =
 		electronTrpc.terminal.clearTerminalHistory.useMutation({
 			onSuccess: () => {
-				toast.success("Cleared terminal history");
+				clearHistoryFlash.flash();
 				utils.terminal.listDaemonSessions.invalidate();
 			},
 			onError: (error) => {
@@ -97,7 +101,6 @@ export function SessionsSection() {
 
 	const killDaemonSession = electronTrpc.terminal.kill.useMutation({
 		onSuccess: () => {
-			toast.success("Killed terminal session");
 			utils.terminal.listDaemonSessions.invalidate();
 		},
 		onError: (error) => {
@@ -109,10 +112,7 @@ export function SessionsSection() {
 
 	const restartDaemon = electronTrpc.terminal.restartDaemon.useMutation({
 		onSuccess: () => {
-			toast.success("Daemon restarted", {
-				description:
-					"All sessions killed and daemon restarted. The app will use a fresh daemon.",
-			});
+			restartDaemonFlash.flash();
 			utils.terminal.listDaemonSessions.invalidate();
 		},
 		onError: (error) => {
@@ -161,7 +161,16 @@ export function SessionsSection() {
 						}
 						onClick={() => setConfirmKillAllOpen(true)}
 					>
-						Kill all sessions
+						<ActionStatusIcon
+							isPending={killAllDaemonSessions.isPending}
+							isSuccess={killAllFlash.isSuccess}
+							className="size-3.5"
+						/>
+						{killAllDaemonSessions.isPending
+							? "Killing…"
+							: killAllFlash.isSuccess
+								? "Killed"
+								: "Kill all sessions"}
 					</Button>
 					<Button
 						variant="secondary"
@@ -171,7 +180,16 @@ export function SessionsSection() {
 						}
 						onClick={() => setConfirmClearHistoryOpen(true)}
 					>
-						Clear terminal history
+						<ActionStatusIcon
+							isPending={clearTerminalHistory.isPending}
+							isSuccess={clearHistoryFlash.isSuccess}
+							className="size-3.5"
+						/>
+						{clearTerminalHistory.isPending
+							? "Clearing…"
+							: clearHistoryFlash.isSuccess
+								? "Cleared"
+								: "Clear terminal history"}
 					</Button>
 					<Button
 						variant="outline"
@@ -179,7 +197,16 @@ export function SessionsSection() {
 						disabled={restartDaemon.isPending}
 						onClick={() => setConfirmRestartDaemonOpen(true)}
 					>
-						Restart daemon
+						<ActionStatusIcon
+							isPending={restartDaemon.isPending}
+							isSuccess={restartDaemonFlash.isSuccess}
+							className="size-3.5"
+						/>
+						{restartDaemon.isPending
+							? "Restarting…"
+							: restartDaemonFlash.isSuccess
+								? "Restarted"
+								: "Restart daemon"}
 					</Button>
 					<Button
 						variant="ghost"

@@ -17,7 +17,7 @@ import {
 import { cn } from "@subsuperset/ui/utils";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { HiChevronRight, HiMiniPlus } from "react-icons/hi2";
+import { HiChevronDown, HiMiniPlus } from "react-icons/hi2";
 import {
 	LuArrowDown,
 	LuCaseSensitive,
@@ -43,6 +43,7 @@ import { RunningTabCounts } from "../RunningTabCounts";
 import { CloseProjectDialog } from "./CloseProjectDialog";
 import { ProjectThumbnail } from "./ProjectThumbnail";
 import { SetAbbreviationDialog } from "./SetAbbreviationDialog";
+import { getRepoRailColor, isCustomColor } from "./utils/projectColor";
 
 interface ProjectHeaderProps {
 	projectId: string;
@@ -56,6 +57,8 @@ interface ProjectHeaderProps {
 	isFeatureProject?: boolean;
 	/** Whether the project section is collapsed (workspaces hidden) */
 	isCollapsed: boolean;
+	/** Draw a line from the chevron down into the repo rail below. */
+	showRailConnector?: boolean;
 	/** Whether the sidebar is in collapsed mode (icon-only view) */
 	isSidebarCollapsed?: boolean;
 	onToggleCollapse: () => void;
@@ -83,6 +86,7 @@ export function ProjectHeader({
 	isGitless,
 	isFeatureProject = false,
 	isCollapsed,
+	showRailConnector = false,
 	isSidebarCollapsed = false,
 	onToggleCollapse,
 	workspaceCount,
@@ -393,10 +397,17 @@ export function ProjectHeader({
 				<ContextMenuTrigger asChild>
 					<div
 						className={cn(
-							"flex items-center w-full pl-2 pr-2 py-2.5 text-sm font-medium",
+							"relative flex items-center w-full pl-2 pr-2 py-2.5 text-sm font-medium",
 							"hover:bg-muted/50 transition-colors",
 						)}
 					>
+						{showRailConnector && !isCollapsed && (
+							<span
+								aria-hidden
+								className="pointer-events-none absolute left-[17px] top-[calc(50%+8px)] -bottom-3 w-0.5"
+								style={{ backgroundColor: getRepoRailColor(projectColor) }}
+							/>
+						)}
 						<button
 							type="button"
 							onClick={onToggleCollapse}
@@ -405,12 +416,22 @@ export function ProjectHeader({
 							aria-label={isCollapsed ? "Expand" : "Collapse"}
 							className="mr-1 flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 						>
-							<HiChevronRight
-								className={cn(
-									"size-3.5 transition-transform duration-150",
-									!isCollapsed && "rotate-90",
-								)}
-							/>
+							<span
+								className="flex size-4 items-center justify-center rounded-full border-2 bg-canvas transition-colors"
+								style={{ borderColor: getRepoRailColor(projectColor) }}
+							>
+								<HiChevronDown
+									className={cn(
+										"size-2.5 transition-transform duration-150",
+										isCollapsed && "-rotate-90",
+									)}
+									style={{
+										color: isCustomColor(projectColor)
+											? getRepoRailColor(projectColor)
+											: "var(--muted-foreground)",
+									}}
+								/>
+							</span>
 						</button>
 						<button
 							type="button"

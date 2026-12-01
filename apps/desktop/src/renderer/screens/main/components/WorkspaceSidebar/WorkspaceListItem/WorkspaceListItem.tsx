@@ -284,6 +284,8 @@ export function WorkspaceListItem({
 		<div
 			role="button"
 			tabIndex={0}
+			data-workspace-row
+			data-active={isActive || undefined}
 			ref={expandedItemRef}
 			onClick={handleClick}
 			onKeyDown={(e) => {

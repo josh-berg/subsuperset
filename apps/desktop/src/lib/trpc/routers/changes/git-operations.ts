@@ -3,10 +3,7 @@ import { z } from "zod";
 import { publicProcedure, router } from "../..";
 import { getCurrentBranch } from "../workspaces/utils/git";
 import { getSimpleGitWithShellPath } from "../workspaces/utils/git-client";
-import {
-	isNoPullRequestFoundMessage,
-	isUpstreamMissingError,
-} from "./git-utils";
+import { isUpstreamMissingError } from "./git-utils";
 import { assertRegisteredWorktree } from "./security/path-validation";
 import {
 	fetchCurrentBranch,
@@ -16,7 +13,6 @@ import {
 	pushCurrentBranch,
 	pushWithResolvedUpstream,
 } from "./utils/git-push";
-import { mergePullRequest } from "./utils/merge-pull-request";
 import {
 	buildNewPullRequestUrl,
 	findExistingOpenPRUrl,
@@ -283,57 +279,6 @@ export const createGitOperationsRouter = () => {
 							return { success: true, url: recoveredPRUrl };
 						}
 						throw error;
-					}
-				},
-			),
-
-		mergePR: publicProcedure
-			.input(
-				z.object({
-					worktreePath: z.string(),
-					strategy: z.enum(["merge", "squash", "rebase"]).default("squash"),
-				}),
-			)
-			.mutation(
-				async ({ input }): Promise<{ success: boolean; mergedAt?: string }> => {
-					assertRegisteredWorktree(input.worktreePath);
-
-					try {
-						return await mergePullRequest(input);
-					} catch (error) {
-						const message =
-							error instanceof Error ? error.message : String(error);
-						console.error("[git/mergePR] Failed to merge PR:", message);
-
-						if (isNoPullRequestFoundMessage(message)) {
-							throw new TRPCError({
-								code: "NOT_FOUND",
-								message: "No pull request found for this branch",
-							});
-						}
-						if (
-							message === "PR is already merged" ||
-							message === "PR is closed and cannot be merged"
-						) {
-							throw new TRPCError({
-								code: "BAD_REQUEST",
-								message,
-							});
-						}
-						if (
-							message.includes("not mergeable") ||
-							message.includes("blocked")
-						) {
-							throw new TRPCError({
-								code: "BAD_REQUEST",
-								message:
-									"PR cannot be merged. Check for merge conflicts or required status checks.",
-							});
-						}
-						throw new TRPCError({
-							code: "INTERNAL_SERVER_ERROR",
-							message: `Failed to merge PR: ${message}`,
-						});
 					}
 				},
 			),

@@ -8,7 +8,9 @@ import { toast } from "@subsuperset/ui/sonner";
 import { cn } from "@subsuperset/ui/utils";
 import { useState } from "react";
 import { LuExternalLink } from "react-icons/lu";
+import { ActionStatusIcon } from "renderer/components/ActionStatusIcon";
 import { OpenInExternalDropdownItems } from "renderer/components/OpenInExternalDropdown";
+import { useSuccessFlash } from "renderer/hooks/useSuccessFlash";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useThemeStore } from "renderer/stores/theme";
 
@@ -33,8 +35,9 @@ export function ClickablePath({ path, className }: ClickablePathProps) {
 		onError: (error) => toast.error(`Failed to open: ${error.message}`),
 	});
 
+	const { isSuccess: isCopied, flash: flashCopied } = useSuccessFlash();
 	const copyPath = electronTrpc.external.copyPath.useMutation({
-		onSuccess: () => toast.success("Path copied to clipboard"),
+		onSuccess: flashCopied,
 		onError: (error) => toast.error(`Failed to copy path: ${error.message}`),
 	});
 
@@ -63,7 +66,15 @@ export function ClickablePath({ path, className }: ClickablePathProps) {
 					)}
 				>
 					<span>{path}</span>
-					<LuExternalLink className="size-3.5 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity" />
+					<ActionStatusIcon
+						Icon={LuExternalLink}
+						isPending={false}
+						isSuccess={isCopied}
+						className={cn(
+							"size-3.5 shrink-0 transition-opacity",
+							isCopied ? "opacity-100" : "opacity-50 group-hover:opacity-100",
+						)}
+					/>
 				</button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" className="w-48">

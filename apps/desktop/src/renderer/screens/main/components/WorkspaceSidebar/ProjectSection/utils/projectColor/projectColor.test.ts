@@ -23,8 +23,10 @@ describe("isCustomColor", () => {
 });
 
 describe("getRepoRailColor", () => {
-	test("uses the project color at reduced opacity when custom", () => {
-		expect(getRepoRailColor("#f97316")).toBe("rgba(249, 115, 22, 0.55)");
+	test("mixes the project color into the canvas when custom", () => {
+		expect(getRepoRailColor("#f97316")).toBe(
+			"color-mix(in srgb, #f97316 55%, var(--canvas))",
+		);
 	});
 
 	test("falls back to the border token for the default color", () => {
