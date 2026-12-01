@@ -8,7 +8,6 @@ export type SettingsSection =
 	| "behavior"
 	| "git"
 	| "repo-groups"
-	| "agents"
 	| "terminal"
 	| "permissions"
 	| "project";

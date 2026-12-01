@@ -17,10 +17,7 @@ interface UseCreateWorkspaceOptions extends NonNullable<MutationOptions> {
 	resolveInitialCommands?: (serverCommands: string[] | null) => string[] | null;
 }
 
-type PendingSetupOverrides = Pick<
-	PendingTerminalSetup,
-	"defaultPresets" | "agentCommand" | "agentLaunchRequest"
-> & {
+type PendingSetupOverrides = Pick<PendingTerminalSetup, "defaultPresets"> & {
 	resolveInitialCommands?: (serverCommands: string[] | null) => string[] | null;
 };
 
@@ -69,13 +66,6 @@ export function useCreateWorkspace(options?: UseCreateWorkspaceOptions) {
 			}
 
 			if (!data.wasExisting) {
-				const normalizedLaunchRequest =
-					pendingSetupOverrides?.agentLaunchRequest
-						? {
-								...pendingSetupOverrides.agentLaunchRequest,
-								workspaceId: data.workspace.id,
-							}
-						: undefined;
 				const resolveCommands =
 					pendingSetupOverrides?.resolveInitialCommands ??
 					options?.resolveInitialCommands;
@@ -86,8 +76,6 @@ export function useCreateWorkspace(options?: UseCreateWorkspaceOptions) {
 						? resolveCommands(data.initialCommands)
 						: data.initialCommands,
 					defaultPresets: pendingSetupOverrides?.defaultPresets,
-					agentCommand: pendingSetupOverrides?.agentCommand,
-					agentLaunchRequest: normalizedLaunchRequest,
 				});
 			}
 

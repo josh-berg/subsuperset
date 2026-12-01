@@ -1,5 +1,4 @@
 import type { TerminalPreset } from "@subsuperset/local-db";
-import type { AgentLaunchRequest } from "@subsuperset/shared/agent-launch";
 import type { WorkspaceInitProgress } from "shared/types/workspace-init";
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
@@ -10,10 +9,6 @@ export interface PendingTerminalSetup {
 	initialCommands: string[] | null;
 	/** When undefined, signals that presets haven't been fetched yet and should be loaded from the backend */
 	defaultPresets?: TerminalPreset[];
-	/** Agent command to run in a separate pane from the setup script */
-	agentCommand?: string;
-	/** Canonical launch request used by the orchestrator */
-	agentLaunchRequest?: AgentLaunchRequest;
 }
 
 interface WorkspaceInitState {

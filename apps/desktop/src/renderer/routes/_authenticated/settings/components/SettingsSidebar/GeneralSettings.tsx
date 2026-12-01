@@ -3,7 +3,6 @@ import { Link, useMatchRoute } from "@tanstack/react-router";
 import {
 	HiOutlineBell,
 	HiOutlineCommandLine,
-	HiOutlineCpuChip,
 	HiOutlinePaintBrush,
 	HiOutlineShieldCheck,
 	HiOutlineSparkles,
@@ -23,7 +22,6 @@ type SettingsRoute =
 	| "/settings/behavior"
 	| "/settings/git"
 	| "/settings/repo-groups"
-	| "/settings/agents"
 	| "/settings/terminal"
 	| "/settings/permissions";
 
@@ -84,12 +82,6 @@ const SECTION_GROUPS: SectionGroup[] = [
 				section: "repo-groups",
 				label: "Repo Groups",
 				icon: <LuLayers className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/agents",
-				section: "agents",
-				label: "Agents",
-				icon: <HiOutlineCpuChip className="h-4 w-4" />,
 			},
 			{
 				id: "/settings/terminal",

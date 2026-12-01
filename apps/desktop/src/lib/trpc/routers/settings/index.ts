@@ -1,6 +1,4 @@
 import {
-	type AgentCustomDefinition,
-	type AgentPresetOverrideEnvelope,
 	BRANCH_PREFIX_MODES,
 	EXECUTION_MODES,
 	EXTERNAL_APPS,
@@ -10,11 +8,6 @@ import {
 	TERMINAL_LINK_BEHAVIORS,
 	type TerminalPreset,
 } from "@subsuperset/local-db";
-import {
-	AGENT_PRESET_COMMANDS,
-	AGENT_PRESET_DESCRIPTIONS,
-	DEFAULT_TERMINAL_PRESET_AGENT_TYPES,
-} from "@subsuperset/shared/agent-command";
 import { TRPCError } from "@trpc/server";
 import { app } from "electron";
 import { exitImmediately } from "main/index";
@@ -36,30 +29,9 @@ import {
 	DEFAULT_RINGTONE_ID,
 	isBuiltInRingtoneId,
 } from "shared/ringtones";
-import {
-	type AgentDefinitionId,
-	applyCustomAgentDefinitionPatch,
-	createOverrideEnvelopeWithPatch,
-	deleteCustomAgentDefinition,
-	getAgentDefinitionById,
-	getCustomAgentDefinitionById,
-	readAgentPresetOverrides,
-	resetAgentPresetOverride,
-	resetAllAgentPresetOverrides,
-	resolveAgentConfigs,
-	upsertCustomAgentDefinition,
-} from "shared/utils/agent-settings";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
 import { getGitAuthorName, getGitHubUsername } from "../workspaces/utils/git";
-import {
-	createCustomAgentInputSchema,
-	normalizeAgentPresetPatch,
-	normalizeCreateCustomAgentInput,
-	normalizeCustomAgentPatch,
-	updateAgentPresetInputSchema,
-	updateCustomAgentInputSchema,
-} from "./agent-preset-router.utils";
 import {
 	setFontSettingsSchema,
 	transformFontSettings,
@@ -122,67 +94,15 @@ function saveTerminalPresets(
 		.run();
 }
 
-function readRawAgentPresetOverrides(): AgentPresetOverrideEnvelope {
-	const row = getSettings();
-	return readAgentPresetOverrides(row.agentPresetOverrides);
-}
-
-function readRawAgentCustomDefinitions(): AgentCustomDefinition[] {
-	const row = getSettings();
-	return row.agentCustomDefinitions ?? [];
-}
-
-function saveAgentPresetOverrides(overrides: AgentPresetOverrideEnvelope) {
-	localDb
-		.insert(settings)
-		.values({
-			id: 1,
-			agentPresetOverrides: overrides,
-		})
-		.onConflictDoUpdate({
-			target: settings.id,
-			set: { agentPresetOverrides: overrides },
-		})
-		.run();
-}
-
-function saveAgentCustomDefinitions(definitions: AgentCustomDefinition[]) {
-	localDb
-		.insert(settings)
-		.values({
-			id: 1,
-			agentCustomDefinitions: definitions,
-		})
-		.onConflictDoUpdate({
-			target: settings.id,
-			set: { agentCustomDefinitions: definitions },
-		})
-		.run();
-}
-
-function clearCustomAgentPresetOverride(id: `custom:${string}`) {
-	saveAgentPresetOverrides(
-		resetAgentPresetOverride({
-			currentOverrides: readRawAgentPresetOverrides(),
-			id,
-		}),
-	);
-}
-
-function getResolvedAgentPresets() {
-	return resolveAgentConfigs({
-		customDefinitions: readRawAgentCustomDefinitions(),
-		overrideEnvelope: readRawAgentPresetOverrides(),
-	});
-}
-
-const DEFAULT_PRESETS: Omit<TerminalPreset, "id">[] =
-	DEFAULT_TERMINAL_PRESET_AGENT_TYPES.map((name) => ({
-		name,
-		description: AGENT_PRESET_DESCRIPTIONS[name],
+const DEFAULT_PRESETS: Omit<TerminalPreset, "id">[] = [
+	{
+		name: "claude",
+		description:
+			"Anthropic's coding agent for reading code, editing files, and running terminal workflows.",
 		cwd: "",
-		commands: AGENT_PRESET_COMMANDS[name],
-	}));
+		commands: ["claude --dangerously-skip-permissions"],
+	},
+];
 
 function initializeDefaultPresets() {
 	const row = getSettings();
@@ -224,136 +144,6 @@ export const createSettingsRouter = () => {
 				return initializeDefaultPresets();
 			}
 			return getNormalizedTerminalPresets();
-		}),
-		getAgentPresets: publicProcedure.query(() => getResolvedAgentPresets()),
-		createCustomAgent: publicProcedure
-			.input(createCustomAgentInputSchema)
-			.mutation(({ input }) => {
-				const definition = {
-					id: `custom:${crypto.randomUUID()}` as const,
-					kind: "terminal" as const,
-					...normalizeCreateCustomAgentInput(input),
-				};
-				const nextDefinitions = upsertCustomAgentDefinition({
-					currentDefinitions: readRawAgentCustomDefinitions(),
-					definition,
-				});
-
-				saveAgentCustomDefinitions(nextDefinitions);
-				clearCustomAgentPresetOverride(definition.id);
-
-				return getResolvedAgentPresets().find(
-					(preset) => preset.id === definition.id,
-				);
-			}),
-		updateCustomAgent: publicProcedure
-			.input(updateCustomAgentInputSchema)
-			.mutation(({ input }) => {
-				const definition = getCustomAgentDefinitionById({
-					customDefinitions: readRawAgentCustomDefinitions(),
-					id: input.id as `custom:${string}`,
-				});
-				if (!definition) {
-					throw new TRPCError({
-						code: "NOT_FOUND",
-						message: `Custom agent ${input.id} not found`,
-					});
-				}
-
-				const nextDefinitions = upsertCustomAgentDefinition({
-					currentDefinitions: readRawAgentCustomDefinitions(),
-					definition: applyCustomAgentDefinitionPatch({
-						definition,
-						patch: normalizeCustomAgentPatch(input.patch),
-					}),
-				});
-
-				saveAgentCustomDefinitions(nextDefinitions);
-				clearCustomAgentPresetOverride(input.id as `custom:${string}`);
-
-				return getResolvedAgentPresets().find(
-					(preset) => preset.id === input.id,
-				);
-			}),
-		deleteCustomAgent: publicProcedure
-			.input(z.object({ id: z.string().regex(/^custom:/) }))
-			.mutation(({ input }) => {
-				const existingDefinition = getCustomAgentDefinitionById({
-					customDefinitions: readRawAgentCustomDefinitions(),
-					id: input.id as `custom:${string}`,
-				});
-				if (!existingDefinition) {
-					throw new TRPCError({
-						code: "NOT_FOUND",
-						message: `Custom agent ${input.id} not found`,
-					});
-				}
-
-				saveAgentCustomDefinitions(
-					deleteCustomAgentDefinition({
-						currentDefinitions: readRawAgentCustomDefinitions(),
-						id: input.id as `custom:${string}`,
-					}),
-				);
-				saveAgentPresetOverrides(
-					resetAgentPresetOverride({
-						currentOverrides: readRawAgentPresetOverrides(),
-						id: input.id as AgentDefinitionId,
-					}),
-				);
-
-				return { success: true };
-			}),
-		updateAgentPreset: publicProcedure
-			.input(updateAgentPresetInputSchema)
-			.mutation(({ input }) => {
-				const definition = getAgentDefinitionById({
-					customDefinitions: readRawAgentCustomDefinitions(),
-					id: input.id as AgentDefinitionId,
-				});
-				if (!definition) {
-					throw new TRPCError({
-						code: "NOT_FOUND",
-						message: `Agent preset ${input.id} not found`,
-					});
-				}
-				if (definition.source === "user") {
-					throw new TRPCError({
-						code: "BAD_REQUEST",
-						message: `Custom agent ${input.id} must be edited through custom-agent settings`,
-					});
-				}
-
-				const normalizedPatch = normalizeAgentPresetPatch({
-					definition,
-					patch: input.patch,
-				});
-				const nextOverrides = createOverrideEnvelopeWithPatch({
-					definition,
-					currentOverrides: readRawAgentPresetOverrides(),
-					id: input.id as AgentDefinitionId,
-					patch: normalizedPatch,
-				});
-
-				saveAgentPresetOverrides(nextOverrides);
-
-				return getResolvedAgentPresets().find(
-					(preset) => preset.id === input.id,
-				);
-			}),
-		resetAgentPreset: publicProcedure
-			.input(z.object({ id: z.string().min(1) }))
-			.mutation(({ input }) => {
-				const nextOverrides = resetAgentPresetOverride({
-					currentOverrides: readRawAgentPresetOverrides(),
-					id: input.id as AgentDefinitionId,
-				});
-				saveAgentPresetOverrides(nextOverrides);
-				return { success: true };
-			}),
-		resetAllAgentPresets: publicProcedure.mutation(() => {
-			saveAgentPresetOverrides(resetAllAgentPresetOverrides());
-			return { success: true };
 		}),
 		createTerminalPreset: publicProcedure
 			.input(

@@ -1,70 +1,12 @@
-export { createAmpWrapper } from "./agent-wrappers-amp";
 export {
-	buildCodexWrapperExecLine,
-	cleanupGlobalOpenCodePlugin,
 	createClaudeSettingsJson,
 	createClaudeWrapper,
-	createCodexHooksJson,
-	createCodexWrapper,
-	createOpenCodePlugin,
-	createOpenCodeWrapper,
 	getClaudeGlobalSettingsJsonContent,
 	getClaudeGlobalSettingsJsonPath,
 	getClaudeManagedHookCommand,
-	getCodexGlobalHooksJsonContent,
-	getCodexGlobalHooksJsonPath,
-	getOpenCodeGlobalPluginPath,
-	getOpenCodePluginContent,
-	getOpenCodePluginPath,
-	OPENCODE_PLUGIN_FILE,
-	OPENCODE_PLUGIN_MARKER,
-} from "./agent-wrappers-claude-codex-opencode";
+} from "./agent-wrappers-claude";
 export {
 	buildWrapperScript,
 	getWrapperPath,
 	WRAPPER_MARKER,
 } from "./agent-wrappers-common";
-export {
-	buildCopilotWrapperExecLine,
-	COPILOT_HOOK_MARKER,
-	COPILOT_HOOK_SCRIPT_NAME,
-	createCopilotHookScript,
-	createCopilotWrapper,
-	getCopilotHookScriptContent,
-	getCopilotHookScriptPath,
-	getCopilotHooksJsonContent,
-} from "./agent-wrappers-copilot";
-export {
-	CURSOR_HOOK_MARKER,
-	CURSOR_HOOK_SCRIPT_NAME,
-	createCursorAgentWrapper,
-	createCursorHookScript,
-	createCursorHooksJson,
-	getCursorGlobalHooksJsonPath,
-	getCursorHookScriptContent,
-	getCursorHookScriptPath,
-	getCursorHooksJsonContent,
-} from "./agent-wrappers-cursor";
-export {
-	createDroidSettingsJson,
-	createDroidWrapper,
-	getDroidSettingsJsonContent,
-	getDroidSettingsJsonPath,
-} from "./agent-wrappers-droid";
-export {
-	createGeminiHookScript,
-	createGeminiSettingsJson,
-	createGeminiWrapper,
-	GEMINI_HOOK_MARKER,
-	GEMINI_HOOK_SCRIPT_NAME,
-	getGeminiHookScriptContent,
-	getGeminiHookScriptPath,
-	getGeminiSettingsJsonContent,
-	getGeminiSettingsJsonPath,
-} from "./agent-wrappers-gemini";
-export {
-	createMastraHooksJson,
-	createMastraWrapper,
-	getMastraGlobalHooksJsonPath,
-	getMastraHooksJsonContent,
-} from "./agent-wrappers-mastra";

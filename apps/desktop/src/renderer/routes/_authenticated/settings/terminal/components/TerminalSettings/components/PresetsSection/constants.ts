@@ -1,9 +1,3 @@
-import {
-	AGENT_PRESET_COMMANDS,
-	AGENT_PRESET_DESCRIPTIONS,
-	AGENT_TYPES,
-} from "@subsuperset/shared/agent-command";
-
 export type AutoApplyField = "applyOnWorkspaceCreated" | "applyOnNewTab";
 
 export interface PresetTemplate {
@@ -16,12 +10,15 @@ export interface PresetTemplate {
 	};
 }
 
-export const PRESET_TEMPLATES: PresetTemplate[] = AGENT_TYPES.map((agent) => ({
-	name: agent,
-	preset: {
-		name: agent,
-		description: AGENT_PRESET_DESCRIPTIONS[agent],
-		cwd: "",
-		commands: AGENT_PRESET_COMMANDS[agent],
+export const PRESET_TEMPLATES: PresetTemplate[] = [
+	{
+		name: "claude",
+		preset: {
+			name: "claude",
+			description:
+				"Anthropic's coding agent for reading code, editing files, and running terminal workflows.",
+			cwd: "",
+			commands: ["claude --dangerously-skip-permissions"],
+		},
 	},
-}));
+];

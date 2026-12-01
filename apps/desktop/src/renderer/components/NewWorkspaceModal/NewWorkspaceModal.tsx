@@ -11,7 +11,6 @@ import {
 } from "@subsuperset/ui/dialog";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	useCloseNewWorkspaceModal,
 	useNewWorkspaceModalOpen,
@@ -47,9 +46,6 @@ export function NewWorkspaceModal() {
 	const navigate = useNavigate();
 	const preSelectedProjectId = usePreSelectedProjectId();
 	const skipProjectStep = useSkipProjectStep();
-
-	// Prevents AgentSelect from flashing "No agent" while presets load after refresh.
-	electronTrpc.settings.getAgentPresets.useQuery();
 
 	const handleNewProject = () => {
 		closeModal();

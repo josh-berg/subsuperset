@@ -1,15 +1,10 @@
-import type { AgentLaunchRequest } from "@subsuperset/shared/agent-launch";
 import {
 	PromptInput,
-	PromptInputAttachment,
-	PromptInputAttachments,
 	PromptInputButton,
 	PromptInputFooter,
 	PromptInputSubmit,
 	PromptInputTextarea,
 	PromptInputTools,
-	usePromptInputAttachments,
-	useProviderAttachments,
 } from "@subsuperset/ui/ai-elements/prompt-input";
 import { Button } from "@subsuperset/ui/button";
 import {
@@ -36,23 +31,11 @@ import {
 import { cn } from "@subsuperset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-	ArrowUpIcon,
-	ExternalLinkIcon,
-	PaperclipIcon,
-	PlusIcon,
-} from "lucide-react";
+import { ArrowUpIcon, ExternalLinkIcon, PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-	GoArrowUpRight,
-	GoGitBranch,
-	GoGlobe,
-	GoIssueOpened,
-} from "react-icons/go";
+import { GoArrowUpRight, GoGitBranch, GoGlobe } from "react-icons/go";
 import { HiCheck, HiChevronUpDown } from "react-icons/hi2";
 import { LuFolderGit, LuFolderOpen, LuGitPullRequest } from "react-icons/lu";
-import { AgentSelect } from "renderer/components/AgentSelect";
-import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferences";
 import { PLATFORM } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { formatRelativeTime } from "renderer/lib/formatRelativeTime";
@@ -65,35 +48,16 @@ import {
 	useSetPendingWorkspace,
 	useSetPendingWorkspaceStatus,
 } from "renderer/stores/new-workspace-modal";
-import { buildPromptAgentLaunchRequest } from "shared/utils/agent-launch-request";
-import {
-	type AgentDefinitionId,
-	getEnabledAgentConfigs,
-	indexResolvedAgentConfigs,
-} from "shared/utils/agent-settings";
 import { sanitizeBranchNameWithMaxLength } from "shared/utils/branch";
 import type { LinkedPR } from "../../NewWorkspaceModalDraftContext";
 import { useNewWorkspaceModalDraft } from "../../NewWorkspaceModalDraftContext";
-import { GitHubIssueLinkCommand } from "./components/GitHubIssueLinkCommand";
-import { LinkedGitHubIssuePill } from "./components/LinkedGitHubIssuePill";
-import { LinkedIssuePill } from "./components/LinkedIssuePill";
 import { LinkedPRPill } from "./components/LinkedPRPill";
 import { PRLinkCommand } from "./components/PRLinkCommand";
 import type { OpenableWorktreeAction } from "./utils/resolveOpenableWorktrees";
 import { resolveOpenableWorktrees } from "./utils/resolveOpenableWorktrees";
 
-type WorkspaceCreateAgent = AgentDefinitionId | "none";
-
-const AGENT_STORAGE_KEY = "lastSelectedWorkspaceCreateAgent";
-
 const PILL_BUTTON_CLASS =
 	"!h-[22px] min-h-0 rounded-md border-[0.5px] border-border bg-foreground/[0.04] shadow-none text-[11px]";
-
-type ConvertedFile = {
-	data: string;
-	mediaType: string;
-	filename?: string;
-};
 
 interface ProjectOption {
 	id: string;
@@ -118,41 +82,15 @@ export function PromptGroup(props: PromptGroupProps) {
 	return <PromptGroupInner {...props} />;
 }
 
-function AttachmentButtons({
+function PRLinkButton({
 	anchorRef,
-	onOpenGitHubIssue,
 	onOpenPRLink,
 }: {
 	anchorRef: React.RefObject<HTMLDivElement | null>;
-	onOpenGitHubIssue: () => void;
 	onOpenPRLink: () => void;
 }) {
-	const attachments = usePromptInputAttachments();
-
 	return (
 		<div ref={anchorRef} className="flex items-center gap-1">
-			<Tooltip>
-				<TooltipTrigger asChild>
-					<PromptInputButton
-						className={`${PILL_BUTTON_CLASS} w-[22px]`}
-						onClick={() => attachments.openFileDialog()}
-					>
-						<PaperclipIcon className="size-3.5" />
-					</PromptInputButton>
-				</TooltipTrigger>
-				<TooltipContent side="bottom">Add attachment</TooltipContent>
-			</Tooltip>
-			<Tooltip>
-				<TooltipTrigger asChild>
-					<PromptInputButton
-						className={`${PILL_BUTTON_CLASS} w-[22px]`}
-						onClick={onOpenGitHubIssue}
-					>
-						<GoIssueOpened className="size-3.5" />
-					</PromptInputButton>
-				</TooltipTrigger>
-				<TooltipContent side="bottom">Link GitHub issue</TooltipContent>
-			</Tooltip>
 			<Tooltip>
 				<TooltipTrigger asChild>
 					<PromptInputButton
@@ -534,7 +472,6 @@ function PromptGroupInner({
 	const navigate = useNavigate();
 	const modKey = PLATFORM === "mac" ? "⌘" : "Ctrl";
 	const isNewWorkspaceModalOpen = useNewWorkspaceModalOpen();
-	const utils = electronTrpc.useUtils();
 	const {
 		closeAndResetDraft,
 		closeModal,
@@ -546,7 +483,6 @@ function PromptGroupInner({
 		runAsyncAction,
 		updateDraft,
 	} = useNewWorkspaceModalDraft();
-	const attachments = useProviderAttachments();
 	const clearPendingWorkspace = useClearPendingWorkspace();
 	const setPendingWorkspace = useSetPendingWorkspace();
 	const setPendingWorkspaceStatus = useSetPendingWorkspaceStatus();
@@ -558,32 +494,8 @@ function PromptGroupInner({
 		workspaceNameEdited,
 		branchName,
 		branchNameEdited,
-		linkedIssues,
 		linkedPR,
 	} = draft;
-	const agentPresetsQuery = electronTrpc.settings.getAgentPresets.useQuery();
-	const agentPresets = agentPresetsQuery.data ?? [];
-	const enabledAgentPresets = useMemo(
-		() => getEnabledAgentConfigs(agentPresets),
-		[agentPresets],
-	);
-	const agentConfigsById = useMemo(
-		() => indexResolvedAgentConfigs(agentPresets),
-		[agentPresets],
-	);
-	const selectableAgentIds = useMemo(
-		() => enabledAgentPresets.map((preset) => preset.id),
-		[enabledAgentPresets],
-	);
-	const { selectedAgent, setSelectedAgent } =
-		useAgentLaunchPreferences<WorkspaceCreateAgent>({
-			agentStorageKey: AGENT_STORAGE_KEY,
-			defaultAgent: "claude",
-			fallbackAgent: "none",
-			validAgents: ["none", ...selectableAgentIds],
-			agentsReady: agentPresetsQuery.isFetched,
-		});
-	const [gitHubIssueLinkOpen, setGitHubIssueLinkOpen] = useState(false);
 	const [prLinkOpen, setPRLinkOpen] = useState(false);
 	const plusMenuRef = useRef<HTMLDivElement>(null);
 	const submitStartedRef = useRef(false);
@@ -681,39 +593,6 @@ function PromptGroupInner({
 		updateDraft({ compareBaseBranch: null });
 	}, [projectId, updateDraft]);
 
-	const buildLaunchRequest = useCallback(
-		(prompt: string, files?: ConvertedFile[]): AgentLaunchRequest | null => {
-			return buildPromptAgentLaunchRequest({
-				workspaceId: "pending-workspace",
-				source: "new-workspace",
-				selectedAgent,
-				prompt,
-				initialFiles: files,
-				configsById: agentConfigsById,
-			});
-		},
-		[agentConfigsById, selectedAgent],
-	);
-
-	const convertBlobUrlToDataUrl = useCallback(
-		async (url: string): Promise<string> => {
-			const response = await fetch(url);
-			if (!response.ok) {
-				throw new Error(`Failed to fetch attachment: ${response.statusText}`);
-			}
-			const blob = await response.blob();
-			return new Promise<string>((resolve, reject) => {
-				const reader = new FileReader();
-				reader.onloadend = () => resolve(reader.result as string);
-				reader.onerror = () =>
-					reject(new Error("Failed to read attachment data"));
-				reader.onabort = () => reject(new Error("Attachment read was aborted"));
-				reader.readAsDataURL(blob);
-			});
-		},
-		[],
-	);
-
 	const handleCreate = useCallback(async () => {
 		if (!projectId) {
 			toast.error("Select a project first");
@@ -730,7 +609,6 @@ function PromptGroupInner({
 				? workspaceName.trim()
 				: trimmedPrompt || "New worktree";
 		const pendingWorkspaceId = crypto.randomUUID();
-		const detachedFiles = attachments.takeFiles();
 
 		setPendingWorkspace({
 			id: pendingWorkspaceId,
@@ -740,237 +618,67 @@ function PromptGroupInner({
 		});
 		closeAndResetDraft();
 
-		try {
-			let convertedFiles: ConvertedFile[] = [];
-			if (detachedFiles.length > 0) {
-				try {
-					convertedFiles = await Promise.all(
-						detachedFiles.map(async (file) => ({
-							data: await convertBlobUrlToDataUrl(file.url),
-							mediaType: file.mediaType,
-							filename: file.filename,
-						})),
-					);
-				} catch (err) {
-					clearPendingWorkspace(pendingWorkspaceId);
-					toast.error(
+		setPendingWorkspaceStatus(pendingWorkspaceId, "creating");
+
+		if (linkedPR) {
+			void runAsyncAction(
+				createFromPr.mutateAsync({ projectId, prUrl: linkedPR.url }),
+				{
+					loading: `Creating worktree from PR #${linkedPR.prNumber}...`,
+					success: "Worktree created from PR",
+					error: (err) =>
 						err instanceof Error
 							? err.message
-							: "Failed to process attachments",
-					);
-					return;
-				}
-			}
-
-			// Fetch and attach GitHub issue content
-			const githubIssues = linkedIssues.filter(
-				(issue): issue is typeof issue & { number: number } =>
-					issue.source === "github" && typeof issue.number === "number",
-			);
-			if (githubIssues.length > 0 && projectId) {
-				try {
-					// Helper to add timeout to promises
-					const fetchWithTimeout = <T,>(
-						promise: Promise<T>,
-						timeoutMs: number,
-					): Promise<T> => {
-						return Promise.race([
-							promise,
-							new Promise<T>((_, reject) =>
-								setTimeout(
-									() => reject(new Error("Request timeout")),
-									timeoutMs,
-								),
-							),
-						]);
-					};
-
-					const issueContents = await Promise.all(
-						githubIssues.map(async (issue) => {
-							try {
-								const content = await fetchWithTimeout(
-									utils.client.projects.getIssueContent.query({
-										projectId,
-										issueNumber: issue.number,
-									}),
-									10000, // 10 second timeout per issue
-								);
-
-								// Sanitize user-generated content to prevent injection
-								const sanitizeText = (str: string) =>
-									str.replace(/[&<>"']/g, (char) => {
-										const entities: Record<string, string> = {
-											"&": "&amp;",
-											"<": "&lt;",
-											">": "&gt;",
-											'"': "&quot;",
-											"'": "&#39;",
-										};
-										return entities[char] || char;
-									});
-
-								const sanitizeUrl = (url: string) => {
-									try {
-										const parsed = new URL(url);
-										// Only allow http/https protocols
-										if (!["http:", "https:"].includes(parsed.protocol)) {
-											return "#invalid-url";
-										}
-										return url;
-									} catch {
-										return "#invalid-url";
-									}
-								};
-
-								// Limit body size to prevent memory issues
-								const MAX_BODY_LENGTH = 50000; // 50KB
-								const truncatedBody =
-									content.body.length > MAX_BODY_LENGTH
-										? `${content.body.slice(0, MAX_BODY_LENGTH)}\n\n[... content truncated due to length ...]`
-										: content.body;
-
-								const markdown = `# GitHub Issue #${content.number}: ${sanitizeText(content.title)}
-
-**URL:** ${sanitizeUrl(content.url)}
-**State:** ${content.state}
-**Author:** ${sanitizeText(content.author || "Unknown")}
-**Created:** ${content.createdAt ? new Date(content.createdAt).toLocaleString() : "Unknown"}
-**Updated:** ${content.updatedAt ? new Date(content.updatedAt).toLocaleString() : "Unknown"}
-
----
-
-${sanitizeText(truncatedBody)}`;
-
-								// Convert markdown to base64 data URL
-								const base64 = btoa(
-									encodeURIComponent(markdown).replace(
-										/%([0-9A-F]{2})/g,
-										(_, p1) => String.fromCharCode(Number.parseInt(p1, 16)),
-									),
-								);
-
-								return {
-									data: `data:text/markdown;base64,${base64}`,
-									mediaType: "text/markdown",
-									filename: `github-issue-${content.number}.md`,
-								};
-							} catch (err) {
-								console.warn(
-									`Failed to fetch GitHub issue #${issue.number}:`,
-									err,
-								);
-								return null;
-							}
-						}),
-					);
-
-					// Add successfully fetched issues to convertedFiles
-					const validIssueFiles = issueContents.filter(
-						(file) => file !== null,
-					) as ConvertedFile[];
-					convertedFiles = [...convertedFiles, ...validIssueFiles];
-				} catch (err) {
-					console.warn("Failed to fetch GitHub issue contents:", err);
-					// Don't block workspace creation if issue fetching fails
-				}
-			}
-
-			let launchRequest: AgentLaunchRequest | null = null;
-			try {
-				launchRequest = buildLaunchRequest(
-					trimmedPrompt,
-					convertedFiles.length > 0 ? convertedFiles : undefined,
-				);
-			} catch (error) {
-				clearPendingWorkspace(pendingWorkspaceId);
-				toast.error(
-					error instanceof Error
-						? error.message
-						: "Failed to prepare agent launch",
-				);
-				return;
-			}
-
-			setPendingWorkspaceStatus(pendingWorkspaceId, "creating");
-
-			if (linkedPR) {
-				void runAsyncAction(
-					createFromPr.mutateAsyncWithSetup(
-						{ projectId, prUrl: linkedPR.url },
-						launchRequest ?? undefined,
-					),
-					{
-						loading: `Creating worktree from PR #${linkedPR.prNumber}...`,
-						success: "Worktree created from PR",
-						error: (err) =>
-							err instanceof Error
-								? err.message
-								: "Failed to create worktree from PR",
-					},
-					{ closeAndReset: false },
-				).finally(() => {
-					clearPendingWorkspace(pendingWorkspaceId);
-				});
-				return;
-			}
-
-			void runAsyncAction(
-				createWorkspace.mutateAsyncWithPendingSetup(
-					{
-						projectId,
-						name:
-							workspaceNameEdited && workspaceName.trim()
-								? workspaceName.trim()
-								: undefined,
-						prompt: trimmedPrompt || undefined,
-						branchName:
-							branchNameEdited && branchName.trim()
-								? sanitizeBranchNameWithMaxLength(
-										branchName.trim(),
-										undefined,
-										{
-											preserveCase: true,
-										},
-									)
-								: undefined,
-						compareBaseBranch: compareBaseBranch || undefined,
-					},
-					{
-						agentLaunchRequest: launchRequest ?? undefined,
-						resolveInitialCommands: runSetupScript
-							? (commands) => commands
-							: () => null,
-					},
-				),
-				{
-					loading: "Creating worktree...",
-					success: "Worktree created",
-					error: (err) =>
-						err instanceof Error ? err.message : "Failed to create worktree",
+							: "Failed to create worktree from PR",
 				},
 				{ closeAndReset: false },
 			).finally(() => {
 				clearPendingWorkspace(pendingWorkspaceId);
 			});
-		} finally {
-			for (const file of detachedFiles) {
-				if (file.url?.startsWith("blob:")) {
-					URL.revokeObjectURL(file.url);
-				}
-			}
+			return;
 		}
+
+		void runAsyncAction(
+			createWorkspace.mutateAsyncWithPendingSetup(
+				{
+					projectId,
+					name:
+						workspaceNameEdited && workspaceName.trim()
+							? workspaceName.trim()
+							: undefined,
+					prompt: trimmedPrompt || undefined,
+					branchName:
+						branchNameEdited && branchName.trim()
+							? sanitizeBranchNameWithMaxLength(branchName.trim(), undefined, {
+									preserveCase: true,
+								})
+							: undefined,
+					compareBaseBranch: compareBaseBranch || undefined,
+				},
+				{
+					resolveInitialCommands: runSetupScript
+						? (commands) => commands
+						: () => null,
+				},
+			),
+			{
+				loading: "Creating worktree...",
+				success: "Worktree created",
+				error: (err) =>
+					err instanceof Error ? err.message : "Failed to create worktree",
+			},
+			{ closeAndReset: false },
+		).finally(() => {
+			clearPendingWorkspace(pendingWorkspaceId);
+		});
 	}, [
-		attachments,
 		compareBaseBranch,
 		branchName,
 		branchNameEdited,
-		buildLaunchRequest,
 		closeAndResetDraft,
 		clearPendingWorkspace,
-		convertBlobUrlToDataUrl,
 		createFromPr,
 		createWorkspace,
-		linkedIssues,
 		linkedPR,
 		projectId,
 		runAsyncAction,
@@ -978,7 +686,6 @@ ${sanitizeText(truncatedBody)}`;
 		setPendingWorkspace,
 		setPendingWorkspaceStatus,
 		trimmedPrompt,
-		utils,
 		workspaceName,
 		workspaceNameEdited,
 	]);
@@ -1051,50 +758,6 @@ ${sanitizeText(truncatedBody)}`;
 		[closeModal, navigate],
 	);
 
-	const _addLinkedIssue = (
-		slug: string,
-		title: string,
-		taskId: string | undefined,
-		url?: string,
-	) => {
-		if (linkedIssues.some((issue) => issue.slug === slug)) return;
-		updateDraft({
-			linkedIssues: [
-				...linkedIssues,
-				{ slug, title, source: "internal", taskId, url },
-			],
-		});
-	};
-
-	const addLinkedGitHubIssue = (
-		issueNumber: number,
-		title: string,
-		url: string,
-		state: string,
-	) => {
-		// Normalize state to valid type
-		const normalizedState: "open" | "closed" =
-			state.toLowerCase() === "closed" ? "closed" : "open";
-
-		const issue = {
-			slug: `#${issueNumber}`,
-			title,
-			source: "github" as const,
-			url,
-			number: issueNumber,
-			state: normalizedState,
-		};
-		// Check for duplicates by URL to handle same issue numbers from different repos
-		if (linkedIssues.some((i) => i.url === url)) return;
-		updateDraft({ linkedIssues: [...linkedIssues, issue] });
-	};
-
-	const removeLinkedIssue = (slug: string) => {
-		updateDraft({
-			linkedIssues: linkedIssues.filter((issue) => issue.slug !== slug),
-		});
-	};
-
 	const setLinkedPR = (pr: LinkedPR) => {
 		updateDraft({ linkedPR: pr });
 	};
@@ -1153,14 +816,9 @@ ${sanitizeText(truncatedBody)}`;
 
 			<PromptInput
 				onSubmit={handlePromptSubmit}
-				multiple
-				maxFiles={5}
-				maxFileSize={10 * 1024 * 1024}
 				className="[&>[data-slot=input-group]]:rounded-[13px] [&>[data-slot=input-group]]:border-[0.5px] [&>[data-slot=input-group]]:shadow-none [&>[data-slot=input-group]]:bg-foreground/[0.02]"
 			>
-				{(linkedPR ||
-					linkedIssues.length > 0 ||
-					attachments.files.length > 0) && (
+				{linkedPR && (
 					<div className="flex flex-wrap items-start gap-2 px-3 pt-3 self-stretch">
 						<AnimatePresence initial={false}>
 							{linkedPR && (
@@ -1179,36 +837,7 @@ ${sanitizeText(truncatedBody)}`;
 									/>
 								</motion.div>
 							)}
-							{linkedIssues.map((issue) => (
-								<motion.div
-									key={issue.slug}
-									initial={{ opacity: 0, scale: 0.8 }}
-									animate={{ opacity: 1, scale: 1 }}
-									exit={{ opacity: 0, scale: 0.8 }}
-									transition={{ duration: 0.15 }}
-								>
-									{issue.source === "github" ? (
-										<LinkedGitHubIssuePill
-											issueNumber={issue.number ?? 0}
-											title={issue.title}
-											state={issue.state ?? "open"}
-											onRemove={() => removeLinkedIssue(issue.slug)}
-										/>
-									) : (
-										<LinkedIssuePill
-											slug={issue.slug}
-											title={issue.title}
-											url={issue.url}
-											taskId={issue.taskId}
-											onRemove={() => removeLinkedIssue(issue.slug)}
-										/>
-									)}
-								</motion.div>
-							))}
 						</AnimatePresence>
-						<PromptInputAttachments>
-							{(file) => <PromptInputAttachment data={file} />}
-						</PromptInputAttachments>
 					</div>
 				)}
 				<PromptInputTextarea
@@ -1219,43 +848,13 @@ ${sanitizeText(truncatedBody)}`;
 					onChange={(e) => updateDraft({ prompt: e.target.value })}
 				/>
 				<PromptInputFooter>
-					<PromptInputTools className="gap-1.5">
-						<AgentSelect<WorkspaceCreateAgent>
-							agents={enabledAgentPresets}
-							value={selectedAgent}
-							placeholder="No agent"
-							onValueChange={setSelectedAgent}
-							onBeforeConfigureAgents={closeModal}
-							triggerClassName={`${PILL_BUTTON_CLASS} px-1.5 gap-1 text-foreground w-auto max-w-[160px]`}
-							iconClassName="size-3 object-contain"
-							allowNone
-							noneLabel="No agent"
-							noneValue="none"
-						/>
-					</PromptInputTools>
+					<PromptInputTools className="gap-1.5" />
 					<div className="flex items-center gap-2">
-						<AttachmentButtons
+						<PRLinkButton
 							anchorRef={plusMenuRef}
-							onOpenGitHubIssue={() =>
-								requestAnimationFrame(() => setGitHubIssueLinkOpen(true))
-							}
 							onOpenPRLink={() =>
 								requestAnimationFrame(() => setPRLinkOpen(true))
 							}
-						/>
-						<GitHubIssueLinkCommand
-							open={gitHubIssueLinkOpen}
-							onOpenChange={setGitHubIssueLinkOpen}
-							onSelect={(issue) =>
-								addLinkedGitHubIssue(
-									issue.issueNumber,
-									issue.title,
-									issue.url,
-									issue.state,
-								)
-							}
-							projectId={projectId}
-							anchorRef={plusMenuRef}
 						/>
 						<PRLinkCommand
 							open={prLinkOpen}

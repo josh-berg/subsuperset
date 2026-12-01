@@ -81,7 +81,7 @@ function writeFileIfChanged(
 }
 
 /**
- * Build shell function wrappers for managed binaries (claude, codex, etc.)
+ * Build shell function wrappers for managed binaries (claude)
  * that prefer BIN_DIR executables over system-installed ones.
  */
 function buildManagedCommandPrelude(shellName: string, binDir: string): string {

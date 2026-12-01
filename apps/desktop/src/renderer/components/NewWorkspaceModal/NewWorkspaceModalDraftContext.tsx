@@ -12,16 +12,6 @@ import { useCreateWorkspace } from "renderer/react-query/workspaces/useCreateWor
 import { useOpenExternalWorktree } from "renderer/react-query/workspaces/useOpenExternalWorktree";
 import { useOpenTrackedWorktree } from "renderer/react-query/workspaces/useOpenTrackedWorktree";
 
-export type LinkedIssue = {
-	slug: string; // "#123" for GitHub, "SUP-123" for internal
-	title: string;
-	source?: "github" | "internal";
-	url?: string; // GitHub issue URL
-	taskId?: string; // Internal task ID for navigation
-	number?: number; // GitHub issue number
-	state?: "open" | "closed";
-};
-
 export type LinkedPR = {
 	prNumber: number;
 	title: string;
@@ -38,7 +28,6 @@ export interface NewWorkspaceModalDraft {
 	workspaceNameEdited: boolean;
 	branchName: string;
 	branchNameEdited: boolean;
-	linkedIssues: LinkedIssue[];
 	linkedPR: LinkedPR | null;
 }
 
@@ -56,7 +45,6 @@ const initialDraft: NewWorkspaceModalDraft = {
 	workspaceNameEdited: false,
 	branchName: "",
 	branchNameEdited: false,
-	linkedIssues: [],
 	linkedPR: null,
 };
 
@@ -164,7 +152,6 @@ export function NewWorkspaceModalDraftProvider({
 				workspaceNameEdited: state.workspaceNameEdited,
 				branchName: state.branchName,
 				branchNameEdited: state.branchNameEdited,
-				linkedIssues: state.linkedIssues,
 				linkedPR: state.linkedPR,
 			},
 			draftVersion: state.draftVersion,

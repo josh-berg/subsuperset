@@ -1,11 +1,6 @@
-import {
-	type AgentLaunchRequest,
-	normalizeAgentLaunchRequest,
-} from "@subsuperset/shared/agent-launch";
 import { toast } from "@subsuperset/ui/sonner";
 import { useCallback, useEffect, useRef } from "react";
 import { useCreateOrAttachWithTheme } from "renderer/hooks/useCreateOrAttachWithTheme";
-import { launchAgentSession } from "renderer/lib/agent-session-orchestrator";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { writeCommandsInPane } from "renderer/lib/terminal/launch-command";
 import { isTerminalAttachCanceledMessage } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/Terminal/attach-cancel";
@@ -39,8 +34,6 @@ export function WorkspaceInitEffects() {
 	const setTabAutoTitle = useTabsStore((state) => state.setTabAutoTitle);
 	const { openPreset } = useTabsWithPresets();
 	const createOrAttach = useCreateOrAttachWithTheme();
-	const terminalCreateOrAttach =
-		electronTrpc.terminal.createOrAttach.useMutation();
 	const terminalWrite = electronTrpc.terminal.write.useMutation();
 	const utils = electronTrpc.useUtils();
 
@@ -52,75 +45,6 @@ export function WorkspaceInitEffects() {
 			}
 		},
 		[openPreset],
-	);
-
-	const resolveSetupLaunchRequest = useCallback(
-		(setup: PendingTerminalSetup): AgentLaunchRequest | null => {
-			if (setup.agentLaunchRequest) {
-				return normalizeAgentLaunchRequest(setup.agentLaunchRequest);
-			}
-			if (setup.agentCommand) {
-				return normalizeAgentLaunchRequest({
-					workspaceId: setup.workspaceId,
-					command: setup.agentCommand,
-					name: "Agent",
-					source: "workspace-init",
-				});
-			}
-			return null;
-		},
-		[],
-	);
-
-	const launchAgentViaOrchestrator = useCallback(
-		(setup: PendingTerminalSetup, targetPaneId?: string) => {
-			let request: AgentLaunchRequest;
-			try {
-				const resolved = resolveSetupLaunchRequest(setup);
-				if (!resolved) return false;
-				request =
-					targetPaneId &&
-					resolved.kind === "terminal" &&
-					!resolved.terminal.paneId
-						? {
-								...resolved,
-								terminal: {
-									...resolved.terminal,
-									paneId: targetPaneId,
-								},
-							}
-						: resolved;
-			} catch (error) {
-				console.error(
-					"[WorkspaceInitEffects] Invalid launch request in pending setup:",
-					error,
-				);
-				toast.error("Failed to start agent", {
-					description:
-						error instanceof Error
-							? error.message
-							: "Invalid launch request in workspace setup.",
-				});
-				return true;
-			}
-
-			void launchAgentSession(request, {
-				source: "workspace-init",
-				createOrAttach: (input) => terminalCreateOrAttach.mutateAsync(input),
-				write: (input) => terminalWrite.mutateAsync(input),
-			}).then((result) => {
-				if (result.status === "failed") {
-					toast.error("Failed to start agent", {
-						description:
-							result.error ??
-							"Failed to start agent session in workspace setup.",
-					});
-				}
-			});
-
-			return true;
-		},
-		[resolveSetupLaunchRequest, terminalCreateOrAttach, terminalWrite],
 	);
 
 	const runSetupCommandsInPane = useCallback(
@@ -143,7 +67,6 @@ export function WorkspaceInitEffects() {
 				(p) => p.commands.length > 0,
 			);
 			const hasPresets = shouldApplyPreset && presets.length > 0;
-			const { agentCommand, agentLaunchRequest } = setup;
 
 			if (hasSetupScript && hasPresets) {
 				const { tabId: setupTabId, paneId: setupPaneId } = addTab(
@@ -151,10 +74,6 @@ export function WorkspaceInitEffects() {
 				);
 				setTabAutoTitle(setupTabId, "Worktree Setup");
 				openPresetsInActiveTab(setup.workspaceId, presets);
-
-				if (agentLaunchRequest || agentCommand) {
-					launchAgentViaOrchestrator(setup, setupPaneId);
-				}
 
 				createOrAttach.mutate(
 					{
@@ -206,10 +125,6 @@ export function WorkspaceInitEffects() {
 			if (hasSetupScript) {
 				const { tabId, paneId } = addTab(setup.workspaceId);
 				setTabAutoTitle(tabId, "Worktree Setup");
-
-				if (agentLaunchRequest || agentCommand) {
-					launchAgentViaOrchestrator(setup, paneId);
-				}
 
 				createOrAttach.mutate(
 					{
@@ -292,15 +207,6 @@ export function WorkspaceInitEffects() {
 
 			if (hasPresets) {
 				openPresetsInActiveTab(setup.workspaceId, presets);
-				if (agentLaunchRequest || agentCommand) {
-					launchAgentViaOrchestrator(setup);
-				}
-				onComplete();
-				return;
-			}
-
-			if (agentLaunchRequest || agentCommand) {
-				launchAgentViaOrchestrator(setup);
 				onComplete();
 				return;
 			}
@@ -311,7 +217,6 @@ export function WorkspaceInitEffects() {
 			addTab,
 			setTabAutoTitle,
 			createOrAttach,
-			launchAgentViaOrchestrator,
 			runSetupCommandsInPane,
 			openPresetsInActiveTab,
 			shouldApplyPreset,

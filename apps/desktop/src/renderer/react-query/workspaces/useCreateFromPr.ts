@@ -1,6 +1,4 @@
-import type { AgentLaunchRequest } from "@subsuperset/shared/agent-launch";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useRef } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { invalidateWorkspaceQueries } from "renderer/react-query/workspaces/invalidateWorkspaceQueries";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
@@ -18,15 +16,11 @@ export function useCreateFromPr(options?: MutationOptions) {
 		(s) => s.addPendingTerminalSetup,
 	);
 	const updateProgress = useWorkspaceInitStore((s) => s.updateProgress);
-	const pendingLaunchRequestRef = useRef<AgentLaunchRequest | null>(null);
 
-	const mutation = electronTrpc.workspaces.createFromPr.useMutation({
+	return electronTrpc.workspaces.createFromPr.useMutation({
 		...options,
 		onSuccess: async (data, ...rest) => {
-			const agentLaunchRequest = pendingLaunchRequestRef.current;
-			pendingLaunchRequestRef.current = null;
-
-			if (!data.wasExisting && (data.initialCommands || agentLaunchRequest)) {
+			if (!data.wasExisting && data.initialCommands) {
 				const optimisticProgress: WorkspaceInitProgress = {
 					workspaceId: data.workspace.id,
 					projectId: data.projectId,
@@ -36,16 +30,11 @@ export function useCreateFromPr(options?: MutationOptions) {
 				updateProgress(optimisticProgress);
 			}
 
-			const normalizedLaunchRequest = agentLaunchRequest
-				? { ...agentLaunchRequest, workspaceId: data.workspace.id }
-				: undefined;
-
-			if (data.initialCommands || normalizedLaunchRequest) {
+			if (data.initialCommands) {
 				addPendingTerminalSetup({
 					workspaceId: data.workspace.id,
 					projectId: data.projectId,
 					initialCommands: data.initialCommands,
-					agentLaunchRequest: normalizedLaunchRequest,
 				});
 			}
 
@@ -56,24 +45,4 @@ export function useCreateFromPr(options?: MutationOptions) {
 			await options?.onSuccess?.(data, ...rest);
 		},
 	});
-
-	const mutateAsyncWithSetup = useCallback(
-		async (
-			input: Parameters<typeof mutation.mutateAsync>[0],
-			agentLaunchRequest?: AgentLaunchRequest,
-		) => {
-			pendingLaunchRequestRef.current = agentLaunchRequest ?? null;
-			try {
-				return await mutation.mutateAsync(input);
-			} finally {
-				pendingLaunchRequestRef.current = null;
-			}
-		},
-		[mutation],
-	);
-
-	return {
-		...mutation,
-		mutateAsyncWithSetup,
-	};
 }
