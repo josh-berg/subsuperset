@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { invalidateWorkspaceQueries } from "renderer/react-query/workspaces/invalidateWorkspaceQueries";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useTabsStore } from "renderer/stores/tabs/store";
 
 type DeleteContext = {
 	previousGrouped: ReturnType<
@@ -125,6 +126,10 @@ export function useDeleteWorkspace(
 				if (context?.wasViewingDeleted) {
 					navigateToWorkspace(variables.id, navigate);
 				}
+			}
+
+			if (data.success) {
+				useTabsStore.getState().removeWorkspaceTabs(variables.id);
 			}
 
 			await options?.onSuccess?.(data, variables, context, ...rest);

@@ -101,6 +101,8 @@ export interface TabsStore extends TabsState {
 		options: AddTabWithMultiplePanesOptions,
 	) => { tabId: string; paneIds: string[] };
 	removeTab: (tabId: string) => void;
+	/** Drops every tab and pane of a workspace that no longer exists. */
+	removeWorkspaceTabs: (workspaceId: string) => void;
 	renameTab: (tabId: string, newName: string) => void;
 	setTabAutoTitle: (tabId: string, title: string) => void;
 	setActiveTab: (workspaceId: string, tabId: string) => void;

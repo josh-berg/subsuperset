@@ -361,6 +361,52 @@ export const useTabsStore = create<TabsStore>()(
 					});
 				},
 
+				removeWorkspaceTabs: (workspaceId) => {
+					const state = get();
+					const tabIds = new Set(
+						state.tabs
+							.filter((t) => t.workspaceId === workspaceId)
+							.map((t) => t.id),
+					);
+					if (tabIds.size === 0) return;
+
+					const removedPaneIds = new Set<string>();
+					for (const tabId of tabIds) {
+						for (const paneId of getPaneIdsForTab(state.panes, tabId)) {
+							removedPaneIds.add(paneId);
+						}
+					}
+
+					for (const paneId of removedPaneIds) {
+						if (state.panes[paneId]?.type === "terminal") {
+							killTerminalForPane(paneId);
+						}
+						cleanupEditorPaneState(paneId);
+					}
+
+					const panes = { ...state.panes };
+					for (const paneId of removedPaneIds) delete panes[paneId];
+
+					const focusedPaneIds = { ...state.focusedPaneIds };
+					for (const tabId of tabIds) delete focusedPaneIds[tabId];
+
+					const activeTabIds = { ...state.activeTabIds };
+					delete activeTabIds[workspaceId];
+					const tabHistoryStacks = { ...state.tabHistoryStacks };
+					delete tabHistoryStacks[workspaceId];
+
+					set({
+						tabs: state.tabs.filter((t) => !tabIds.has(t.id)),
+						panes,
+						focusedPaneIds,
+						activeTabIds,
+						tabHistoryStacks,
+						closedTabsStack: state.closedTabsStack.filter(
+							(entry) => entry.tab.workspaceId !== workspaceId,
+						),
+					});
+				},
+
 				renameTab: (tabId, newName) => {
 					set((state) => ({
 						tabs: state.tabs.map((t) =>
@@ -1244,11 +1290,11 @@ export const useTabsStore = create<TabsStore>()(
 					const newPanes = { ...state.panes };
 					let hasChanges = false;
 					for (const paneId of workspacePaneIds) {
-						if (
-							newPanes[paneId]?.status &&
-							newPanes[paneId].status !== "idle"
-						) {
-							newPanes[paneId] = { ...newPanes[paneId], status: "idle" };
+						const current = newPanes[paneId]?.status;
+						if (!current) continue;
+						const next = acknowledgedStatus(current);
+						if (next !== current) {
+							newPanes[paneId] = { ...newPanes[paneId], status: next };
 							hasChanges = true;
 						}
 					}

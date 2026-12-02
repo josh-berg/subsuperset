@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { invalidateWorkspaceQueries } from "renderer/react-query/workspaces/invalidateWorkspaceQueries";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useTabsStore } from "renderer/stores/tabs/store";
 
 type CloseContext = {
 	previousGrouped: ReturnType<
@@ -127,6 +128,9 @@ export function useCloseWorkspace(
 					navigate({ to: "/workspace" });
 				}
 			}
+
+			// Drop the workspace's tabs/panes so stale statuses can't linger (e.g. dock badge)
+			useTabsStore.getState().removeWorkspaceTabs(variables.id);
 
 			// Call user's onSuccess if provided
 			await options?.onSuccess?.(data, variables, ...rest);
