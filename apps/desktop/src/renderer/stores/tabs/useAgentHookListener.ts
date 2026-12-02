@@ -6,6 +6,7 @@ import { NOTIFICATION_EVENTS } from "shared/constants";
 import { debugLog } from "shared/debug";
 import { useTabsStore } from "./store";
 import { resolveNotificationTarget } from "./utils/resolve-notification-target";
+import { shouldMarkForReview } from "./utils/should-mark-for-review";
 
 /**
  * Hook that listens for agent lifecycle events via tRPC subscription and updates
@@ -13,7 +14,7 @@ import { resolveNotificationTarget } from "./utils/resolve-notification-target";
  *
  * STATUS MAPPING:
  * - Start → "working" (amber pulsing indicator)
- * - Stop → "review" (green static) if pane's tab not active, "idle" if tab is active
+ * - Stop → "review" (green static) unless the window is focused on that pane's tab, then "idle"
  * - PermissionRequest → "permission" (red pulsing indicator)
  * - Terminal Exit → "idle" (handled in Terminal.tsx when mounted; also forwarded via notifications for unmounted panes)
  *
@@ -69,19 +70,23 @@ export function useAgentHookListener() {
 				} else if (eventType === "Stop") {
 					const activeTabId = state.activeTabIds[workspaceId];
 					const pane = state.panes[paneId];
-					const isInActiveTab =
-						currentWorkspaceIdRef.current === workspaceId &&
-						pane?.tabId === activeTabId;
+					const needsReview = shouldMarkForReview({
+						viewingWorkspaceId: currentWorkspaceIdRef.current,
+						paneWorkspaceId: workspaceId,
+						paneTabId: pane?.tabId,
+						activeTabId,
+						windowFocused: document.hasFocus(),
+					});
 
 					debugLog("agent-hooks", "Stop event:", {
-						isInActiveTab,
+						needsReview,
 						activeTabId,
 						paneTabId: pane?.tabId,
 						paneId,
-						willSetTo: isInActiveTab ? "idle" : "review",
+						windowFocused: document.hasFocus(),
 					});
 
-					state.setPaneStatus(paneId, isInActiveTab ? "idle" : "review");
+					state.setPaneStatus(paneId, needsReview ? "review" : "idle");
 				}
 			} else if (event.type === NOTIFICATION_EVENTS.TERMINAL_EXIT) {
 				// Clear transient status for unmounted panes (mounted panes handle this via stream subscription)

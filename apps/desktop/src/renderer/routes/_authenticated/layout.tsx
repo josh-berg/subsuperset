@@ -14,6 +14,7 @@ import { InitGitDialog } from "renderer/react-query/projects/InitGitDialog";
 import { WorkspaceInitEffects } from "renderer/screens/main/components/WorkspaceInitEffects";
 import { useSettingsStore } from "renderer/stores/settings-state";
 import { useTabsStore } from "renderer/stores/tabs/store";
+import { useAcknowledgeOnFocus } from "renderer/stores/tabs/useAcknowledgeOnFocus";
 import { useAgentHookListener } from "renderer/stores/tabs/useAgentHookListener";
 import { useClaudeRunningListener } from "renderer/stores/tabs/useClaudeRunningListener";
 import { useDockBadge } from "renderer/stores/tabs/useDockBadge";
@@ -37,6 +38,7 @@ function AppLayout() {
 
 	useAgentHookListener();
 	useDockBadge();
+	useAcknowledgeOnFocus();
 	useClaudeRunningListener();
 
 	// One-time migration from old hotkey storage to new localStorage-based store
