@@ -302,6 +302,55 @@ export const createGitStatusProcedures = () => {
 				>;
 			}),
 
+		/**
+		 * Refreshes the stored pull-request status for many worktrees at once so
+		 * sidebar rows pick up new, merged or closed PRs without being opened or
+		 * hovered. Returns the ids whose stored status changed.
+		 */
+		refreshGitHubStatusBatch: publicProcedure
+			.input(z.object({ workspaceIds: z.array(z.string()).max(500) }))
+			.mutation(async ({ input }) => {
+				const results = await mapWithConcurrency({
+					items: input.workspaceIds,
+					limit: SIDEBAR_STATUS_CONCURRENCY,
+					fn: async (workspaceId) => {
+						try {
+							const workspace = getWorkspace(workspaceId);
+							const worktree = workspace?.worktreeId
+								? getWorktree(workspace.worktreeId)
+								: null;
+							if (!worktree) return null;
+
+							const freshStatus = await fetchGitHubPRStatus(worktree.path);
+							if (
+								!freshStatus ||
+								!hasMeaningfulGitHubStatusChange({
+									current: worktree.githubStatus,
+									next: freshStatus,
+								})
+							) {
+								return null;
+							}
+							localDb
+								.update(worktrees)
+								.set({ githubStatus: freshStatus })
+								.where(eq(worktrees.id, worktree.id))
+								.run();
+							return workspaceId;
+						} catch (error) {
+							console.warn(
+								`[workspaces/refreshGitHubStatusBatch] failed for workspace ${workspaceId}:`,
+								error,
+							);
+							return null;
+						}
+					},
+				});
+				return {
+					changedWorkspaceIds: results.filter((id): id is string => !!id),
+				};
+			}),
+
 		getAheadBehindBatch: publicProcedure
 			.input(z.object({ workspaceIds: z.array(z.string()) }))
 			.query(async ({ input }) => {
