@@ -20,6 +20,7 @@ import { useBranchSyncInvalidation } from "renderer/screens/main/hooks/useBranch
 import { useGitChangesStatus } from "renderer/screens/main/hooks/useGitChangesStatus";
 import { useWorkspaceRename } from "renderer/screens/main/hooks/useWorkspaceRename";
 import { useActiveDragItemStore } from "renderer/stores/active-drag-item";
+import { consumeSidebarScrollRequest } from "renderer/stores/sidebar-scroll-request";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import { extractPaneIdsFromLayout } from "renderer/stores/tabs/utils";
 import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection";
@@ -140,7 +141,7 @@ export function WorkspaceListItem({
 	}, [drag, drop, isCollapsed]);
 
 	useEffect(() => {
-		if (!isActive) return;
+		if (!isActive || !consumeSidebarScrollRequest()) return;
 		const activeNode = isCollapsed
 			? collapsedItemRef.current
 			: expandedItemRef.current;

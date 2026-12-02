@@ -26,6 +26,7 @@ import {
 	saveAndClosePendingTab,
 } from "renderer/stores/editor-state/editorCoordinator";
 import { useEditorSessionsStore } from "renderer/stores/editor-state/useEditorSessionsStore";
+import { requestSidebarScrollToActive } from "renderer/stores/sidebar-scroll-request";
 import { SidebarMode, useSidebarStore } from "renderer/stores/sidebar-state";
 import { getPaneDimensions } from "renderer/stores/tabs/pane-refs";
 import { useTabsStore } from "renderer/stores/tabs/store";
@@ -423,6 +424,7 @@ function WorkspacePage() {
 	useHotkey("PREV_WORKSPACE", () => {
 		const prevWorkspaceId = getPreviousWorkspace.data;
 		if (prevWorkspaceId) {
+			requestSidebarScrollToActive();
 			navigateToWorkspace(prevWorkspaceId, navigate);
 		}
 	});
@@ -435,6 +437,7 @@ function WorkspacePage() {
 	useHotkey("NEXT_WORKSPACE", () => {
 		const nextWorkspaceId = getNextWorkspace.data;
 		if (nextWorkspaceId) {
+			requestSidebarScrollToActive();
 			navigateToWorkspace(nextWorkspaceId, navigate);
 		}
 	});

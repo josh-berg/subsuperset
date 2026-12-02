@@ -4,6 +4,7 @@ import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { orderGroupsByCategory } from "renderer/lib/workspace-group-order";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { requestSidebarScrollToActive } from "renderer/stores/sidebar-scroll-request";
 
 /**
  * Shared hook for workspace keyboard shortcuts.
@@ -39,6 +40,7 @@ export function useWorkspaceShortcuts() {
 		(index: number) => {
 			const workspace = allWorkspaces[index];
 			if (workspace) {
+				requestSidebarScrollToActive();
 				navigateToWorkspace(workspace.id, navigate);
 			}
 		},
