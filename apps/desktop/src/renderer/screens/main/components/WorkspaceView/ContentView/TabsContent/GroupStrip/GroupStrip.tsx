@@ -17,7 +17,7 @@ import {
 	useState,
 } from "react";
 import { HiMiniCommandLine } from "react-icons/hi2";
-import { LuPlus } from "react-icons/lu";
+import { LuChevronDown } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -99,6 +99,9 @@ function getTargetIndexForPinnedReorder({
 
 	return currentIndex;
 }
+
+const newTabButtonClass =
+	"flex h-full items-center justify-center rounded-lg px-2 text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground";
 
 export function GroupStrip() {
 	const { workspaceId: activeWorkspaceId } = useParams({ strict: false });
@@ -304,6 +307,14 @@ export function GroupStrip() {
 		[presets, localPinnedPresetIds, reorderPresets],
 	);
 
+	const firstPreset = matchedPresets[0];
+	const firstPresetLabel = firstPreset
+		? firstPreset.name || firstPreset.description || "preset"
+		: "";
+	const firstPresetIcon = firstPreset
+		? getPresetIcon(firstPreset.name, isDark)
+		: null;
+
 	const handleSelectGroup = (tabId: string) => {
 		if (activeWorkspaceId) setActiveTab(activeWorkspaceId, tabId);
 	};
@@ -409,58 +420,88 @@ export function GroupStrip() {
 								/>
 							</div>
 						))}
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
+						<div className="my-1 ml-1 flex shrink-0 items-center gap-0.5">
+							<button
+								type="button"
+								onClick={handleAddGroup}
+								className={newTabButtonClass}
+								aria-label="New terminal"
+								title="New terminal"
+							>
+								<SquareTerminal className="size-3.5" />
+							</button>
+							{firstPreset && (
 								<button
 									type="button"
-									className="my-1 ml-1 flex items-center justify-center rounded-lg px-2 shrink-0 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
-									aria-label="New terminal or shortcut"
+									onClick={() => handleOpenPreset(firstPreset)}
+									className={newTabButtonClass}
+									aria-label={`New ${firstPresetLabel}`}
+									title={`New ${firstPresetLabel}`}
 								>
-									<LuPlus className="size-3.5" />
+									{firstPresetIcon ? (
+										<img
+											src={firstPresetIcon}
+											alt=""
+											className="size-3.5 object-contain"
+										/>
+									) : (
+										<HiMiniCommandLine className="size-3.5" />
+									)}
 								</button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent
-								align="start"
-								onCloseAutoFocus={(event) => {
-									// The menu's focus trap reclaims focus from a terminal that
-									// mounts while it is open, so focus it once the menu is gone.
-									event.preventDefault();
-									requestAnimationFrame(() => {
-										document
-											.querySelector<HTMLTextAreaElement>(
-												".mosaic-window-focused .xterm-helper-textarea",
-											)
-											?.focus();
-									});
-								}}
-							>
-								{matchedPresets.map((preset) => (
-									<DropdownMenuItem
-										key={preset.id}
-										onSelect={() => handleOpenPreset(preset)}
+							)}
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<button
+										type="button"
+										className="flex h-full items-center justify-center rounded-lg px-1 text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+										aria-label="More terminals and shortcuts"
 									>
-										{(() => {
-											const icon = getPresetIcon(preset.name, isDark);
-											return icon ? (
-												<img
-													src={icon}
-													alt=""
-													className="size-4 mr-2 object-contain"
-												/>
-											) : (
-												<HiMiniCommandLine className="size-4 mr-2" />
-											);
-										})()}
-										{preset.name || preset.description || "default"}
+										<LuChevronDown className="size-3" />
+									</button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent
+									align="start"
+									onCloseAutoFocus={(event) => {
+										// The menu's focus trap reclaims focus from a terminal that
+										// mounts while it is open, so focus it once the menu is gone.
+										event.preventDefault();
+										requestAnimationFrame(() => {
+											document
+												.querySelector<HTMLTextAreaElement>(
+													".mosaic-window-focused .xterm-helper-textarea",
+												)
+												?.focus();
+										});
+									}}
+								>
+									{matchedPresets.map((preset) => (
+										<DropdownMenuItem
+											key={preset.id}
+											onSelect={() => handleOpenPreset(preset)}
+										>
+											{(() => {
+												const icon = getPresetIcon(preset.name, isDark);
+												return icon ? (
+													<img
+														src={icon}
+														alt=""
+														className="size-4 mr-2 object-contain"
+													/>
+												) : (
+													<HiMiniCommandLine className="size-4 mr-2" />
+												);
+											})()}
+											{preset.name || preset.description || "default"}
+										</DropdownMenuItem>
+									))}
+									{matchedPresets.length > 0 && <DropdownMenuSeparator />}
+									<DropdownMenuItem onSelect={handleAddGroup}>
+										<SquareTerminal className="size-4 mr-2" />
+										New terminal
 									</DropdownMenuItem>
-								))}
-								{matchedPresets.length > 0 && <DropdownMenuSeparator />}
-								<DropdownMenuItem onSelect={handleAddGroup}>
-									<SquareTerminal className="size-4 mr-2" />
-									New terminal
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</div>
 					</div>
 				</div>
 			</NewTabDropZone>
