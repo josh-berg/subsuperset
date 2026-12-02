@@ -395,9 +395,13 @@ export function ProjectHeader({
 		<>
 			<ContextMenu>
 				<ContextMenuTrigger asChild>
+					{/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: row-wide click target; keyboard users toggle via the chevron button, whose click bubbles here */}
 					<div
+						onClick={() => {
+							if (!rename.isRenaming) onToggleCollapse();
+						}}
 						className={cn(
-							"relative flex items-center w-full pl-2 pr-2 py-2.5 text-sm font-medium",
+							"relative flex cursor-pointer items-center w-full pl-2 pr-2 py-1.5 text-sm font-medium",
 							"hover:bg-muted/50 transition-colors",
 						)}
 					>
@@ -410,7 +414,6 @@ export function ProjectHeader({
 						)}
 						<button
 							type="button"
-							onClick={onToggleCollapse}
 							onContextMenu={(e) => e.stopPropagation()}
 							aria-expanded={!isCollapsed}
 							aria-label={isCollapsed ? "Expand" : "Collapse"}
@@ -435,7 +438,6 @@ export function ProjectHeader({
 						</button>
 						<button
 							type="button"
-							onClick={onToggleCollapse}
 							tabIndex={-1}
 							aria-hidden
 							className="mr-2.5 flex shrink-0 cursor-pointer items-center"
@@ -450,7 +452,7 @@ export function ProjectHeader({
 								isFeatureProject={isFeatureProject}
 							/>
 						</button>
-						<div className="flex min-w-0 flex-1 flex-col gap-1">
+						<div className="flex min-w-0 flex-1 items-center gap-2">
 							{rename.isRenaming ? (
 								<RenameInput
 									value={rename.renameValue}
@@ -462,11 +464,10 @@ export function ProjectHeader({
 							) : (
 								<button
 									type="button"
-									onClick={onToggleCollapse}
 									onDoubleClick={rename.startRename}
-									className="flex min-w-0 items-center gap-2 text-left cursor-pointer"
+									className="flex min-w-0 shrink items-center gap-2 text-left cursor-pointer"
 								>
-									<span className="truncate">{projectName}</span>
+									<span className="min-w-0 break-words">{projectName}</span>
 									{isFeatureProject && (
 										<span className="shrink-0 rounded border border-border px-1 text-[9px] font-normal uppercase leading-[14px] tracking-wider text-muted-foreground">
 											project
@@ -475,7 +476,7 @@ export function ProjectHeader({
 								</button>
 							)}
 
-							<div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-normal">
+							<div className="flex shrink-0 items-center gap-1.5 text-xs font-normal">
 								<RunningTabCounts
 									workspaceIds={workspaceIds}
 									workspaceCount={workspaceCount}
@@ -486,12 +487,13 @@ export function ProjectHeader({
 											<button
 												type="button"
 												disabled={pullBehind.isPending}
-												onClick={() =>
+												onClick={(e) => {
+													e.stopPropagation();
 													pullBehind.mutate({
 														workspaceIds: behindWorkspaceIds,
 														runId: crypto.randomUUID(),
-													})
-												}
+													});
+												}}
 												aria-label={`Pull ${reposBehind} behind`}
 												className="flex h-5 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-[11px] text-warn tabular-nums transition-colors hover:bg-accent/50 disabled:opacity-60"
 											>

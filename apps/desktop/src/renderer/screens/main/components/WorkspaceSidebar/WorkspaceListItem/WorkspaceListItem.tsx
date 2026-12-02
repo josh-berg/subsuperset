@@ -30,10 +30,7 @@ import { CollapsedWorkspaceItem } from "./CollapsedWorkspaceItem";
 import { DeleteWorkspaceDialog, SwitchBranchDialog } from "./components";
 import { DiffBlocks } from "./components/DiffBlocks";
 import { SyncCapsule } from "./components/SyncCapsule";
-import {
-	GITHUB_STATUS_STALE_TIME,
-	MAX_KEYBOARD_SHORTCUT_INDEX,
-} from "./constants";
+import { GITHUB_STATUS_STALE_TIME } from "./constants";
 import { useWorkspaceDnD } from "./useWorkspaceDnD";
 import { WorkspaceContextMenu } from "./WorkspaceContextMenu";
 import { WorkspaceIcon } from "./WorkspaceIcon";
@@ -50,7 +47,6 @@ interface WorkspaceListItemProps {
 	isGitless?: boolean;
 	isFeatureProject?: boolean;
 	index: number;
-	shortcutIndex?: number;
 	isCollapsed?: boolean;
 	sectionId?: string | null;
 	ticketId?: string | null;
@@ -69,7 +65,6 @@ export function WorkspaceListItem({
 	isGitless = false,
 	isFeatureProject = false,
 	index,
-	shortcutIndex,
 	isCollapsed = false,
 	sectionId = null,
 	ticketId = null,
@@ -303,10 +298,10 @@ export function WorkspaceListItem({
 			onMouseEnter={handleMouseEnter}
 			onDoubleClick={isBranchWorkspace ? undefined : rename.startRename}
 			className={cn(
-				"flex mx-0.5 my-0.5 rounded-lg pl-2 pr-2 text-sm",
+				"flex mx-0.5 my-px rounded-lg pl-2 pr-2 text-sm",
 				"hover:bg-muted/50 transition-colors text-left cursor-pointer",
 				"group relative",
-				hasPrBadgeRow ? "py-1.5" : "py-2 items-center",
+				hasPrBadgeRow ? "py-1" : "py-1.5 items-center",
 				isActive && "bg-accent/60",
 				isSelected && "bg-primary/10 ring-1 ring-inset ring-primary/30",
 				(isDragging || isMultiDragging) && "opacity-30",
@@ -403,22 +398,16 @@ export function WorkspaceListItem({
 
 							<RunningTabCounts workspaceIds={[id]} />
 
-							<div className="grid shrink-0 h-5 [&>*]:col-start-1 [&>*]:row-start-1 items-center justify-items-end">
+							<div className="flex shrink-0 h-5 items-center justify-end gap-1.5">
 								{pr && (
 									<WorkspaceStatusBadge
 										state={pr.state}
 										prNumber={pr.number}
 										prUrl={pr.url}
-										className="shrink-0 transition-[opacity,visibility] group-hover:invisible group-hover:opacity-0"
+										className="shrink-0"
 									/>
 								)}
 								<div className="flex items-center justify-end gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-[opacity,visibility]">
-									{shortcutIndex !== undefined &&
-										shortcutIndex < MAX_KEYBOARD_SHORTCUT_INDEX && (
-											<span className="text-[10px] text-muted-foreground font-mono tabular-nums shrink-0">
-												⌘{shortcutIndex + 1}
-											</span>
-										)}
 									{(!isBranchWorkspace || isGitless) && (
 										<Tooltip delayDuration={300}>
 											<TooltipTrigger asChild>

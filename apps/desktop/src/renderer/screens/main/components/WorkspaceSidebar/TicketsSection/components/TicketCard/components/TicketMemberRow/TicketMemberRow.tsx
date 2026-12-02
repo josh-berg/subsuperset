@@ -81,8 +81,11 @@ export function TicketMemberRow({
 				hideImage={avatar?.hideImage}
 				className="shrink-0"
 			/>
-			<span className="min-w-0 flex-1 truncate text-xs" title={name}>
-				{name}
+			<span className="flex min-w-0 flex-1 flex-col gap-px" title={name}>
+				<span className="truncate text-[9px] font-medium uppercase leading-3 tracking-wider text-muted-foreground">
+					{avatar?.projectName ?? projectName}
+				</span>
+				<span className="truncate text-xs">{name}</span>
 			</span>
 			{summary && (
 				<SyncCapsule

@@ -32,7 +32,6 @@ export function WorkspaceList({
 					isUnread={workspace.isUnread}
 					isGitless={workspace.isGitless}
 					index={wsIndex}
-					shortcutIndex={shortcutBaseIndex + wsIndex}
 					isCollapsed={isCollapsed}
 					sectionId={sectionId}
 					sections={sections}

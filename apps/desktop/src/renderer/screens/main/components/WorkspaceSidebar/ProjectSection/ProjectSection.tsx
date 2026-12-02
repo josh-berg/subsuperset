@@ -114,7 +114,7 @@ export function ProjectSection({
 	// category (and any group right after a category header) has no divider.
 	const groupContainerClass = isFeatureProject
 		? "mx-2 my-1.5 rounded-xl border border-dashed border-border"
-		: "mx-3 mt-1.5 border-t border-border pt-1.5 first:mt-0 first:border-t-0 first:pt-0 [button+&]:mt-0 [button+&]:border-t-0 [button+&]:pt-0";
+		: "mx-3 mt-1 border-t border-border pt-1 first:mt-0 first:border-t-0 first:pt-0 [button+&]:mt-0 [button+&]:border-t-0 [button+&]:pt-0";
 
 	const isCollapsed = isProjectCollapsed(projectId) || isDeleting;
 	const totalWorkspaceCount =
@@ -329,7 +329,6 @@ export function ProjectSection({
 							isGitless={item.workspace.isGitless}
 							isFeatureProject={false}
 							index={item.topLevelIndex}
-							shortcutIndex={item.shortcutIndex}
 							isCollapsed={isSidebarCollapsed}
 							sectionId={null}
 							sections={sections}
@@ -414,7 +413,6 @@ export function ProjectSection({
 												isGitless={item.workspace.isGitless}
 												isFeatureProject={isFeatureProject}
 												index={item.topLevelIndex}
-												shortcutIndex={item.shortcutIndex}
 												isCollapsed={isSidebarCollapsed}
 												sectionId={null}
 												sections={sections}
@@ -599,7 +597,6 @@ export function ProjectSection({
 											isGitless={item.workspace.isGitless}
 											isFeatureProject={isFeatureProject}
 											index={item.topLevelIndex}
-											shortcutIndex={item.shortcutIndex}
 											sectionId={null}
 											sections={sections}
 											orderedWorkspaceIds={orderedWorkspaceIds}
