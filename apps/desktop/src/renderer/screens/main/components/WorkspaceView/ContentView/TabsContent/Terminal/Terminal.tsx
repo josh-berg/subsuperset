@@ -2,6 +2,7 @@ import type { FitAddon } from "@xterm/addon-fit";
 import type { SearchAddon } from "@xterm/addon-search";
 import type { Terminal as XTerm } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
+import { toast } from "@subsuperset/ui/sonner";
 import { useEffect, useRef, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { buildTerminalCommand } from "renderer/lib/terminal/launch-command";
@@ -66,6 +67,8 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 
 	const utils = electronTrpc.useUtils();
 	const saveDroppedFile = electronTrpc.terminal.saveDroppedFile.useMutation();
+	const filterExistingFiles =
+		electronTrpc.terminal.filterExistingFiles.useMutation();
 	const updateWorkspace = electronTrpc.workspaces.update.useMutation({
 		onSuccess: () => {
 			utils.workspaces.getAllGrouped.invalidate();
@@ -428,37 +431,80 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 
 	const handleDrop = async (event: React.DragEvent) => {
 		event.preventDefault();
+		// DataTransfer is only readable while the event is dispatching, so read
+		// everything we need before the first await.
 		const files = Array.from(event.dataTransfer.files);
-		// Drags that aren't backed by a real file (e.g. the macOS screenshot
-		// thumbnail) yield an empty path from getPathForFile; fall back to any
-		// file:// URLs the source put on the drag.
-		const filePaths = files
-			.map((file) => window.webUtils.getPathForFile(file))
-			.filter(Boolean);
-		if (filePaths.length === 0) {
-			for (const line of event.dataTransfer
-				.getData("text/uri-list")
-				.split(/\r?\n/)) {
-				if (!line.startsWith("file://")) continue;
-				try {
-					filePaths.push(decodeURIComponent(new URL(line).pathname));
-				} catch {}
+		const plainText = event.dataTransfer.getData("text/plain");
+		const uriListPaths: string[] = [];
+		for (const line of event.dataTransfer
+			.getData("text/uri-list")
+			.split(/\r?\n/)) {
+			if (!line.startsWith("file://")) continue;
+			try {
+				uriListPaths.push(decodeURIComponent(new URL(line).pathname));
+			} catch {}
+		}
+		const candidates: Array<{ file: File | null; path: string | null }> =
+			files.map((file) => ({
+				file,
+				path: window.webUtils.getPathForFile(file) || null,
+			}));
+		if (candidates.every((c) => !c.path)) {
+			for (const path of uriListPaths) {
+				candidates.push({ file: null, path });
 			}
 		}
-		// File promises (the macOS screenshot thumbnail) carry the bytes but no
-		// path: persist them to a temp file and use that path.
-		if (filePaths.length === 0) {
-			for (const file of files) {
-				if (!file.type.startsWith("image/")) continue;
-				try {
-					const saved = await saveDroppedFile.mutateAsync({
-						base64: arrayBufferToBase64(await file.arrayBuffer()),
-						extension:
-							file.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "png",
-					});
-					filePaths.push(saved.path);
-				} catch {}
+
+		// A path is only trusted if it still points at a non-empty file. The
+		// macOS screenshot thumbnail reports a temp path that may not be written
+		// yet, or is gone once the thumbnail disappears.
+		let existing = new Set<string>();
+		const claimedPaths = candidates.flatMap((c) => (c.path ? [c.path] : []));
+		if (claimedPaths.length > 0) {
+			try {
+				const result = await filterExistingFiles.mutateAsync({
+					paths: claimedPaths,
+				});
+				existing = new Set(result.paths);
+			} catch (error) {
+				console.warn("[Terminal] Failed to verify dropped paths", error);
+				existing = new Set(claimedPaths);
 			}
+		}
+
+		// Anything without a usable path (file promises like the screenshot
+		// thumbnail) is persisted to a temp file from its bytes.
+		const filePaths: string[] = [];
+		let failedSaves = 0;
+		for (const { file, path } of candidates) {
+			if (path && existing.has(path)) {
+				filePaths.push(path);
+				continue;
+			}
+			if (!file) continue;
+			try {
+				const saved = await saveDroppedFile.mutateAsync({
+					base64: arrayBufferToBase64(await file.arrayBuffer()),
+					extension:
+						file.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") ||
+						file.name
+							.split(".")
+							.pop()
+							?.replace(/[^a-z0-9]/gi, "") ||
+						"png",
+				});
+				filePaths.push(saved.path);
+			} catch (error) {
+				failedSaves += 1;
+				console.warn("[Terminal] Failed to save dropped file", error);
+			}
+		}
+		if (failedSaves > 0) {
+			toast.error(
+				failedSaves === 1
+					? "Couldn't read the dropped file. Try dropping it again."
+					: `Couldn't read ${failedSaves} dropped files. Try dropping them again.`,
+			);
 		}
 		let text: string;
 		let isNativeFileDrop = false;
@@ -468,7 +514,6 @@ export const Terminal = ({ paneId, tabId, workspaceId }: TerminalProps) => {
 			isNativeFileDrop = true;
 		} else {
 			// Internal drag (from file tree) - path is in text/plain
-			const plainText = event.dataTransfer.getData("text/plain");
 			if (!plainText) return;
 			text = shellEscapePaths([plainText]);
 		}

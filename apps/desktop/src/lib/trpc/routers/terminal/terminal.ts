@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { workspaces, worktrees } from "@subsuperset/local-db";
@@ -291,6 +291,27 @@ export const createTerminalRouter = () => {
 				const path = join(dir, `${randomUUID()}.${input.extension}`);
 				await writeFile(path, Buffer.from(input.base64, "base64"));
 				return { path };
+			}),
+
+		/**
+		 * Which of the given dropped paths still point at a non-empty file. The
+		 * macOS screenshot thumbnail reports a temp path that may not be written
+		 * yet or may be deleted once the thumbnail goes away.
+		 */
+		filterExistingFiles: publicProcedure
+			.input(z.object({ paths: z.array(z.string()).max(200) }))
+			.mutation(async ({ input }) => {
+				const checks = await Promise.all(
+					input.paths.map(async (path) => {
+						try {
+							const info = await stat(path);
+							return info.isDirectory() || info.size > 0 ? path : null;
+						} catch {
+							return null;
+						}
+					}),
+				);
+				return { paths: checks.filter((path): path is string => !!path) };
 			}),
 
 		ackColdRestore: publicProcedure
