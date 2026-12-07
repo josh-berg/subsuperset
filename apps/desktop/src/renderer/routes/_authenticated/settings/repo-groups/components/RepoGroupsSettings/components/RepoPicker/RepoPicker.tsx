@@ -28,7 +28,7 @@ export function RepoPicker({ value, onChange }: RepoPickerProps) {
 
 	const { data: searchResults = [] } =
 		electronTrpc.featureProjects.searchCachedRepos.useQuery(
-			{ query: search.trim(), limit: 20 },
+			{ query: search.trim(), limit: 50 },
 			{ enabled: (cacheStatus?.count ?? 0) > 0 },
 		);
 

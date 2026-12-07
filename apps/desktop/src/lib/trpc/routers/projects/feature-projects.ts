@@ -295,7 +295,7 @@ export const createFeatureProjectsRouter = () => {
 			.input(
 				z.object({
 					query: z.string(),
-					limit: z.number().min(1).max(100).default(20),
+					limit: z.number().min(1).max(100).default(50),
 				}),
 			)
 			.query(({ input }) => {
@@ -320,6 +320,11 @@ export const createFeatureProjectsRouter = () => {
 						),
 					)
 					.orderBy(
+						sql<number>`CASE
+							WHEN ${githubRepoCache.name} LIKE ${q} THEN 0
+							WHEN ${githubRepoCache.fullName} LIKE ${q} THEN 0
+							ELSE 1
+						END`,
 						sql<number>`CASE
 							WHEN ${githubRepoCache.fullName} LIKE ${"hudl/hudl-%"} THEN 0
 							ELSE 1

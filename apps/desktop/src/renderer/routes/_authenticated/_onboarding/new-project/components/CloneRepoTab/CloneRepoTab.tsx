@@ -30,7 +30,7 @@ export function CloneRepoTab({
 
 	const { data: searchResults = [] } =
 		electronTrpc.featureProjects.searchCachedRepos.useQuery(
-			{ query: repoSearch.trim(), limit: 20 },
+			{ query: repoSearch.trim(), limit: 50 },
 			{ enabled: cacheStatus != null && cacheStatus.count > 0 },
 		);
 
