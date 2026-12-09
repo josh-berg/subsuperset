@@ -6,6 +6,7 @@ import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
 import type { AttentionAvatar } from "../../../../../hooks/useAttentionGroups";
 import { useWorkspaceGitSummary } from "../../../../../hooks/useWorkspaceGitSummary";
 import { ProjectThumbnail } from "../../../../../ProjectSection/ProjectThumbnail";
+import { RunningTabCounts } from "../../../../../RunningTabCounts";
 import type { AttentionStatus } from "../../../../../utils/getAttentionGroups";
 import { SyncCapsule } from "../../../../../WorkspaceListItem/components/SyncCapsule";
 
@@ -31,7 +32,10 @@ interface TicketMemberRowProps {
 	status: AttentionStatus | undefined;
 }
 
-/** A ticket member: state dot, repo avatar, name, sync capsule and PR chip. */
+/**
+ * A ticket member: state dot, repo avatar, name, and a right column with the
+ * running Claude/terminal chips above the sync capsule and PR chip.
+ */
 export function TicketMemberRow({
 	workspaceId,
 	projectId,
@@ -62,7 +66,7 @@ export function TicketMemberRow({
 			}}
 			aria-current={isActive ? "page" : undefined}
 			className={cn(
-				"flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent/50",
+				"flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-accent/50",
 				isActive && "bg-accent/60",
 			)}
 		>
@@ -87,17 +91,24 @@ export function TicketMemberRow({
 				</span>
 				<span className="truncate text-xs">{name}</span>
 			</span>
-			{summary && (
-				<SyncCapsule
-					behind={summary.behindBase}
-					ahead={summary.aheadUnpushed}
-				/>
-			)}
-			{pr && (
-				<span className={cn("shrink-0 text-[10px]", PR_CHIP_CLASS[pr.state])}>
-					#{pr.number}
-				</span>
-			)}
+			<span className="flex shrink-0 flex-col items-end gap-1">
+				<RunningTabCounts workspaceIds={[workspaceId]} />
+				{(summary || pr) && (
+					<span className="flex items-center gap-1.5">
+						{summary && (
+							<SyncCapsule
+								behind={summary.behindBase}
+								ahead={summary.aheadUnpushed}
+							/>
+						)}
+						{pr && (
+							<span className={cn("text-[10px]", PR_CHIP_CLASS[pr.state])}>
+								#{pr.number}
+							</span>
+						)}
+					</span>
+				)}
+			</span>
 		</button>
 	);
 }
