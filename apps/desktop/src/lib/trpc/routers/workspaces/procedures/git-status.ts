@@ -308,14 +308,39 @@ export const createGitStatusProcedures = () => {
 		 * hovered. Returns the ids whose stored status changed.
 		 */
 		refreshGitHubStatusBatch: publicProcedure
-			.input(z.object({ workspaceIds: z.array(z.string()).max(500) }))
+			.input(
+				z.object({
+					workspaceIds: z.array(z.string()).max(500),
+					runId: z.string().optional(),
+				}),
+			)
 			.mutation(async ({ input }) => {
+				// Progress is only broadcast for user-started runs (those carrying a
+				// runId); the background refresh stays silent.
+				const total = input.workspaceIds.length;
+				let done = 0;
+				const emitProgress = (current?: GitBatchProgress["current"]) => {
+					if (!input.runId) return;
+					gitBatchProgressEmitter.emit("progress", {
+						operation: "prs",
+						runId: input.runId,
+						done,
+						total,
+						current,
+					} satisfies GitBatchProgress);
+				};
+				emitProgress();
+
 				const results = await mapWithConcurrency({
 					items: input.workspaceIds,
 					limit: SIDEBAR_STATUS_CONCURRENCY,
 					fn: async (workspaceId) => {
 						try {
 							const workspace = getWorkspace(workspaceId);
+							const project = workspace
+								? getProject(workspace.projectId)
+								: null;
+							if (project) emitProgress({ repoName: project.name });
 							const worktree = workspace?.worktreeId
 								? getWorktree(workspace.worktreeId)
 								: null;
@@ -343,6 +368,9 @@ export const createGitStatusProcedures = () => {
 								error,
 							);
 							return null;
+						} finally {
+							done += 1;
+							emitProgress();
 						}
 					},
 				});
@@ -525,8 +553,12 @@ export const createGitStatusProcedures = () => {
 
 				const total = eligible.length;
 				const pulled: string[] = [];
-				const skipped: { workspaceId: string; reason: PullAllSkipReason }[] =
-					[];
+				const skipped: {
+					workspaceId: string;
+					repoName: string;
+					workspaceName: string;
+					reason: PullAllSkipReason;
+				}[] = [];
 				gitBatchProgressEmitter.emit("progress", {
 					operation: "pull",
 					runId: input?.runId,
@@ -550,7 +582,12 @@ export const createGitStatusProcedures = () => {
 						pulled.push(workspace.id);
 						clearStatusCacheForWorktree(worktreePath);
 					} else {
-						skipped.push({ workspaceId: workspace.id, reason: result.reason });
+						skipped.push({
+							workspaceId: workspace.id,
+							repoName,
+							workspaceName: workspace.name,
+							reason: result.reason,
+						});
 					}
 					gitBatchProgressEmitter.emit("progress", {
 						operation: "pull",

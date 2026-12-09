@@ -37,7 +37,7 @@ import { useUpdateProject } from "renderer/react-query/projects/useUpdateProject
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useProjectRename } from "renderer/screens/main/hooks/useProjectRename";
 import { STROKE_WIDTH } from "../constants";
-import { summarizePull } from "../PullAllButton";
+import { showPullSummary } from "../PullAllButton";
 import { RenameInput } from "../RenameInput";
 import { RunningTabCounts } from "../RunningTabCounts";
 import { CloseProjectDialog } from "./CloseProjectDialog";
@@ -121,9 +121,7 @@ export function ProjectHeader({
 			utils.workspaces.getAheadBehindBatch.invalidate();
 			utils.workspaces.getSidebarStatusBatch.invalidate();
 			utils.changes.getStatus.invalidate();
-			const { message, hasSkips } = summarizePull(result);
-			// Success is shown by the progress panel; only surface problems.
-			if (hasSkips) toast.warning(message);
+			showPullSummary(result);
 		},
 		onError: (error) => toast.error(`Pull failed: ${error.message}`),
 	});

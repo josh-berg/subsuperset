@@ -9,9 +9,10 @@ import { useRef, useState } from "react";
 import { LuArrowDown, LuLoaderCircle, LuRefreshCw } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { STROKE_WIDTH } from "../constants";
+import { describePullSkips, type PullSkip } from "./utils/describePullSkips";
 
 interface GitBatchProgress {
-	operation: "pull" | "fetch";
+	operation: "pull" | "fetch" | "prs";
 	done: number;
 	total: number;
 }
@@ -29,6 +30,9 @@ interface PullAllButtonProps {
 }
 
 const MAX_TOOLTIP_NAMES = 8;
+
+/** Server-side cap on workspace ids per batched request. */
+const MAX_BATCH_IDS = 500;
 
 const TOOLTIP_THEME_CLASSES =
 	"bg-popover text-popover-foreground border shadow-md";
@@ -84,6 +88,22 @@ export function summarizePull({
 	};
 }
 
+/**
+ * Surfaces problems from a pull batch. Success is shown by the progress panel,
+ * so this only toasts when something was skipped, listing which and why.
+ */
+export function showPullSummary(result: {
+	pulled: string[];
+	skipped: PullSkip[];
+}) {
+	const { message, hasSkips } = summarizePull(result);
+	if (!hasSkips) return;
+	toast.warning(message, {
+		description: describePullSkips(result.skipped),
+		classNames: { description: "whitespace-pre-line" },
+	});
+}
+
 export function PullAllButton({
 	isCollapsed = false,
 	gitWorkspaces,
@@ -103,35 +123,27 @@ export function PullAllButton({
 	};
 
 	const pullAll = electronTrpc.workspaces.pullAllWorkspaces.useMutation({
-		onSuccess: (result) => {
-			invalidateGitStatus();
-			utils.changes.getStatus.invalidate();
-
-			// Success is shown by the progress panel; only surface problems.
-			const { message, hasSkips } = summarizePull(result);
-			if (hasSkips) {
-				toast.warning(message);
-			}
-		},
+		onSuccess: showPullSummary,
 		onError: (error) => toast.error(`Pull all failed: ${error.message}`),
 	});
 
 	const fetchAll = electronTrpc.workspaces.autoFetchStaleWorkspaces.useMutation(
 		{
-			// Success is shown by the progress panel; only surface problems.
-			onSuccess: () => invalidateGitStatus(),
 			onError: (error) => toast.error(`Fetch all failed: ${error.message}`),
 		},
 	);
 
-	// Tracked from the mutations themselves (not the query-derived `mode` below)
-	// so an unrelated background auto-fetch invalidating `getAheadBehindBatch`
-	// mid-pull can't flip which operation we think is running.
-	const activeOperation: "pull" | "fetch" | null = pullAll.isPending
-		? "pull"
-		: fetchAll.isPending
-			? "fetch"
-			: null;
+	const refreshPrs =
+		electronTrpc.workspaces.refreshGitHubStatusBatch.useMutation();
+
+	// Which phase of the refresh is running, so the progress filter below only
+	// accepts events for the operation we triggered. Tracked separately from the
+	// query-derived `mode` so a background auto-fetch invalidating
+	// `getAheadBehindBatch` mid-run can't flip which operation we think is running.
+	const [activeOperation, setActiveOperation] = useState<
+		"pull" | "fetch" | null
+	>(null);
+	const [isRefreshing, setIsRefreshing] = useState(false);
 	const activeOperationRef = useRef(activeOperation);
 	activeOperationRef.current = activeOperation;
 
@@ -163,18 +175,48 @@ export function PullAllButton({
 	const needsPullCount = needsPullWorkspaces.length;
 	const mode = needsPullCount > 0 ? "pull" : "fetch";
 
-	const isPending = activeOperation !== null;
-	const handleClick = () => {
+	const isPending = isRefreshing;
+	const allWorkspaceIds = gitWorkspaces.map((w) => w.workspaceId);
+
+	// One click refreshes everything the sidebar shows: fetch every repo (and
+	// re-check PR state, e.g. merged or closed, in parallel), then pull whatever
+	// is now behind, then re-read all git state.
+	const handleClick = async () => {
 		setProgress(null);
+		setIsRefreshing(true);
 		const runId = crypto.randomUUID();
 		runIdRef.current = runId;
-		if (mode === "pull") {
-			pullAll.mutate({
-				workspaceIds: needsPullWorkspaces.map((w) => w.workspaceId),
-				runId,
-			});
-		} else {
-			fetchAll.mutate({ staleMs: 0, runId });
+		try {
+			setActiveOperation("fetch");
+			const prRefresh = refreshPrs
+				.mutateAsync({
+					workspaceIds: allWorkspaceIds.slice(0, MAX_BATCH_IDS),
+					runId,
+				})
+				.catch(() => null);
+			await fetchAll.mutateAsync({ staleMs: 0, runId }).catch(() => null);
+
+			// Behind counts are only accurate after the fetch, so re-read them
+			// rather than trusting the cached query used for the badge.
+			const fresh = await utils.workspaces.getAheadBehindBatch
+				.fetch({ workspaceIds: allWorkspaceIds }, { staleTime: 0 })
+				.catch(() => null);
+			const behindIds = fresh
+				? allWorkspaceIds.filter((id) => (fresh[id]?.behind ?? 0) > 0)
+				: [];
+
+			if (behindIds.length > 0) {
+				setActiveOperation("pull");
+				await pullAll
+					.mutateAsync({ workspaceIds: behindIds, runId })
+					.catch(() => null);
+			}
+			await prRefresh;
+		} finally {
+			setActiveOperation(null);
+			setIsRefreshing(false);
+			invalidateGitStatus();
+			utils.changes.getStatus.invalidate();
 		}
 	};
 
@@ -235,7 +277,7 @@ export function PullAllButton({
 			className={cn(TOOLTIP_THEME_CLASSES)}
 			arrowClassName="bg-popover fill-popover"
 		>
-			Check all repos for updates
+			Fetch, pull and refresh PR status for everything
 		</TooltipContent>
 	);
 
