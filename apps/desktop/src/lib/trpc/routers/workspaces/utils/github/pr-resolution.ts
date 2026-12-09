@@ -102,6 +102,7 @@ export function shouldAcceptPRMatch({
 	localBranch,
 	pr,
 	headSha,
+	localHeadIsBehindPR = false,
 }: {
 	localBranch: string;
 	pr: Pick<
@@ -109,19 +110,53 @@ export function shouldAcceptPRMatch({
 		"headRefName" | "headRefOid" | "headRepositoryOwner" | "state"
 	>;
 	headSha?: string;
+	/**
+	 * True when local HEAD is an ancestor of the PR head, i.e. the branch is
+	 * behind what was merged (commits were added on GitHub, and the remote
+	 * branch was deleted on merge so it could never be pulled).
+	 */
+	localHeadIsBehindPR?: boolean;
 }): boolean {
 	if (!prMatchesLocalBranch(localBranch, pr)) {
 		return false;
 	}
 
 	// Historical PRs should only attach when this workspace still points at the
-	// exact PR head commit. Otherwise, reusing a branch name can surface an old,
-	// unrelated closed or merged PR.
+	// PR head commit, or is a stale checkout of its history. Otherwise, reusing
+	// a branch name can surface an old, unrelated closed or merged PR.
 	if (headSha && isHistoricalPullRequestState(pr.state)) {
-		return pr.headRefOid === headSha;
+		return pr.headRefOid === headSha || localHeadIsBehindPR;
 	}
 
 	return true;
+}
+
+/** True when `headSha` is reachable from the PR's head commit (local has it). */
+async function isLocalHeadBehindPR({
+	worktreePath,
+	headSha,
+	pr,
+}: {
+	worktreePath: string;
+	headSha?: string;
+	pr: Pick<GHPRResponse, "headRefOid" | "state">;
+}): Promise<boolean> {
+	if (!headSha || !isHistoricalPullRequestState(pr.state)) {
+		return false;
+	}
+	if (pr.headRefOid === headSha) {
+		return false;
+	}
+	try {
+		// Exit code 0 means ancestor; 1 (or a missing object) throws.
+		await execGitWithShellPath(
+			["merge-base", "--is-ancestor", headSha, pr.headRefOid],
+			{ cwd: worktreePath },
+		);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 function sortPRCandidates(
@@ -185,7 +220,18 @@ async function getPRByBranchTracking(
 		// `gh pr view` can match via stale tracking refs (e.g. refs/pull/N/head)
 		// left over from a previous `gh pr checkout`, causing a new workspace
 		// to incorrectly show an old, unrelated PR.
-		if (!shouldAcceptPRMatch({ localBranch, pr: data, headSha })) {
+		if (
+			!shouldAcceptPRMatch({
+				localBranch,
+				pr: data,
+				headSha,
+				localHeadIsBehindPR: await isLocalHeadBehindPR({
+					worktreePath,
+					headSha,
+					pr: data,
+				}),
+			})
+		) {
 			return null;
 		}
 
@@ -234,7 +280,18 @@ async function findPRByHeadBranch(
 			);
 
 			for (const candidate of parsePRListResponse(stdout)) {
-				if (shouldAcceptPRMatch({ localBranch, pr: candidate, headSha })) {
+				if (
+					shouldAcceptPRMatch({
+						localBranch,
+						pr: candidate,
+						headSha,
+						localHeadIsBehindPR: await isLocalHeadBehindPR({
+							worktreePath,
+							headSha,
+							pr: candidate,
+						}),
+					})
+				) {
 					matches.set(candidate.number, candidate);
 				}
 			}

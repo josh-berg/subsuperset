@@ -439,6 +439,22 @@ describe("shouldAcceptPRMatch", () => {
 		).toBe(false);
 	});
 
+	test("accepts historical PR matches when local HEAD is behind the PR head", () => {
+		expect(
+			shouldAcceptPRMatch({
+				localBranch: "feature/my-thing",
+				headSha: "stale-local-sha",
+				localHeadIsBehindPR: true,
+				pr: {
+					headRefName: "feature/my-thing",
+					headRefOid: "merged-pr-head-sha",
+					headRepositoryOwner: null,
+					state: "MERGED",
+				},
+			}),
+		).toBe(true);
+	});
+
 	test("accepts historical PR matches when the head commit still matches", () => {
 		expect(
 			shouldAcceptPRMatch({
