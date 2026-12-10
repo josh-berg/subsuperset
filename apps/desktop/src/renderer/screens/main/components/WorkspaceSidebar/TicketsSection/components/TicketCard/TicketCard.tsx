@@ -8,17 +8,21 @@ import {
 import { cn } from "@subsuperset/ui/utils";
 import { useContext, useEffect, useRef, useState } from "react";
 import { LuChevronRight, LuEllipsis, LuPlus } from "react-icons/lu";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useTicketActions } from "renderer/react-query/workspaces";
 import { useOpenNewWorkspaceModal } from "renderer/stores/new-workspace-modal";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import type { AttentionAvatar } from "../../../hooks/useAttentionGroups";
 import type { TicketViewModel } from "../../../hooks/useTickets";
 import { SidebarGitDataContext } from "../../../providers/SidebarGitDataProvider";
+import { buildJiraUrl } from "../../../utils/buildJiraUrl";
 import type { AttentionStatus } from "../../../utils/getAttentionGroups";
+import { moveTicketMember } from "../../../utils/moveTicketMember";
 import {
 	summarizeTicketProgress,
 	type TicketPrState,
 } from "../../../utils/summarizeTicketProgress";
+import { CloseTicketDialog } from "./components/CloseTicketDialog";
 import { TicketMemberRow } from "./components/TicketMemberRow";
 import { TicketProgressStrip } from "./components/TicketProgressStrip";
 
@@ -84,16 +88,32 @@ export function TicketCard({
 	const toggleCollapsed = useWorkspaceSidebarStore(
 		(s) => s.toggleTicketCollapsed,
 	);
-	const renamingTicketId = useWorkspaceSidebarStore((s) => s.renamingTicketId);
-	const setRenamingTicketId = useWorkspaceSidebarStore(
-		(s) => s.setRenamingTicketId,
-	);
 	const ticketActions = useTicketActions();
 	const openModal = useOpenNewWorkspaceModal();
 	const batch = useContext(SidebarGitDataContext);
+	const utils = electronTrpc.useUtils();
+	const { data: jiraUrlTemplate } =
+		electronTrpc.settings.getJiraUrlTemplate.useQuery();
+	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const [editing, setEditing] = useState<EditField>(null);
+	const [showCloseDialog, setShowCloseDialog] = useState(false);
 
-	const isEditingName = editing === "name" || renamingTicketId === ticket.id;
+	const jiraUrl = buildJiraUrl(jiraUrlTemplate, ticket.jiraKey);
+
+	const handleMoveMember = (draggedId: string, targetId: string) => {
+		const ids = ticket.members.map((m) => m.workspaceId);
+		const next = moveTicketMember(ids, draggedId, targetId);
+		if (next === ids) return;
+		// Optimistic: reflect the new order immediately.
+		utils.workspaces.listTickets.setData(undefined, (tickets) =>
+			tickets?.map((t) =>
+				t.id === ticket.id ? { ...t, memberOrder: JSON.stringify(next) } : t,
+			),
+		);
+		void ticketActions.setMemberOrder({ id: ticket.id, workspaceIds: next });
+	};
+
+	const isEditingName = editing === "name";
 	const isEditingJira = editing === "jira";
 
 	const prStates: TicketPrState[] = ticket.members.map(
@@ -115,7 +135,6 @@ export function TicketCard({
 	const finishRename = (value: string) => {
 		const name = value.trim();
 		setEditing(null);
-		setRenamingTicketId(null);
 		if (name && name !== ticket.name) {
 			void ticketActions.rename({ id: ticket.id, name });
 		}
@@ -155,10 +174,7 @@ export function TicketCard({
 						initial={ticket.name}
 						placeholder="Ticket name"
 						onCommit={finishRename}
-						onCancel={() => {
-							setEditing(null);
-							setRenamingTicketId(null);
-						}}
+						onCancel={() => setEditing(null)}
 						className="flex-1"
 					/>
 				) : (
@@ -181,11 +197,24 @@ export function TicketCard({
 						className="w-20"
 					/>
 				) : (
-					ticket.jiraKey && (
-						<span className="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground">
+					ticket.jiraKey &&
+					(jiraUrl ? (
+						<button
+							type="button"
+							onClick={() => openUrl.mutate(jiraUrl)}
+							title={`Open ${ticket.jiraKey} in Jira`}
+							className="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground hover:text-foreground hover:underline"
+						>
+							{ticket.jiraKey}
+						</button>
+					) : (
+						<span
+							className="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground"
+							title="Set a Jira URL in Settings > Git to make this a link"
+						>
 							{ticket.jiraKey}
 						</span>
-					)
+					))
 				)}
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
@@ -237,6 +266,9 @@ export function TicketCard({
 						>
 							Ungroup ticket
 						</DropdownMenuItem>
+						<DropdownMenuItem onSelect={() => setShowCloseDialog(true)}>
+							Close ticket...
+						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</header>
@@ -255,7 +287,7 @@ export function TicketCard({
 			</div>
 			{!isCollapsed && (
 				<div className="space-y-0.5 pr-1.5 pb-1.5 pl-3.5">
-					{ticket.members.map((member) => (
+					{ticket.members.map((member, index) => (
 						<TicketMemberRow
 							key={member.workspaceId}
 							workspaceId={member.workspaceId}
@@ -264,10 +296,18 @@ export function TicketCard({
 							projectName={member.projectName}
 							avatar={avatars.get(member.workspaceId)}
 							status={statusByWorkspace.get(member.workspaceId)}
+							ticketId={ticket.id}
+							index={index}
+							onMove={handleMoveMember}
 						/>
 					))}
 				</div>
 			)}
+			<CloseTicketDialog
+				ticket={ticket}
+				open={showCloseDialog}
+				onOpenChange={setShowCloseDialog}
+			/>
 		</section>
 	);
 }

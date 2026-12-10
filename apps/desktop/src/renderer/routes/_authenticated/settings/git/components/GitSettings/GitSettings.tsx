@@ -40,6 +40,7 @@ export function GitSettings({ visibleItems }: GitSettingsProps) {
 		SETTING_ITEM_ID.GIT_WORKTREE_LOCATION,
 		visibleItems,
 	);
+	const showJiraUrl = isItemVisible(SETTING_ITEM_ID.GIT_JIRA_URL, visibleItems);
 	const showProjectsRoot = isItemVisible(
 		SETTING_ITEM_ID.GIT_PROJECTS_ROOT,
 		visibleItems,
@@ -110,6 +111,19 @@ export function GitSettings({ visibleItems }: GitSettingsProps) {
 			customPrefix: sanitized || null,
 		});
 	};
+
+	const { data: jiraUrlTemplate, isLoading: isJiraUrlLoading } =
+		electronTrpc.settings.getJiraUrlTemplate.useQuery();
+	const [jiraUrlInput, setJiraUrlInput] = useState(jiraUrlTemplate ?? "");
+	useEffect(() => {
+		setJiraUrlInput(jiraUrlTemplate ?? "");
+	}, [jiraUrlTemplate]);
+	const setJiraUrlTemplate =
+		electronTrpc.settings.setJiraUrlTemplate.useMutation({
+			onSettled: () => {
+				utils.settings.getJiraUrlTemplate.invalidate();
+			},
+		});
 
 	const { data: projectsRootDir, isLoading: isProjectsRootDirLoading } =
 		electronTrpc.settings.getProjectsRootDir.useQuery();
@@ -252,6 +266,34 @@ export function GitSettings({ visibleItems }: GitSettingsProps) {
 								/>
 							)}
 						</div>
+					</div>
+				)}
+
+				{showJiraUrl && (
+					<div className="space-y-0.5">
+						<Label htmlFor="jira-url" className="text-sm font-medium">
+							Jira URL
+						</Label>
+						<p className="text-xs text-muted-foreground">
+							Ticket Jira keys link here. Use{" "}
+							<code className="bg-muted px-1 rounded">{"{key}"}</code> for the
+							key, e.g.{" "}
+							<code className="bg-muted px-1 rounded">
+								https://your-org.atlassian.net/browse/{"{key}"}
+							</code>
+						</p>
+						<Input
+							id="jira-url"
+							placeholder="https://your-org.atlassian.net/browse/{key}"
+							value={jiraUrlInput}
+							onChange={(e) => setJiraUrlInput(e.target.value)}
+							onBlur={() => {
+								if (jiraUrlInput.trim() !== (jiraUrlTemplate ?? "")) {
+									setJiraUrlTemplate.mutate({ template: jiraUrlInput });
+								}
+							}}
+							disabled={isJiraUrlLoading || setJiraUrlTemplate.isPending}
+						/>
 					</div>
 				)}
 

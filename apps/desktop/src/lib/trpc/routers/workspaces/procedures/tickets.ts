@@ -122,6 +122,22 @@ export const createTicketsProcedures = () => {
 				return { success: true };
 			}),
 
+		setTicketMemberOrder: publicProcedure
+			.input(
+				z.object({
+					id: z.string(),
+					workspaceIds: z.array(z.string()).max(500),
+				}),
+			)
+			.mutation(({ input }) => {
+				localDb
+					.update(tickets)
+					.set({ memberOrder: JSON.stringify(input.workspaceIds) })
+					.where(eq(tickets.id, input.id))
+					.run();
+				return { success: true };
+			}),
+
 		deleteTicket: publicProcedure
 			.input(z.object({ id: z.string() }))
 			.mutation(({ input }) => {

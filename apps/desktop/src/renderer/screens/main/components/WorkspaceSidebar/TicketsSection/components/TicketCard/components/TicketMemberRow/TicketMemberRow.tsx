@@ -1,5 +1,7 @@
 import { cn } from "@subsuperset/ui/utils";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { useDrag, useDrop } from "react-dnd";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useTabsStore } from "renderer/stores/tabs/store";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
@@ -30,6 +32,21 @@ interface TicketMemberRowProps {
 	avatar: AttentionAvatar | undefined;
 	projectName: string;
 	status: AttentionStatus | undefined;
+	ticketId: string;
+	/** Position within the ticket, to tell where a dropped row will land. */
+	index: number;
+	/** Called when another member of the same ticket is dropped on this row. */
+	onMove: (draggedId: string, targetId: string) => void;
+}
+
+const TICKET_MEMBER_DND_TYPE = "TICKET_MEMBER";
+
+interface TicketMemberDragItem {
+	workspaceId: string;
+	ticketId: string;
+	index: number;
+	/** Row last hovered; the reorder is committed from it when the drag ends. */
+	targetId?: string;
 }
 
 /**
@@ -43,6 +60,9 @@ export function TicketMemberRow({
 	avatar,
 	projectName,
 	status,
+	ticketId,
+	index,
+	onMove,
 }: TicketMemberRowProps) {
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
@@ -57,17 +77,79 @@ export function TicketMemberRow({
 	const summary = useWorkspaceGitSummary(workspaceId);
 	const pr = summary?.pr ?? null;
 
+	const rowRef = useRef<HTMLDivElement>(null);
+	const onMoveRef = useRef(onMove);
+	onMoveRef.current = onMove;
+	const [{ isDragging }, drag] = useDrag(
+		() => ({
+			type: TICKET_MEMBER_DND_TYPE,
+			item: (): TicketMemberDragItem => ({ workspaceId, ticketId, index }),
+			// Like workspace rows, commit the move when the drag ends.
+			end: (item) => {
+				if (item?.targetId && item.targetId !== item.workspaceId) {
+					onMoveRef.current(item.workspaceId, item.targetId);
+				}
+			},
+			collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+		}),
+		[workspaceId, ticketId, index],
+	);
+	const [{ dropEdge }, drop] = useDrop(
+		() => ({
+			accept: TICKET_MEMBER_DND_TYPE,
+			canDrop: (item: TicketMemberDragItem) =>
+				item.ticketId === ticketId && item.workspaceId !== workspaceId,
+			hover: (item: TicketMemberDragItem) => {
+				if (item.ticketId === ticketId && item.workspaceId !== workspaceId) {
+					item.targetId = workspaceId;
+				}
+			},
+			collect: (monitor) => {
+				const item = monitor.getItem<TicketMemberDragItem | null>();
+				if (!item || !monitor.isOver() || !monitor.canDrop()) {
+					return { dropEdge: null as "top" | "bottom" | null };
+				}
+				// Dragging up lands before this row, dragging down lands after it.
+				return {
+					dropEdge: (item.index > index ? "top" : "bottom") as "top" | "bottom",
+				};
+			},
+		}),
+		[workspaceId, ticketId, index],
+	);
+
+	useEffect(() => {
+		drag(drop(rowRef));
+	}, [drag, drop]);
+
+	const open = () => {
+		clearWorkspaceAttentionStatus(workspaceId);
+		navigateToWorkspace(workspaceId, navigate);
+	};
+
 	return (
-		<button
-			type="button"
-			onClick={() => {
-				clearWorkspaceAttentionStatus(workspaceId);
-				navigateToWorkspace(workspaceId, navigate);
+		// biome-ignore lint/a11y/useSemanticElements: a <button> is not a reliable HTML5 drag source
+		<div
+			ref={rowRef}
+			role="button"
+			tabIndex={0}
+			onClick={open}
+			onKeyDown={(e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					open();
+				}
 			}}
 			aria-current={isActive ? "page" : undefined}
 			className={cn(
-				"flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-accent/50",
+				"flex w-full cursor-pointer select-none items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-accent/50",
 				isActive && "bg-accent/60",
+				isDragging && "opacity-40",
+				dropEdge && "relative",
+				dropEdge === "top" &&
+					"before:absolute before:inset-x-1 before:-top-0.5 before:h-0.5 before:rounded-full before:bg-primary",
+				dropEdge === "bottom" &&
+					"after:absolute after:inset-x-1 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary",
 			)}
 		>
 			<span
@@ -95,7 +177,7 @@ export function TicketMemberRow({
 				<RunningTabCounts workspaceIds={[workspaceId]} />
 				{(summary || pr) && (
 					<span className="flex items-center gap-1.5">
-						{summary && (
+						{summary && pr?.state !== "merged" && (
 							<SyncCapsule
 								behind={summary.behindBase}
 								ahead={summary.aheadUnpushed}
@@ -109,6 +191,6 @@ export function TicketMemberRow({
 					</span>
 				)}
 			</span>
-		</button>
+		</div>
 	);
 }

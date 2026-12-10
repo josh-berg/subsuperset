@@ -34,7 +34,7 @@ export function ChildRepoItem({
 
 	const gitSummary = useWorkspaceGitSummary(workspaceId);
 	const behind = gitSummary?.behindBase ?? 0;
-	const isBehind = behind > 0;
+	const isBehind = behind > 0 && gitSummary?.pr?.state !== "merged";
 
 	const workspaceStatus = useTabsStore((state) => {
 		if (!workspaceId) return null;
@@ -122,7 +122,7 @@ export function ChildRepoItem({
 				</span>
 				<span className="flex-1 text-xs font-medium truncate">{name}</span>
 				{workspaceId && <RunningTabCounts workspaceIds={[workspaceId]} />}
-				{gitSummary && (
+				{gitSummary && gitSummary.pr?.state !== "merged" && (
 					<SyncCapsule
 						behind={gitSummary.behindBase}
 						ahead={gitSummary.aheadUnpushed}

@@ -468,11 +468,13 @@ export function WorkspaceListItem({
 								)}
 								{gitSummary && (
 									<>
-										<SyncCapsule
-											behind={gitSummary.behindBase}
-											ahead={gitSummary.aheadUnpushed}
-											isBranchWorkspace={isBranchWorkspace}
-										/>
+										{pr?.state !== "merged" && (
+											<SyncCapsule
+												behind={gitSummary.behindBase}
+												ahead={gitSummary.aheadUnpushed}
+												isBranchWorkspace={isBranchWorkspace}
+											/>
+										)}
 										<DiffBlocks
 											additions={gitSummary.additions}
 											deletions={gitSummary.deletions}

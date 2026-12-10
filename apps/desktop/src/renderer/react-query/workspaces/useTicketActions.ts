@@ -1,9 +1,7 @@
 import { toast } from "@subsuperset/ui/sonner";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
+import { useCreateTicketModalStore } from "renderer/stores/create-ticket-modal";
 import { invalidateWorkspaceQueries } from "./invalidateWorkspaceQueries";
-
-export const DEFAULT_TICKET_NAME = "New ticket";
 
 /**
  * Mutations for tickets (labels that group workspaces across repos). Every
@@ -18,32 +16,40 @@ export function useTicketActions() {
 		electronTrpc.workspaces.addWorkspacesToTicket.useMutation();
 	const removeWorkspace =
 		electronTrpc.workspaces.removeWorkspaceFromTicket.useMutation();
+	const setMemberOrder =
+		electronTrpc.workspaces.setTicketMemberOrder.useMutation();
 	const deleteTicket = electronTrpc.workspaces.deleteTicket.useMutation();
 
 	async function run(label: string, action: () => Promise<unknown>) {
 		try {
 			await action();
 			await invalidateWorkspaceQueries(utils);
+			return true;
 		} catch (error) {
 			toast.error(
 				`Failed to ${label}: ${error instanceof Error ? error.message : "Unknown error"}`,
 			);
+			return false;
 		}
 	}
 
 	return {
-		/** Groups workspaces into a new ticket and starts renaming it inline. */
-		group: ({
+		/** Opens the new-ticket modal to name a ticket for these workspaces. */
+		group: ({ workspaceIds }: { workspaceIds: string[] }) =>
+			useCreateTicketModalStore.getState().open(workspaceIds),
+		/** Creates the ticket; resolves to whether it succeeded. */
+		create: ({
 			workspaceIds,
-			name = DEFAULT_TICKET_NAME,
+			name,
+			jiraKey,
 		}: {
 			workspaceIds: string[];
-			name?: string;
+			name: string;
+			jiraKey: string | null;
 		}) =>
-			run("group workspaces", async () => {
-				const ticket = await createTicket.mutateAsync({ name, workspaceIds });
-				useWorkspaceSidebarStore.getState().setRenamingTicketId(ticket.id);
-			}),
+			run("create ticket", () =>
+				createTicket.mutateAsync({ name, jiraKey, workspaceIds }),
+			),
 		add: ({
 			ticketId,
 			workspaceIds,
@@ -62,6 +68,16 @@ export function useTicketActions() {
 			run("rename ticket", () => renameTicket.mutateAsync({ id, name })),
 		setJiraKey: ({ id, jiraKey }: { id: string; jiraKey: string | null }) =>
 			run("update Jira key", () => setJiraKey.mutateAsync({ id, jiraKey })),
+		setMemberOrder: ({
+			id,
+			workspaceIds,
+		}: {
+			id: string;
+			workspaceIds: string[];
+		}) =>
+			run("reorder ticket", () =>
+				setMemberOrder.mutateAsync({ id, workspaceIds }),
+			),
 		delete: (id: string) =>
 			run("delete ticket", () => deleteTicket.mutateAsync({ id })),
 	};

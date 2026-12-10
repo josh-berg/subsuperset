@@ -686,6 +686,27 @@ export const createSettingsRouter = () => {
 				return { success: true };
 			}),
 
+		getJiraUrlTemplate: publicProcedure.query(() => {
+			const row = getSettings();
+			return row.jiraUrlTemplate ?? null;
+		}),
+
+		setJiraUrlTemplate: publicProcedure
+			.input(z.object({ template: z.string().trim().nullable() }))
+			.mutation(({ input }) => {
+				const template = input.template || null;
+				localDb
+					.insert(settings)
+					.values({ id: 1, jiraUrlTemplate: template })
+					.onConflictDoUpdate({
+						target: settings.id,
+						set: { jiraUrlTemplate: template },
+					})
+					.run();
+
+				return { success: true };
+			}),
+
 		getOpenLinksInApp: publicProcedure.query(() => {
 			const row = getSettings();
 			return row.openLinksInApp ?? DEFAULT_OPEN_LINKS_IN_APP;

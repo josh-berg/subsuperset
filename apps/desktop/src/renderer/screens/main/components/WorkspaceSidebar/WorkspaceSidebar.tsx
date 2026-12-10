@@ -4,6 +4,7 @@ import { useWorkspaceSelectionStore } from "renderer/stores/workspace-selection"
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useAutoFetchBranches } from "../../hooks/useAutoFetchBranches";
 import { AttentionView } from "./AttentionView";
+import { CreateTicketDialog } from "./CreateTicketDialog";
 import { GitProgressPanel } from "./GitProgressPanel";
 import { GroupSelectionBar } from "./GroupSelectionBar";
 import { useAttentionGroups } from "./hooks/useAttentionGroups";
@@ -14,7 +15,6 @@ import { PortsList } from "./PortsList";
 import { ProjectSection } from "./ProjectSection";
 import { SidebarGitDataProvider } from "./providers/SidebarGitDataProvider";
 import { SectionHeader } from "./SectionHeader";
-import { SidebarDropZone } from "./SidebarDropZone";
 import { SidebarTabs } from "./SidebarTabs";
 import { TicketsSection } from "./TicketsSection";
 import type { AttentionStatus } from "./utils/getAttentionGroups";
@@ -208,7 +208,7 @@ export function WorkspaceSidebar({
 
 	return (
 		<SidebarGitDataProvider workspaceIds={gitDataWorkspaceIds}>
-			<SidebarDropZone className="flex flex-col h-full bg-canvas">
+			<div className="relative flex flex-col h-full bg-canvas">
 				{!isCollapsed && (
 					<SidebarTabs
 						value={sidebarTab}
@@ -327,7 +327,8 @@ export function WorkspaceSidebar({
 					/>
 				</div>
 				<MultiDragPreview />
-			</SidebarDropZone>
+				<CreateTicketDialog />
+			</div>
 		</SidebarGitDataProvider>
 	);
 }

@@ -1,11 +1,16 @@
 import { useMemo } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import {
+	orderTicketMembers,
+	parseMemberOrder,
+} from "../../utils/orderTicketMembers";
 import type { SidebarGroupInput } from "../useAttentionGroups";
 
 export interface TicketMember {
 	workspaceId: string;
 	name: string;
 	branch: string;
+	type: "worktree" | "branch";
 	projectId: string;
 	projectName: string;
 }
@@ -26,6 +31,7 @@ interface TicketGroupInput
 		id: string;
 		name: string;
 		branch: string;
+		type: "worktree" | "branch";
 		ticketId: string | null;
 	}>;
 	sections?: Array<{
@@ -33,6 +39,7 @@ interface TicketGroupInput
 			id: string;
 			name: string;
 			branch: string;
+			type: "worktree" | "branch";
 			ticketId: string | null;
 		}>;
 	}>;
@@ -62,6 +69,7 @@ export function useTickets(
 					workspaceId: workspace.id,
 					name: workspace.name,
 					branch: workspace.branch,
+					type: workspace.type,
 					projectId: group.project.id,
 					projectName: group.project.name,
 				});
@@ -77,7 +85,10 @@ export function useTickets(
 					name: ticket.name,
 					jiraKey: ticket.jiraKey,
 					color: ticket.color,
-					members,
+					members: orderTicketMembers(
+						members,
+						parseMemberOrder(ticket.memberOrder),
+					),
 					projectIds: [...new Set(members.map((m) => m.projectId))],
 				},
 			];

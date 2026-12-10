@@ -19,6 +19,7 @@ export const SETTING_ITEM_ID = {
 	GIT_DELETE_LOCAL_BRANCH: "git-delete-local-branch",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 	GIT_PROJECTS_ROOT: "git-projects-root",
+	GIT_JIRA_URL: "git-jira-url",
 
 	REPO_GROUPS_MANAGE: "repo-groups-manage",
 
@@ -289,6 +290,14 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"base",
 			"default",
 		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_JIRA_URL,
+		section: "git",
+		title: "Jira URL",
+		description:
+			"URL template that ticket Jira keys link to; {key} is replaced with the key",
+		keywords: ["jira", "ticket", "tickets", "url", "link", "issue", "key"],
 	},
 	{
 		id: SETTING_ITEM_ID.GIT_PROJECTS_ROOT,

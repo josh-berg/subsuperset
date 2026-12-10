@@ -19,8 +19,6 @@ interface WorkspaceSidebarState {
 	isResizing: boolean;
 	sidebarTab: SidebarTab;
 	collapsedTicketIds: string[];
-	/** Ticket whose name is being edited inline (ephemeral). */
-	renamingTicketId: string | null;
 
 	toggleOpen: () => void;
 	setOpen: (open: boolean) => void;
@@ -32,7 +30,6 @@ interface WorkspaceSidebarState {
 	setProjectsCollapsed: (projectIds: string[], collapsed: boolean) => void;
 	/** Collapse or expand many tickets at once. */
 	setTicketsCollapsed: (ticketIds: string[], collapsed: boolean) => void;
-	setRenamingTicketId: (ticketId: string | null) => void;
 	toggleProjectCollapsed: (projectId: string) => void;
 	isProjectCollapsed: (projectId: string) => boolean;
 	toggleCategoryCollapsed: (categoryKey: string) => void;
@@ -53,7 +50,6 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 				isResizing: false,
 				sidebarTab: "projects",
 				collapsedTicketIds: [],
-				renamingTicketId: null,
 
 				setProjectsCollapsed: (projectIds, collapsed) => {
 					set((state) => {
@@ -83,10 +79,6 @@ export const useWorkspaceSidebarStore = create<WorkspaceSidebarState>()(
 							? state.collapsedTicketIds.filter((id) => id !== ticketId)
 							: [...state.collapsedTicketIds, ticketId],
 					}));
-				},
-
-				setRenamingTicketId: (ticketId) => {
-					set({ renamingTicketId: ticketId });
 				},
 
 				setSidebarTab: (tab) => {

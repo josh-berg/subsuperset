@@ -114,6 +114,8 @@ export const tickets = sqliteTable("tickets", {
 	jiraKey: text("jira_key"),
 	color: text("color").notNull(),
 	tabOrder: integer("tab_order").notNull(),
+	// JSON array of workspace ids giving the member order (drag to reorder).
+	memberOrder: text("member_order"),
 	createdAt: integer("created_at")
 		.notNull()
 		.$defaultFn(() => Date.now()),
@@ -251,6 +253,8 @@ export const settings = sqliteTable("settings", {
 	projectsRootDir: text("projects_root_dir"),
 	openLinksInApp: integer("open_links_in_app", { mode: "boolean" }),
 	defaultEditor: text("default_editor").$type<ExternalApp>(),
+	// URL template for ticket Jira keys; "{key}" is replaced with the key.
+	jiraUrlTemplate: text("jira_url_template"),
 });
 
 export type InsertSettings = typeof settings.$inferInsert;
